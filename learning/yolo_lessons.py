@@ -42,8 +42,10 @@ def run_yolo(paths, output, clip, args, device, checkpoint):
         if missing:
             raise ValueError(f"Unknown YOLO class names: {sorted(missing)}")
         classes = [names[name] for name in requested]
-    options = dict(device=device, imgsz=args.imgsz, conf=args.conf, classes=classes,
+    options = dict(device=device, imgsz=args.imgsz, conf=args.conf, classes=classes, half=False,
                    verbose=False, retina_masks=True)
+    synchronize = (torch.cuda.synchronize if device.startswith("cuda")
+                   else torch.mps.synchronize if device == "mps" else lambda: None)
     timers = {"yolo_predict_seconds": 0.0, "yolo_plus_bytetrack_seconds": 0.0}
     first_detections = None
     seen_ids = set()
@@ -56,18 +58,15 @@ def run_yolo(paths, output, clip, args, device, checkpoint):
         records = stack.enter_context((output / "yolo_records.jsonl").open("w", encoding="utf-8"))
         for index, path in enumerate(paths):
             frame = read_frame(path)
-            if device.startswith("cuda"):
-                torch.cuda.synchronize()
+            synchronize()
             start = time.perf_counter()
             prediction = detector.predict(frame, **options)[0]
-            if device.startswith("cuda"):
-                torch.cuda.synchronize()
+            synchronize()
             timers["yolo_predict_seconds"] += time.perf_counter() - start
             start = time.perf_counter()
             # persist=True associates THIS frame with earlier frames; not training.
             tracked = tracker.track(frame, persist=True, tracker="bytetrack.yaml", **options)[0]
-            if device.startswith("cuda"):
-                torch.cuda.synchronize()
+            synchronize()
             timers["yolo_plus_bytetrack_seconds"] += time.perf_counter() - start
             detections, tracks = serialize_result(prediction), serialize_result(tracked, with_ids=True)
             if first_detections is None:
@@ -94,6 +93,8 @@ def run_yolo(paths, output, clip, args, device, checkpoint):
     del detector, tracker
     if device.startswith("cuda"):
         torch.cuda.empty_cache()
+    elif device == "mps":
+        torch.mps.empty_cache()
     return select_prompts(first_detections or [], args.max_objects), stats
 
 
@@ -107,10 +108,12 @@ def discover_first_frame(path, args, device, checkpoint):
     if args.classes != "all" and any(name not in names for name in requested):
         raise ValueError("Unknown --classes; use COCO names or 'all'.")
     classes = None if args.classes == "all" else [names[name] for name in requested]
-    result = model.predict(read_frame(path), device=device, imgsz=args.imgsz, conf=args.conf,
+    result = model.predict(read_frame(path), device=device, imgsz=args.imgsz, conf=args.conf, half=False,
                            classes=classes, verbose=False, retina_masks=True)[0]
     prompts = select_prompts(serialize_result(result), args.max_objects)
     del model, result
     if device.startswith("cuda"):
         torch.cuda.empty_cache()
+    elif device == "mps":
+        torch.mps.empty_cache()
     return prompts

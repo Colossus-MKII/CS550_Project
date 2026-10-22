@@ -1,5 +1,37 @@
 # CS550 experiment workbench and learning references
 
+## Run the model demos on an Apple Silicon Mac
+
+Use native **arm64 Python 3.10–3.12** (for example, `python3.12`), then run these commands from the repository root:
+
+```bash
+bash learning/setup_mac.sh python3.12
+.venv/bin/python tools/download_project_resources.py
+.venv/bin/python -m learning.run --check
+
+# YOLO boxes/masks and ByteTrack IDs from the same dog clip.
+.venv/bin/python -m learning.run --lesson yolo --device mps --max-frames 8 --max-side 320 --open
+
+# SAM 2.1 propagation, initialized by a first-frame detector box.
+.venv/bin/python -m learning.run --lesson sam2 --device mps --max-frames 3 --max-side 320 --max-objects 1 --open
+```
+
+The setup creates/reuses the project `.venv`, installs the pinned dependencies including PyTorch 2.7.1 / torchvision 0.22.1 from normal PyPI macOS wheels, and installs official SAM 2 at commit `2b90b9f5ceec907a1c18123530e92e794ad901a4` with `SAM2_BUILD_CUDA=0`. Pass an absolute Python executable path if needed. These pinned Mac wheels require Apple Silicon; the script rejects Intel/Rosetta Python and incompatible existing environments without deleting them.
+
+The downloader fetches only YOLO11s-seg, SAM 2.1 Hiera Tiny, and `01_dog.mp4` by default (about 178 MB total). It checks the recorded byte counts and SHA-256 hashes, skips verified files, and publishes each verified download with an atomic rename. It never rewrites the manifest or silently replaces a corrupt existing file. Use `--check` for verification without network access, `--all-videos` for the other four demo clips, or explicitly `--replace-corrupt` to replace an invalid local asset.
+
+`--device auto` prefers CUDA, then Apple MPS, then CPU. For the Mac lessons, MPS uses FP32 without autocast, synchronous frame loading, and CPU video offload; SAM state stays on MPS. The pinned SAM implementation's cached memory requires macOS 14 or newer on MPS. Unsupported MPS operations may fall back to CPU; the runner enables `PYTORCH_ENABLE_MPS_FALLBACK=1` before importing Torch unless you explicitly override it. MPS support is preliminary and can produce different results from CUDA. For a CPU-only check, replace `--device mps` with `--device cpu` and keep SAM to a few frames. After both short runs succeed, try `--lesson all --max-frames 30 --max-objects 1 --open` for the combined comparison.
+
+Every demo creates a new folder under `outputs/learning/`. Open the generated report directly and choose **Learn** to see the videos. To serve a run, replace `YOUR_RUN_FOLDER` with the folder name printed by the runner:
+
+```bash
+.venv/bin/python -m learning.serve --run YOUR_RUN_FOLDER --port 8765
+```
+
+Open `http://127.0.0.1:8765/cs550-tracking-lab/handbook.en.html#video-comparison` for the combined video and individual lessons. The dog clip has no ground truth; its outputs demonstrate inference rather than benchmark accuracy.
+
+The [scientific experiment workspace](../experiments/README.md) is separate from these lessons and is not Windows-only: it includes Linux/iLab entrypoints. Its current reproducible protocol requires CUDA and BF16. Mac MPS/CPU lesson runs do not replace that protocol or change its results, configuration, or dependencies.
+
 ## Clone and preview the website source
 
 本目录现在纳入 Git：网站生成器、教学示例源码、HTML/CSS/JS、图标、预览服务器和测试。此前网站开发仅在本地进行，本次是首个网站源码快照；不会补造先前的提交历史。完整实验输出、数据、权重、视频、生成网页、浏览器截图和原始机器运维日志继续保留在本地。

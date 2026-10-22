@@ -11,9 +11,11 @@ from .study import WEB, link, pick, section
 from .navigation import decorate_page
 from .baseline_revision import revision_notice
 from .recovery_page import read_recovery, recovery_link
+from .experiment_paths import EXPERIMENT_ROOT, REPOSITORY_ROOT
 
 PAGES = ("program.html", "program.en.html")
-SOURCE_ROOT = Path(__file__).resolve().parents[1] / "experiments/tracking_lab"
+SOURCE_ROOT = EXPERIMENT_ROOT / "tracking_lab"
+SOURCE_PATH = SOURCE_ROOT.relative_to(REPOSITORY_ROOT).as_posix()
 SOURCE_FILES = (
     "run.py",
     "dataset.py",
@@ -386,7 +388,7 @@ def content(language, catalog, evidence, hr=None):
 <div class="program-branches"><a class="flow-node" href="#stage-diagnose">{t('逐帧诊断：哪里错了？','Frame diagnostics: where did it fail?')}<small>diagnose()</small></a><a class="flow-node" href="#stage-scores">{t('正式评分：整体怎样？','Official scores: how well overall?')}<small>evaluate_all() → TrackEval</small></a></div><span class="flow-arrow" aria-hidden="true">↓</span>
 <a class="flow-node" href="#stage-report">{t('独立后处理：报告、视频、复核','Separate post-processing: reports, videos, verification')}<small>report.build() / verify.verify()</small></a></div>
 <p class="status-note">{t('已跑通：五段／207 帧基线与 24 个 H/R 开发分支。正常 B0 入口现包含 CPU 卸载同步保护；正式 200 段实验及事件集仍待冻结。','Completed: five-clip / 207-frame baselines and 24 H/R development branches. Normal B0 now includes the CPU-offload fence; the formal 200-video experiment and event set remain unfrozen.')}</p>
-<p>{t('实验代码独立位于 experiments/tracking_lab；learning 只生成学习页面、展示已保存结果。','Scientific code lives independently in experiments/tracking_lab; learning only builds teaching pages and displays saved evidence.')}</p>""",
+<p>{t(f'实验代码独立位于 {SOURCE_PATH}；learning 只生成学习页面、展示已保存结果。',f'Scientific code lives independently in {SOURCE_PATH}; learning only builds teaching pages and displays saved evidence.')}</p>""",
     )
 
     buttons, cards = [], []

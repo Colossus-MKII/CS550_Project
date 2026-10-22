@@ -15,6 +15,7 @@ from .study import WEB, link, pick, section
 from .navigation import decorate_page
 from .baseline_revision import revision_notice
 from .recovery_page import recovery_link
+from .experiment_paths import EXPERIMENT_ROOT
 
 PAGES = ('results.html', 'results.en.html')
 
@@ -77,7 +78,7 @@ def import_results(source, output):
         public_summary['sam_cpu_offload_guard'] = summary['sam_cpu_offload_guard']
     (destination/'summary.json').write_text(json.dumps(public_summary,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     files['summary.json'] = digest(destination/'summary.json')
-    shutil.copy2(Path(__file__).resolve().parents[1]/'experiments/CODE_GUIDE.md', destination/'code/README.md.txt')
+    shutil.copy2(EXPERIMENT_ROOT/'CODE_GUIDE.md', destination/'code/README.md.txt')
     files['code/README.md.txt'] = digest(destination/'code/README.md.txt')
     manifest = {'run':source.name,'prefix':f'pilot-results/{source.name}/','summary':public_summary,
         'metrics':json.loads((source/'metrics.json').read_text(encoding='utf-8')),'viewer':viewer,'files':files}

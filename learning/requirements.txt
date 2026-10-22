@@ -1,4 +1,4 @@
-# Install torch/torchvision first using setup.ps1 (CUDA wheel index).
+# setup.ps1 selects CUDA/CPU wheels on Windows; setup_mac.sh uses macOS PyPI wheels.
 torch==2.7.1
 torchvision==0.22.1
 ultralytics==8.3.221

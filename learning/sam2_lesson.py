@@ -31,26 +31,35 @@ def run_sam2(paths, output, clip, prompts, device, checkpoint):
     predictor = build_sam2_video_predictor(
         "configs/sam2.1/sam2.1_hiera_t.yaml", str(checkpoint), device=device,
         apply_postprocessing=True)
+    if device == "mps":
+        # Match the official Mac demo: FP32 model, no MPS autocast. Upstream
+        # still compresses its cached memory features to BF16 on macOS 14+.
+        predictor.float()
     # Keep the upstream stability/memory defaults, but do not call the optional
     # CUDA extension. The builder's postprocessing overrides take precedence over
     # extra Hydra options, so disable this one property on the constructed model.
     predictor.fill_hole_area = 0
     labels = {p["object_id"]: p["label"] for p in prompts}
     amp = torch.autocast("cuda", dtype=torch.bfloat16) if device.startswith("cuda") else nullcontext()
+    synchronize = (torch.cuda.synchronize if device.startswith("cuda")
+                   else torch.mps.synchronize if device == "mps" else lambda: None)
     if device.startswith("cuda"):
         torch.cuda.reset_peak_memory_stats()
-        torch.cuda.synchronize()
+    synchronize()
     init_start = time.perf_counter()
     propagation_seconds = 0.0
     count = 0
     with torch.inference_mode(), amp:
-        # CPU frame/state offload limits VRAM on a 10 GB RTX 3080. It still uses RAM.
-        state = predictor.init_state(str(paths[0].parent), offload_video_to_cpu=True, offload_state_to_cpu=True)
+        # Keep frames in CPU RAM on every device. The official MPS demo leaves
+        # state on the accelerator; preserve CPU state offload for CUDA/CPU.
+        offload_state_to_cpu = device != "mps"
+        state = predictor.init_state(str(paths[0].parent), offload_video_to_cpu=True,
+                                     offload_state_to_cpu=offload_state_to_cpu,
+                                     async_loading_frames=False)
         for prompt in prompts:
             predictor.add_new_points_or_box(state, frame_idx=0, obj_id=prompt["object_id"],
                                             box=np.asarray(prompt["box_xyxy"], dtype=np.float32))
-        if device.startswith("cuda"):
-            torch.cuda.synchronize()
+        synchronize()
         initialization_seconds = time.perf_counter() - init_start
         propagation = iter(predictor.propagate_in_video(state, start_frame_idx=0, reverse=False))
         render_size = (clip["size"][0], clip["size"][1] + 48)
@@ -62,8 +71,7 @@ def run_sam2(paths, output, clip, prompts, device, checkpoint):
                 if index != expected_index:
                     raise RuntimeError("SAM frame order does not match the prepared clip.")
                 masks = (logits > 0.0).cpu().numpy()[:, 0]
-                if device.startswith("cuda"):
-                    torch.cuda.synchronize()
+                synchronize()
                 propagation_seconds += time.perf_counter() - start
                 frame, rows = read_frame(paths[index]), []
                 for object_id, mask in zip(object_ids, masks):
@@ -84,7 +92,9 @@ def run_sam2(paths, output, clip, prompts, device, checkpoint):
              "propagation_seconds": propagation_seconds, "mask_logit_threshold": 0.0,
              "cuda_peak_allocated_mib": torch.cuda.max_memory_allocated() / 2**20 if device.startswith("cuda") else None,
              "precision": "bfloat16 autocast" if device.startswith("cuda") else "float32",
-             "offload_video_to_cpu": True, "offload_state_to_cpu": True,
+             "memory_feature_storage_dtype": "bfloat16 (upstream default)",
+             "offload_video_to_cpu": True, "offload_state_to_cpu": offload_state_to_cpu,
+             "async_loading_frames": False,
              "postprocessing": "custom CUDA connected-components cleanup disabled",
              "builder_apply_postprocessing": True, "fill_hole_area": 0,
              "timing_note": "Cold-start diagnostic. Initialization includes frame loading/encoding/prompts; propagation includes mask CPU transfer. Excludes rendering/video encoding. NOT comparable benchmark FPS.",
@@ -92,4 +102,6 @@ def run_sam2(paths, output, clip, prompts, device, checkpoint):
     del state, predictor
     if device.startswith("cuda"):
         torch.cuda.empty_cache()
+    elif device == "mps":
+        torch.mps.empty_cache()
     return stats

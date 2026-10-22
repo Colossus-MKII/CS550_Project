@@ -1,4 +1,4 @@
-"""Run with: .venv/Scripts/python.exe -m learning.run --lesson all
+"""Run with: python -m learning.run --lesson all
 
 Only local files and the local CPU/GPU are used. No SSH, dataset login, training,
 automatic model downloads, or formal accuracy claims are part of this runner.
@@ -20,6 +20,10 @@ ROOT = Path(__file__).resolve().parents[1]
 os.environ["YOLO_CONFIG_DIR"] = str(ROOT / "outputs" / "learning" / ".ultralytics")
 os.environ["YOLO_AUTOINSTALL"] = "false"
 os.environ["YOLO_OFFLINE"] = "true"
+os.environ.setdefault("MPLCONFIGDIR", str(ROOT / "outputs" / "learning" / ".matplotlib"))
+# SAM's rotary attention uses complex operations that may need PyTorch's CPU
+# fallback on MPS. Keep an explicit user override and record the setting below.
+os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 
 
 def parser():
@@ -31,7 +35,8 @@ def parser():
     p.add_argument("--start-frame", type=int, default=0)
     p.add_argument("--max-side", type=int, default=640, help="Resize source frames, 128-1280; SAM encoder remains 1024")
     p.add_argument("--imgsz", type=int, default=640, help="YOLO inference size (multiple of 32)")
-    p.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
+    p.add_argument("--device", choices=["auto", "cpu", "cuda", "mps"], default="auto",
+                   help="auto prefers CUDA, then Apple Metal (MPS), then CPU")
     p.add_argument("--classes", default="person,dog,cat,horse,car", help="Comma-separated COCO class names, or all")
     p.add_argument("--conf", type=float, default=0.1, help="Low detection threshold preserves ByteTrack's low-score stage")
     p.add_argument("--max-objects", type=int, default=2, help="1-4 first-frame SAM targets, highest confidence first")
@@ -45,9 +50,17 @@ def parser():
 def environment(device_choice):
     import torch
     cuda = torch.cuda.is_available()
+    mps_backend = getattr(getattr(torch, "backends", None), "mps", None)
+    mps_built = bool(mps_backend and mps_backend.is_built())
+    mps = bool(mps_backend and mps_backend.is_available())
     if device_choice == "cuda" and not cuda:
-        raise RuntimeError("CUDA requested, but PyTorch cannot access a local GPU. Run --check or choose --device cpu.")
-    device = "cuda:0" if cuda and device_choice != "cpu" else "cpu"
+        raise RuntimeError("CUDA requested, but PyTorch cannot access a local CUDA GPU. Run --check --device auto or choose --device cpu.")
+    if device_choice == "mps" and not mps:
+        raise RuntimeError("MPS requested, but PyTorch cannot access Apple Metal. Run --check --device auto or choose --device cpu.")
+    if device_choice == "auto":
+        device = "cuda:0" if cuda else "mps" if mps else "cpu"
+    else:
+        device = "cuda:0" if device_choice == "cuda" else device_choice
     versions = {}
     for name in ["torch", "torchvision", "ultralytics", "SAM-2", "opencv-python", "numpy", "lap", "hydra-core"]:
         try:
@@ -59,8 +72,11 @@ def environment(device_choice):
     except importlib.metadata.PackageNotFoundError:
         sam_source = None
     return {"python": sys.version, "versions": versions, "cuda_available": cuda,
+            "mps_built": mps_built, "mps_available": mps,
+            "mps_cpu_fallback_enabled": os.environ.get("PYTORCH_ENABLE_MPS_FALLBACK") == "1",
             "torch_cuda_runtime": torch.version.cuda, "device": device,
-            "device_name": torch.cuda.get_device_name(0) if device.startswith("cuda") else "CPU",
+            "device_name": (torch.cuda.get_device_name(0) if device.startswith("cuda")
+                            else "Apple Metal (MPS)" if device == "mps" else "CPU"),
             "sam2_install_source": sam_source,
             "expected_sam2_source_commit": "2b90b9f5ceec907a1c18123530e92e794ad901a4"}
 
@@ -69,7 +85,7 @@ def checked_weight(name):
     from .common import sha256
     path = ROOT / "models" / "checkpoints" / name
     if not path.is_file():
-        raise FileNotFoundError(f"Missing {path}. Run tools/download_project_resources.ps1 -Models first.")
+        raise FileNotFoundError(f"Missing {path}. Run python tools/download_project_resources.py first.")
     manifest = json.loads((ROOT / "resources/downloaded-resources.json").read_text(encoding="utf-8-sig"))
     expected = next((row["SHA256"] for row in manifest if row["File"] == f"models/checkpoints/{name}"), None)
     digest = sha256(path)
@@ -93,7 +109,7 @@ def execute(args):
             path, _ = checked_weight(name)
             print("Verified checkpoint:", path.name)
         if missing:
-            raise RuntimeError(f"Missing dependencies: {missing}. Run learning/setup.ps1.")
+            raise RuntimeError(f"Missing dependencies: {missing}. See learning/README.md for platform-specific setup.")
         return 0
     if not 1 <= args.max_frames <= 180 or not 1 <= args.max_objects <= 4:
         raise ValueError("Learning safety limits: --max-frames 1-180, --max-objects 1-4.")

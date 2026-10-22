@@ -4,6 +4,8 @@ CS550 final project by **Jingdi Wu, Yupu Guo, and Christina Ross**, Rutgers Univ
 
 The October 15 revision retains two pretrained baselines: YOLO11s-seg + class-gated ByteTrack (A0) and detector-assisted SAM 2.1 Hiera Tiny (B0). It adds a shared research question: when a new observation arrives, does retaining history help recovery, or does reinitializing the target work better? ByteTrack's motion state and SAM's visual history are studied through paired retain/reset experiments with fixed model weights. The study connects system comparison, error diagnosis, recovery curves, and at most one evidence-supported automatic policy.
 
+For local YOLO/ByteTrack and SAM 2.1 demos on an Apple Silicon Mac, follow the [Mac setup and short-run commands](learning/README.md#run-the-model-demos-on-an-apple-silicon-mac). The portable downloader fetches and hash-verifies only the two required checkpoints and one demo clip by default. Mac lessons remain separate from the scientific CUDA/BF16 evaluation protocol.
+
 ## Proposal
 
 - [English model study guide](docs/model-guide/README.md): model roles, pipeline examples, evaluation metrics, and proposal-review questions.
@@ -23,7 +25,7 @@ Both editions include an abstract, related work, experimental design, evaluation
 
 ## Independent experiment workspace
 
-Actual experiment code lives in [experiments](experiments/README.md), with an installable `tracking_lab` package, independent inputs/configuration, tests, and Windows/Linux entrypoints. It does not import `learning/` or use the teaching site's data paths. It runs automatic A0/B0 systems, scores class-aware masks with pinned official TrackEval, and generates saved-result figures/reports. See the [Chinese code guide](experiments/CODE_GUIDE.md). The first pilot covers five annotated videos, 207 exported steps. The teaching website only consumes saved results; it is not the experiment runtime. Data, checkpoints, third-party code and runs remain ignored. No school-server upload or coursework delivery is implied by this workspace.
+Actual scientific experiment code lives in [experiments](experiments/README.md), with an installable `tracking_lab` package, independent inputs/configuration, tests, and Windows/Linux entrypoints. This workspace is not Windows-only; its current formal runtime requires CUDA and BF16 and is preserved separately from the Mac demos. It does not import `learning/` or use the teaching site's data paths. It runs automatic A0/B0 systems, scores class-aware masks with pinned official TrackEval, and generates saved-result figures/reports. See the [Chinese code guide](experiments/CODE_GUIDE.md). The first pilot covers five annotated videos, 207 exported steps. The teaching website only consumes saved results; it is not the experiment runtime. Data, checkpoints, third-party code and runs remain ignored. No school-server upload or coursework delivery is implied by this workspace.
 
 ## Website source and local preview
 
@@ -93,7 +95,13 @@ Automatic A0/B0 inference, GT evaluation and paired state interventions have bee
 
 The website and lesson source (`learning/`) are tracked. Generated results (`outputs/`), video files, datasets, model weights and private connection notes remain local and are excluded from Git. Shared model explanations are also available in the [English study guide](docs/model-guide/README.md). Local demonstrations are smoke tests, not the proposal's complete automatic pipeline or benchmark results.
 
-Download the pretrained checkpoints and small smoke-test videos used by the proposed pipelines:
+Download the two required pretrained checkpoints and the dog smoke-test clip on any platform:
+
+```bash
+python tools/download_project_resources.py
+```
+
+Add `--all-videos` for all five demo clips, or `--check` to validate existing files without downloading. The older Windows downloader remains available for the optional model checkpoints and all pilot videos:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/download_project_resources.ps1

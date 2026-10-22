@@ -13,10 +13,10 @@ import shutil
 from .navigation import decorate_page
 from .program_page import table
 from .study import WEB, link, pick, section
+from .experiment_paths import EXPERIMENT_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
-COHORT = ROOT / "experiments/runs/recovery-independent-20261020-3080"
-ANALYSIS = ROOT / "experiments/runs/recovery-independent-20261020-analysis"
+COHORT = EXPERIMENT_ROOT / "runs/recovery-independent-20261020-3080"
+ANALYSIS = EXPERIMENT_ROOT / "runs/recovery-independent-20261020-analysis"
 PREFIX = "recovery-cohort-results/"
 PAGES = ("recovery-cohort.html", "recovery-cohort.en.html")
 
@@ -67,7 +67,7 @@ def publish_assets(output, plan, results):
     for name in ("paired-8-20-30.csv", "aggregates.csv"):
         copy_asset(ANALYSIS / name, target / name)
     copy_asset(
-        ROOT / "experiments/RECOVERY_COHORT_GUIDE.txt", target / "CODE_GUIDE.txt"
+        EXPERIMENT_ROOT / "RECOVERY_COHORT_GUIDE.txt", target / "CODE_GUIDE.txt"
     )
     # Compact public manifest: intentionally omit machine paths and raw traces.
     manifest = {
