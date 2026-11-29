@@ -1,1 +1,28 @@
 scripts/*.sh text eol=lf
+
+# Keep checked-out bytes consistent with the 30-step run's source fingerprints.
+tracking_lab/*.py text eol=lf
+tracking_lab/aligned_events.py text eol=crlf
+tracking_lab/bytetrack.py text eol=crlf
+tracking_lab/recovery.py text eol=crlf
+tracking_lab/recovery_engines.py text eol=crlf
+tracking_lab/recovery_events.py text eol=crlf
+tracking_lab/recovery_repeat.py text eol=crlf
+tracking_lab/recovery_report.py text eol=crlf
+tracking_lab/run.py text eol=crlf
+tracking_lab/runtime.py text eol=crlf
+tracking_lab/selection_preflight.py text eol=crlf
+tracking_lab/verify.py text eol=crlf
+tracking_lab/defaults/*.json text eol=lf
+tracking_lab/defaults/hr_lifecycle_30.json text eol=crlf
+manifests/*.json text eol=lf
+manifests/ytvis2021-*.json text eol=crlf
+manifests/independent-candidates-*.json text eol=crlf
+manifests/independent-events-review-*.json text eol=crlf
+manifests/validation-*.json text eol=crlf
+manifests/evaluation-*.json text eol=crlf
+manifests/*.source.txt text eol=lf
+supplement/*.py text eol=lf
+
+# Result tables and receipts are checksummed as files, including their line endings.
+results/2026-11-29/** -text whitespace=cr-at-eol

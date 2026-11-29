@@ -1,0 +1,52 @@
+{
+  "status": "passed",
+  "verified_at_utc": "2026-11-29T16:08:44.038157+00:00",
+  "device": "NVIDIA GeForce RTX 3080",
+  "totals": {
+    "baseline_videos": 123,
+    "baseline_scored_trajectories": 246,
+    "baseline_verified_RGB_steps": 4946,
+    "verified_input_files_summed_per_job": 20399,
+    "baseline_inference_scoring_seconds": 1217.1008343999274,
+    "detector_cache_steps_recomputed": 0,
+    "hr_job_seconds": 2099.342943500087,
+    "repeat_job_seconds": 150.26728100003675,
+    "peak_torch_allocated_mib_among_jobs": 970.962890625,
+    "distinct_event_videos": 34
+  },
+  "stages": {
+    "development": {
+      "original_coordinates": 25,
+      "distinct_videos": 22,
+      "eligible": 25,
+      "box_conditions": 49,
+      "main_branches": 196,
+      "main_videos_rendered": 49,
+      "repeat_branches": 8,
+      "repeated_branch_steps": 360,
+      "repeated_instance_masks": 1219
+    },
+    "validation": {
+      "original_coordinates": 6,
+      "distinct_videos": 6,
+      "eligible": 6,
+      "box_conditions": 12,
+      "main_branches": 48,
+      "main_videos_rendered": 12,
+      "repeat_branches": 8,
+      "repeated_branch_steps": 416,
+      "repeated_instance_masks": 492
+    },
+    "evaluation": {
+      "original_coordinates": 6,
+      "distinct_videos": 6,
+      "eligible": 6,
+      "box_conditions": 12,
+      "main_branches": 48,
+      "main_videos_rendered": 12,
+      "repeat_branches": 8,
+      "repeated_branch_steps": 424,
+      "repeated_instance_masks": 884
+    }
+  }
+}

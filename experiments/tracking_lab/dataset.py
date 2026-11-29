@@ -75,8 +75,10 @@ def load_ground_truth(folder, record):
     return frames
 
 
-def input_provenance(videos, records, source):
+def input_provenance(videos, records, source, dataset_split="development"):
     """Fingerprint every actual RGB and GT input, not just a directory name."""
+    if dataset_split not in {"development", "validation", "evaluation"}:
+        raise ValueError("Unknown dataset split")
     files = []
     for video, row in zip(videos, records):
         for path in video.rgb_paths:
@@ -100,7 +102,15 @@ def input_provenance(videos, records, source):
         "source_archive_sha256": source["source_sha256"],
         "videos": records,
         "files": files,
-        "role": "development_pilot_only",
+        "role": (
+            "development_pilot_only"
+            if dataset_split == "development"
+            else dataset_split + "_baseline"
+        ),
         "timing": "exported steps; original timestamps/FPS unavailable",
-        "exclusion_rule": "Exclude these pilot videos from the future held-out evaluation split.",
+        "exclusion_rule": (
+            "Exclude these pilot videos from the future held-out evaluation split."
+            if dataset_split == "development"
+            else "Use only the named partition of the frozen video split."
+        ),
     }

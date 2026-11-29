@@ -16,6 +16,8 @@ from .study import WEB, link, pick, section
 from .navigation import decorate_page
 from .baseline_revision import revision_notice
 from .recovery_page import recovery_link
+from .call_map import call_map, snapshot_catalog
+from .baseline_viewer import unified_viewer
 
 PAGES = ('results.html', 'results.en.html')
 
@@ -132,8 +134,35 @@ def frame_guide(manifest, language):
     )
 
 
-def content(manifest, language):
+def review_frame_links(video, language):
+    """Describe the saved review choices; do not select new experimental events."""
+    t = lambda zh, en: pick(language, zh, en)
+    suffix = '.en' if language == 'en' else ''
+    links = []
+    for frame in video['worst_frames']:
+        reasons = []
+        for method in ('A0', 'B0'):
+            records = video.get(method, [])
+            row = records[frame] if frame < len(records) else {}
+            labels = [
+                t(f'漏检 {row.get("FN", 0)}', f'{row.get("FN", 0)} missed') if row.get('FN') else '',
+                t(f'误检 {row.get("FP", 0)}', f'{row.get("FP", 0)} extra') if row.get('FP') else '',
+                t(f'匹配 ID 变化 {row.get("diagnostic_id_changes", 0)}', f'{row.get("diagnostic_id_changes", 0)} match-ID change' + ('s' if row.get('diagnostic_id_changes') != 1 else '')) if row.get('diagnostic_id_changes') else '',
+            ]
+            if any(labels):
+                reasons.append(method + ': ' + ' · '.join(label for label in labels if label))
+        reason = ' / '.join(reasons) or t('打开六格图与诊断表', 'Open the six panels and diagnostics')
+        href = f'results{suffix}.html?video={video["id"]}&frame={frame}#viewer'
+        links.append(
+            f'<a class="review-frame-link" href="{escape(href, quote=True)}" data-jump-video="{video["id"]}" data-jump-frame="{frame}">'
+            f'<strong>{t("查看帧", "Inspect frame")} {frame} →</strong><small>{escape(reason)}</small></a>'
+        )
+    return '<div class="review-frame-links" role="group" aria-label="' + t('优先复查帧：对齐视频与诊断', 'Priority review frames: align video and diagnostics') + '">' + ''.join(links) + '</div>'
+
+
+def content(manifest, language, catalog=None):
     t = lambda zh,en: pick(language,zh,en)
+    suffix = '.en' if language == 'en' else ''
     if not manifest:
         return [('scores',t('真实基线结果','Real-data baseline results'),'<p class="notice">'+t('尚未导入已验证的本地实验。','No verified local run has been imported yet.')+'</p>')]
     prefix = manifest['prefix']
@@ -141,7 +170,7 @@ def content(manifest, language):
     viewer = manifest['viewer']
     first = viewer['videos'][0]
     total = sum(v['frames'] for v in viewer['videos'])
-    blocks = [('scores',t('GT 评分','Ground-truth evaluation'),
+    blocks = [('scores',t('五段整体评分','Five-clip evaluation'),
         '<p>'+link('program'+('.en' if language=='en' else '')+'.html#evidence',t('结合程序地图解读基线分数 →','Interpret baseline scores with the program map →'))+'</p>'+
         '<p>'+t('A0：YOLO11s-seg 每帧检测 + 按类别 ByteTrack。B0：同一个 YOLO 每 5 步提供框，由 SAM 2.1 Tiny 传播、刷新提示、发现和管理目标；不读取 ByteTrack ID。',
             'A0: YOLO11s-seg on every frame plus per-class ByteTrack. B0: the same YOLO supplies boxes every five exported steps; SAM 2.1 Tiny propagates, refreshes prompts, discovers and manages targets, without ByteTrack IDs.')+'</p>'+score_table(manifest['metrics'],language)+
@@ -151,28 +180,22 @@ def content(manifest, language):
             f'Peak PyTorch allocated memory: YOLO {summary["yolo_peak_allocated_mib"]:.0f} MiB; SAM {summary["sam_peak_allocated_mib"]:.0f} MiB. This is not total GPU memory. This run shares a detector cache and is not a warmed-up end-to-end FPS benchmark.')+'</p>')]
     if manifest.get('correction'):
         blocks.insert(0, ('revision', t('修订记录与归因纠正','Correction record and revised attribution'), revision_notice(manifest, language, full=True)))
-    options = ''.join(f'<option value="{v["id"]}">{v["id"]} · {escape(v["focus"])}</option>' for v in viewer['videos'])
-    payload = {**viewer,'prefix':prefix,'language':language}
-    encoded = json.dumps(payload,ensure_ascii=False).replace('<','\\u003c')
-    blocks.append(('viewer',t('逐帧错误检查','Frame-by-frame error inspection'),frame_guide(manifest, language) + f'''
-<div id="viewer-controls" hidden><div class="controls"><label>{t('视频','Video')} <select id="video-select">{options}</select></label><button id="prev">{t('上一帧','Previous')}</button><button id="next">{t('下一帧','Next')}</button><output id="position">0</output></div><label for="frame-range">{t('导出帧索引（从 0 开始）','Exported frame index (zero-based)')}</label><input id="frame-range" type="range" min="0" max="{first['frames']-1}" value="0"></div>
-<p class="results-legend"><span style="--color:#3c964b">{t('同类前景覆盖','Covered class foreground')}</span><span style="--color:#2d7df5">{t('漏掉的 GT 前景','Missing GT foreground')}</span><span style="--color:#f04632">{t('额外 / 错类前景','Extra / wrong-class foreground')}</span></p>
-<p class="small">{t('上排：原图 / GT；中排：A0 预测 / 像素错误；下排：B0 预测 / 像素错误。GT 身份为 channel+1，预测 ID 独立编号，不必数值相等。像素图比较类别并集，不检查同类实例的 ID 互换；身份问题需结合标签、下表和跟踪指标判断。', 'Top: RGB / GT; middle: A0 / pixel errors; bottom: B0 / pixel errors. GT IDs are channel+1; predicted IDs are independently assigned and need not match numerically. Pixel maps compare class unions, not same-class identity swaps: inspect labels, the table and tracking metrics for identity errors.')}</p>
-<img id="frame-image" src="{prefix}{first['id']}/visuals/00000.jpg" alt="{t('原图、GT、两套预测与错误六格图','Six-panel RGB, GT, baseline predictions and errors')}"><p id="frame-status" class="small" role="status">{t('启用 JavaScript 可逐帧查看；当前为首段视频第一帧。','Enable JavaScript for frame controls; the first video frame is shown.')}</p><p id="events" class="small"></p>
-<div class="table-wrap" id="diagnostic-table" hidden><table><thead><tr>{''.join('<th>'+s+'</th>' for s in [t('方法','Method'),t('GT 实例','GT instance'),t('类别','Class'),t('预测 ID','Predicted ID'),t('最佳 mask IoU','Best mask IoU'),'YOLO box / mask IoU',t('诊断','Diagnostic')])}</tr></thead><tbody id="diagnostic-rows"></tbody></table></div>
-<p class="small">{t('最佳 IoU 仅诊断定位，不是跟踪指标。本帧一对一匹配门限为 0.5；“有好 YOLO mask 但无匹配输出”只是关联、确认或生命周期问题的检查线索。B0 非提示帧的 YOLO 缓存只用于事后诊断，没有输入 B0。','Best IoU diagnoses localization, not tracking. Frame matching uses a 0.5 gate; a good YOLO mask without a matched track is a clue for association, confirmation or lifecycle review, not proof of a mechanism failure. Off-schedule YOLO cache entries are diagnostic only and are not fed to B0.')}</p>
-<script id="pilot-data" type="application/json">{encoded}</script>'''))
-    clips = []
-    for v in viewer['videos']:
-        key = str(v['id'])
-        buttons = ' · '.join(f'<button data-jump-video="{key}" data-jump-frame="{f}">{t("帧","Frame")} {f}</button>' for f in v['worst_frames'])
-        clips.append(f'<div id="video-{key}" class="results-video"><h3>{t("视频","Video")} {key} · {escape(v["focus"])}</h3><p>{v["frames"]} {t("帧","frames")} · {buttons}</p><img src="{prefix}{key}/iou-curve.png" loading="lazy" alt="{t("逐帧定位 IoU 曲线","Frame-level localization IoU curves")}"><details><summary>{t("播放六格对比视频（浏览速度 5 fps）","Play six-panel video (browse speed: 5 fps)")}</summary><video controls preload="none" src="{prefix}{key}/comparison.mp4" poster="{prefix}{key}/visuals/00000.jpg"></video></details></div>')
-    blocks.append(('curves',t('五段对比视频与曲线','Five comparison clips and curves'),'<p class="small">'+t('曲线是忽略身份的定位诊断。复查按钮按漏检、误检和 ID 变化标记选取；全部帧均保留。5 fps 仅为浏览速度，原始时间戳未知。',
-        'Curves diagnose localization and ignore identity. Review buttons use missed/extra outputs and ID-change flags; all frames are retained. Five fps is browsing speed only; source timestamps are unavailable.')+'</p>'+''.join(clips)))
-    code_links = ' · '.join(link(prefix+'code/'+name+'.txt',name) for name in summary['source_files'])
-    blocks.append(('code',t('代码与运行记录','Code and run records'),'<p>'+link(prefix+'code/README.md.txt',t('中文代码导读','Code reading guide (Chinese)'))+'</p><p>'+t('从 run.py 开始，按数据、YOLO、ByteTrack、SAM、评分、诊断的顺序查阅。下面是本次推理实际使用的源码快照，不是重新运行的结果。',
-        'Start with run.py, then follow data, YOLO, ByteTrack, SAM, evaluation and diagnostics. These are source snapshots from the actual inference run; no model was rerun for this page.')+'</p><p>'+code_links+'</p><p>'+link(prefix+'config.json',t('固定参数','Fixed configuration'))+' · '+link(prefix+'summary.json',t('环境与模型哈希','Environment and checkpoint hashes'))+' · '+link(prefix+'input-manifest.json',t('输入来源与哈希','Input provenance and hashes'))+'</p>'))
-    order = ('curves', 'scores', 'viewer', 'revision', 'code')
+    payload = {**viewer, 'prefix':prefix, 'language':language, 'fps':5}
+    encoded = json.dumps(payload, ensure_ascii=False).replace('<', '\\u003c')
+    workbench = unified_viewer(manifest, language, review_frame_links, frame_guide(manifest, language))
+    blocks.append(('viewer',t('逐段基线：视频、曲线与帧诊断','Clip explorer: video, curve and frame diagnostics'),
+                   workbench + '<script id="pilot-data" type="application/json">' + encoded + '</script>'))
+    blocks.append(('code',t('代码调用关系与运行记录','Code calls and run records'),
+        '<p>' + t('从 run.main() 进入，沿调用树看每一步交给谁；各阶段可折叠，函数节点直接定位到本次保存的源码行。',
+                  'Start at run.main() and follow each call. Collapse stages as needed; function nodes open the saved source at the exact definition line.')
+        + '</p><p class="small">' + t('源码快照对应运行：', 'Source snapshot for run: ') + '<code>' + escape(manifest['run']) + '</code></p>'
+        + call_map(manifest, catalog or {}, language)
+        + '<div class="snapshot-record-links"><h3>' + t('运行记录与进一步阅读','Run records and further reading') + '</h3><p>'
+        + link(prefix+'config.json',t('固定参数','Fixed configuration'))+' · '+link(prefix+'summary.json',t('环境与模型哈希','Environment and checkpoint hashes'))+' · '+link(prefix+'input-manifest.json',t('输入来源与哈希','Input provenance and hashes'))
+        + '</p><p>' + link(prefix+'code/README.md.txt',t('中文代码导读','Code reading guide (Chinese)')) + ' · '
+        + link('program'+suffix+'.html#map',t('当前工作区的完整程序地图 →','Full program map of the current workspace →'))
+        + '</p></div>'))
+    order = ('viewer', 'scores', 'revision', 'code')
     return sorted(blocks, key=lambda block: order.index(block[0]))
 
 
@@ -181,12 +204,13 @@ def write_results_pages(output):
     output = Path(output)
     path = output/'pilot-results/manifest.json'
     manifest = json.loads(path.read_text(encoding='utf-8')) if path.is_file() else None
+    catalog = snapshot_catalog(output, manifest)
     template = (WEB/'study.html').read_text(encoding='utf-8')
-    css = ''.join((WEB/name).read_text(encoding='utf-8') for name in ('tutorial.css','study.css','results.css'))
+    css = ''.join((WEB/name).read_text(encoding='utf-8') for name in ('tutorial.css','study.css','results.css','call-map.css'))
     script = ''.join((WEB/name).read_text(encoding='utf-8') for name in ('study.js','results.js'))
     for language,name in zip(('zh','en'),PAGES):
         t = lambda zh,en: pick(language,zh,en)
-        blocks = content(manifest,language)
+        blocks = content(manifest,language,catalog)
         saved = [item for item in (recovery_link(output, language), long_link(output, language)) if item]
         blocks.append(('recovery', t('读完基线：为什么要做 H/R？', 'After the baselines: why compare H/R?'),
                        '<p>' + t('基线说明哪里出错。A0/B0 同时改变检测频率、掩码生成和关联；要判断历史处理的作用，下一步在各自系统内固定纠正框和前史，只比较保留与重置。',
@@ -199,9 +223,8 @@ def write_results_pages(output):
             intro = '<p>' + t(f'{count} 段真实视频，{frames} 个导出帧。开发预实验；GT 只用于事后评分。', f'{count} real clips and {frames} exported frames. Development pilot; GT is used only for offline scoring.') + '</p>'
             intro += '<div class="baseline-entry-links">' + ''.join(
                 link('#'+key,label).replace('<a ', '<a class="button secondary" ', 1) for key,label in (
-                    ('curves',t('看五段对比视频 ↓', 'Watch the comparison clips ↓')),
-                    ('scores',t('看 GT 评分 ↓', 'See GT scores ↓')),
-                    ('viewer',t('查逐帧错误 ↓', 'Inspect frame errors ↓')),
+                    ('viewer',t('查看单段基线 ↓', 'Explore a baseline clip ↓')),
+                    ('scores',t('五段整体评分 ↓', 'Five-clip scores ↓')),
                 )) + '</div>'
             if manifest.get('correction'):
                 intro += '<p class="small">' + link('#revision',t('同步修订、复核与归因说明', 'Synchronization correction, verification and attribution')) + '</p>'

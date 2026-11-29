@@ -1,0 +1,96 @@
+最终保留集第一阶段：代码与产物说明（2026-11-22）
+
+授权范围
+  用户确认“先按第一次确认内容做”：冻结规则，导出原划分的40段evaluation视频，
+  完成YOLO/A0/B0原生预测、完整系统评分、保存结果核验及H/R待审阅清单。
+  本阶段不运行H/R，也不生成其执行配置；清单、建议分支数和复跑对象须第二次确认。
+  不更换权重、阈值、窗口、生命周期、刷新策略或划分，不追加人为污染/训练/自动策略。
+
+实验步骤 → 文件与函数
+  1. tracking_lab/evaluation_review.py / freeze_protocol()
+     在导出及模型推理前保存获批规则、原划分和配置指纹、权重表与筛选源码快照。
+     validate_protocol() 校验完整40段evaluation、与开发/验证的划分边界及冻结参数。
+     baseline_selection() 只生成完整原生A0/B0批次的输入清单，不调用干预引擎。
+  2. tracking_lab/run.py / execute()
+     复用原A0/B0流程，校验完整evaluation划分；先YOLO/ByteTrack，再SAM，最后读取GT评分。
+  3. tracking_lab/evaluation_resume.py / validate_failed_source(), execute()
+     2981因32目标保护上限中止后，用户另行明确批准该段B0上限64补跑。
+     验证仅缺2981的B0，复制原归档到新目录，仅加载SAM和既有2981的YOLO缓存。
+     不重新运行YOLO、ByteTrack或其余39段SAM。补齐后读取40段保存预测评分。
+     原来源源码保留在code；2981的B0来源覆盖在resume-code与resume-approval.json。
+     原预测逐文件指纹核验；原失败归档不改写。
+  4. tracking_lab/report.py / build() 与 tracking_lab/verify.py / verify()
+     从保存预测生成对照视频；校验输入指纹、源码、A0精确重放、B0提示日志和完整评分。
+  5. tracking_lab/evaluation_review.py / inspect_target(), choose_review_events(), build_review()
+     只把截至t0的预测传入筛选诊断，按固定优先级挑事件；只用未来GT检查30步可见。
+     输出待审阅清单和排除统计，不写H/R执行配置，不加载模型。
+  2. tracking_lab/prepare.py / prepare()
+     对原始zip及审计记录核对，选择性导出40段无损RGB与逐实例mask。
+     不覆盖旧数据导出。prepare导出函数也保存GT叠加poster，但模型只接收RGB路径。
+  3. tracking_lab/run.py / execute()
+     检查运行环境/权重/完整划分；缓存逐帧YOLO检测 → ByteTrack → 周期框提示SAM。
+     沿用sam_io.py的CPU卸载同步保护。GT不进入原生推理接口，最后才加载GT评分。
+  4. tracking_lab/report.py / build()
+     只读取保存预测，渲染原生40段的六格视频、局部帧和逐帧曲线，不重跑模型。
+  5. tracking_lab/verify.py / verify()
+     重新核对输入与源码快照、ByteTrack CPU输出、SAM事件日程、全量官方指标与视频。
+  6. tracking_lab/evaluation_review.py / build_review()
+     只在40段基线完整且独立核验通过后筛选事件，输出review与排除统计。
+     inspect_target() 将仅截至t0的GT/预测/状态日志交给inspect_event，避免后续预测泄漏。
+     未来GT仅检查t0+1..t0+30全部可见，不用于查看原生未来是否自行恢复。
+     choose_review_events() 每视频最多一个失败事件，B持续失败优先，再按时刻/GT编号。
+     稳定对照从未用视频按类别依次确定，每类最多一个；不按提示质量或H/R结果凑数。
+
+规则与指纹
+  manifests/evaluation-protocol-20261122-v1.json
+  manifests/evaluation-protocol-20261122-v1.source.txt
+  manifests/evaluation-baselines-20261122-v1.json
+  原划分仍为manifests/ytvis2021-200-seed550-v1.json，不重新抽样。
+
+运行与审阅产物（真实完成状态以各summary/verification为准）
+  data/evaluation-20261122/                  40段无损输入、manifest
+  runs/evaluation-baselines-20261122-3080/  原始中止归档，YOLO/A0的40段及SAM的39段
+  runs/evaluation-baselines-20261122-3080-completed/  单段补齐后评分/视频/完整输入与来源记录
+  reviews/evaluation-20261122/             第一阶段结果及待确认事件清单
+    index.html / REVIEW_ZH.txt              中文审阅入口
+    event-review.json                      入选事件、固定ID、纠正框、建议分支数及复跑对象
+    screening-audit.json                    全部目标、排除原因和合格候选
+  reviews/evaluation-20261122/event-review.json不是H/R运行授权，不可直接当作可执行清单。
+
+阅读原则
+  40段的系统成绩与选出的恢复事件子集分开报告。未达到H/R条件的失败仍进入覆盖统计。
+  排除原因可能重叠：同一目标可能早期没有框、后来有框但窗口不足；不能直接相加。
+  H/R清单不看未来原生预测好坏；原生N用于后续比较自行恢复、纠正收益和重置增量。
+  先固定外部原ID；不能每帧改选IoU最大的预测。参考框是诊断条件，不是自动再识别。
+  后续若H/R获批，主读数仍排除t0，mask IoU≥0.5、连续3步确认，读取8/20/30步。
+  导出步骤不是原视频帧率或秒数。GPU共享耗时不是正式FPS。
+  本轮不含独立YOLO AP参数扫描或性能计时三复跑；不更新网站或执行Git提交/推送。
+
+普通单元测试
+  python -m pytest tests/test_evaluation_review.py tests/test_validation_recovery.py tests/test_natural_events.py -q
+  使用合成前缀检查优先级、缺框/不可见/删除排除、未来预测隔离与冻结范围。
+  不启动真实模型实验。
+
+第二阶段：2026-11-22用户确认“做第二阶段吧”
+  具体范围是第一阶段审阅的六事件：EF01、EC02、EC03、EC04、EC05、EC06。
+  两框来源×四组×六事件=48主分支；按事前规则复跑EF01的8分支，共56分支。
+  仍只有一个A持续失败，B部分都是维持对照；不追加SAM失败或短窗口候选。
+  初始协议和第一阶段待审阅JSON保留原状，第二次授权在单独的执行manifest记录。
+
+  tracking_lab/evaluation_recovery.py / freeze_review()
+    核对审阅成员/标签/复跑对象和路由检查记录，保存第二阶段执行范围。
+  同文件 / prepare()
+    逐项复核六事件、evaluation划分、基线和输入指纹、原ID、两种框、前史标签及30步可见。
+    所有六事件均通过后才写配置；已有输出目录一律拒绝覆盖。
+  同文件 / execute() → natural_recovery.execute()
+    复用原生SAM一致性重放、共同前史分叉、H/R引擎、独立评分、视频生成与事前指定复跑。
+    本批六段没有2981；普通SAM默认32目标保护不变，不沿用2981的64目标单段例外。
+  tracking_lab/natural_report.py / build()
+    只读保存输出，分别核对A状态/关联和B提示，读取N/H/R的8/20/30步。
+    报告明确标注保留集，并区分唯一A失败与五类维持对照；不重新筛选事件。
+
+  新产物位置（与第一阶段、开发/验证结果分开）：
+    manifests/evaluation-hr-20261122-v1.json
+    runs/recovery-evaluation-20261122-3080/
+    runs/recovery-evaluation-20261122-analysis/
+  48主分支与8复跑分开统计；复跑不增加独立样本量。不提交Git或更新网站。

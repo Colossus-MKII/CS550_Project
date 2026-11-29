@@ -1,0 +1,371 @@
+[
+  {
+    "stage": "development",
+    "batch": "dev5",
+    "video_ids": [
+      2686,
+      2744,
+      2689,
+      2718,
+      2692
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2908",
+    "video_ids": [
+      2908
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2822",
+    "video_ids": [
+      2822
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2740",
+    "video_ids": [
+      2740
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2688",
+    "video_ids": [
+      2688
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2694",
+    "video_ids": [
+      2694
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2756",
+    "video_ids": [
+      2756
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2936",
+    "video_ids": [
+      2936
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2967",
+    "video_ids": [
+      2967
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2735",
+    "video_ids": [
+      2735
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2750",
+    "video_ids": [
+      2750
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2845",
+    "video_ids": [
+      2845
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2920",
+    "video_ids": [
+      2920
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2886",
+    "video_ids": [
+      2886
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2716",
+    "video_ids": [
+      2716
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2719",
+    "video_ids": [
+      2719
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2922",
+    "video_ids": [
+      2922
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2807",
+    "video_ids": [
+      2807
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2728",
+    "video_ids": [
+      2728
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2691",
+    "video_ids": [
+      2691
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2872",
+    "video_ids": [
+      2872
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2895",
+    "video_ids": [
+      2895
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2907",
+    "video_ids": [
+      2907
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2944",
+    "video_ids": [
+      2944
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2924",
+    "video_ids": [
+      2924
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2890",
+    "video_ids": [
+      2890
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2844",
+    "video_ids": [
+      2844
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2964",
+    "video_ids": [
+      2964
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2909",
+    "video_ids": [
+      2909
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2705",
+    "video_ids": [
+      2705
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2856",
+    "video_ids": [
+      2856
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2859",
+    "video_ids": [
+      2859
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "candidate-2965",
+    "video_ids": [
+      2965
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "reserve-2726",
+    "video_ids": [
+      2726
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "reserve-2830",
+    "video_ids": [
+      2830
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "reserve-2893",
+    "video_ids": [
+      2893
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "reserve-2816",
+    "video_ids": [
+      2816
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "reserve-2972",
+    "video_ids": [
+      2972
+    ]
+  },
+  {
+    "stage": "development",
+    "batch": "reserve-2923",
+    "video_ids": [
+      2923
+    ]
+  },
+  {
+    "stage": "validation",
+    "batch": "validation",
+    "video_ids": [
+      2701,
+      2704,
+      2711,
+      2712,
+      2729,
+      2733,
+      2739,
+      2759,
+      2763,
+      2771,
+      2772,
+      2777,
+      2783,
+      2790,
+      2792,
+      2793,
+      2806,
+      2820,
+      2834,
+      2840,
+      2846,
+      2848,
+      2858,
+      2875,
+      2877,
+      2891,
+      2902,
+      2912,
+      2926,
+      2937,
+      2939,
+      2946,
+      2951,
+      2953,
+      2954,
+      2959,
+      2961,
+      2966,
+      2974,
+      2980
+    ]
+  },
+  {
+    "stage": "evaluation",
+    "batch": "evaluation",
+    "video_ids": [
+      2695,
+      2699,
+      2706,
+      2715,
+      2720,
+      2754,
+      2768,
+      2769,
+      2788,
+      2789,
+      2791,
+      2796,
+      2802,
+      2808,
+      2812,
+      2814,
+      2838,
+      2842,
+      2854,
+      2855,
+      2862,
+      2867,
+      2873,
+      2878,
+      2881,
+      2896,
+      2903,
+      2911,
+      2918,
+      2927,
+      2931,
+      2934,
+      2942,
+      2957,
+      2958,
+      2969,
+      2971,
+      2973,
+      2979,
+      2981
+    ]
+  }
+]

@@ -41,17 +41,21 @@ def display(value):
 
 def write_readable(output, plan, frozen, pairs, aggregates):
     """A compact local report; videos remain in each experiment's archive."""
+    validation = plan.get("dataset_split") == "validation"
+    evaluation = plan.get("dataset_split") == "evaluation"
+    title = ("保留集：一个ByteTrack失败与五类稳定H/R对照" if evaluation else
+             "验证集：自然失败与稳定前史H/R对照" if validation else "自然持续失败后的保留／重置补充实验")
     lines = [
-        "自然持续失败后的保留／重置补充实验",
+        title,
         f"{len(plan['events'])}个事件，{plan['actual_branches']}个主分支；另{plan['repeat_branches']}个分支仅用于独立复跑。",
-        "仅开发集、本地RTX3080、固定权重、原生历史；不含人为污染。框来源：" + ", ".join(plan["conditions"]),
+        ("保留集、本地RTX3080、固定权重、冻结筛选规则。框来源：" if evaluation else "验证集、本地RTX3080、固定权重、原生历史。框来源：" if validation else "仅开发集、本地RTX3080、固定权重、原生历史；不含人为污染。框来源：") + ", ".join(plan["conditions"]),
         "纠正当步不计分。IoU>=0.5，连续3个GT可见步骤确认；固定前缀原ID。",
         "30步完整可见是选样条件，不保证原生或干预后的预测正确。",
         "失败/维持标签由每个模型各自的纠正前预测确定，不能整段视频统一叫恢复。",
         "N/H/R分别为未纠正/保留/重置；纠正收益与重置增量分开看。",
         "YOLO/参考是框来源，不预设参考框在所有场景都更好。",
         "后续YOLO缓存相同，但闭环SAM实际接受的提示可以不同。",
-        "本批按自然失败富集选样，不估计真实场景失败率，不与旧16段合并投票。",
+        ("本批为1个A持续失败和5个稳定对照，无合格B持续失败；不能验证SAM失败后的恢复收益。" if evaluation else "本批含4个自然失败事件和2个稳定前史对照；按模型分组解释，不估计场景失败率。" if validation else "本批按自然失败富集选样，不估计真实场景失败率，不与旧16段合并投票。"),
         "",
     ]
     cards = []
@@ -93,6 +97,12 @@ def write_readable(output, plan, frozen, pairs, aggregates):
     (output / "READ_RESULTS_ZH.txt").write_text("\n".join(lines)+"\n", encoding="utf-8")
     intro = "<br>".join(escape(s) for s in lines[:11])
     html = f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>自然失败H/R补充实验</title><style>body{{max-width:1200px;margin:32px auto;padding:0 20px;font:16px/1.7 system-ui;background:#111a20;color:#eaf1f4}}a{{color:#a6dfcf}}section{{margin-top:32px;border-top:1px solid #50606a}}table{{width:100%;border-collapse:collapse;font-size:14px}}td,th{{padding:8px;text-align:left;border-bottom:1px solid #40505c}}.scroll{{overflow:auto}}video,img{{width:100%;height:auto}}details{{margin:16px 0}}</style><h1>自然失败H/R补充实验</h1><p>{intro}</p><p>persistent_failure=持续失败；maintenance=连续正确的维持对照；recently_unstable=最近不稳定；transient_failure=当步失败但未连续3步。</p><p><a href="READ_RESULTS_ZH.txt">中文读数</a> · <a href="paired-8-20-30.csv">全部配对表</a> · <a href="results.json">逐帧诊断</a> · <a href="verification.json">校验记录</a></p>{"".join(cards)}</html>'''
+    if validation or evaluation:
+        html = html.replace("自然失败H/R补充实验", title)
+        html = html.replace(
+            "旧16段出现过该视频：False，不作为跨批独立视频。",
+            "该视频未进入旧16段开发清单。",
+        )
     (output / "RESULTS_ZH.html").write_text(html, encoding="utf-8")
 
 

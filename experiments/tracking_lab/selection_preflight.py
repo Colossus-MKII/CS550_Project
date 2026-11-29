@@ -11,7 +11,13 @@ from pathlib import Path
 
 from .common import box_iou, digest, load_predictions, mask_iou, write_json
 from .dataset import load_ground_truth, read_manifest
-from .recovery_events import anchor_identity
+from .recovery_events import (
+    ALIGNED_CORRECTION_MIN_IOU,
+    ALIGNED_CORRECTION_MIN_SCORE,
+    anchor_identity,
+    byte_state_available,
+    select_correction_detection,
+)
 
 
 def inspect_event(gt, predictions, trace, log, config, row):
@@ -43,7 +49,7 @@ def inspect_event(gt, predictions, trace, log, config, row):
         if method == "A0":
             state = next((s for s in trace[t - 1]["states"] if s["id"] == pid), None)
             states[method] = state
-            if not state or not state["activated"]:
+            if not byte_state_available(state, t, config):
                 reasons.append("A0: no initialized retained state")
         else:
             accepted = [
@@ -62,13 +68,12 @@ def inspect_event(gt, predictions, trace, log, config, row):
             if not accepted or t - max(accepted) > config["sam_retention_steps"]:
                 reasons.append("B0: designated state expires before correction")
     detections = [o for o in predictions["YOLO"][t] if o.category == category]
-    usable = [
-        o
-        for o in detections
-        if o.score >= config["sam_prompt_conf"] and box_iou(o.box, truth.box) >= 0.3
-    ]
-    detection = max(
-        usable, key=lambda o: (box_iou(o.box, truth.box), o.score), default=None
+    aligned = config.get("expire_before_association", False)
+    detection = select_correction_detection(
+        truth,
+        detections,
+        ALIGNED_CORRECTION_MIN_SCORE if aligned else config["sam_prompt_conf"],
+        ALIGNED_CORRECTION_MIN_IOU if aligned else 0.3,
     )
     current = {}
     for method, anchor in anchors.items():

@@ -93,13 +93,15 @@ def propagate_one(predictor, state, t):
         generator.close()
 
 
-def run_sam(predictor, video, detections, config):
+def run_sam(predictor, video, detections, config, *, target_budget=32):
     """Normal B0 entry point: safe for CPU-offloaded prompt masks by default."""
+    if type(target_budget) is not int or target_budget < 1:
+        raise ValueError("The resource guard must be a positive integer")
     with synchronized_sam_offload(predictor):
-        return _run_sam(predictor, video, detections, config)
+        return _run_sam(predictor, video, detections, config, target_budget=target_budget)
 
 
-def _run_sam(predictor, video, detections, config):
+def _run_sam(predictor, video, detections, config, *, target_budget=32):
     state, loader = init_png_state(predictor, video)
     targets = {}
     next_id = 1
@@ -151,7 +153,7 @@ def _run_sam(predictor, video, detections, config):
                         {"action": "suppress_duplicate", "detector_index": det.identity}
                     )
                     continue
-                if len(targets) >= 32:
+                if len(targets) >= target_budget:
                     raise RuntimeError(
                         "Pilot target budget exceeded; fail rather than silently truncate"
                     )

@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from . import configure_runtime
 from .common import digest, load_predictions, write_json, mask_iou
 from .dataset import read_manifest, load_ground_truth
 from .recovery_metrics import evaluate_recovery
@@ -53,6 +54,9 @@ def source_detection_indices(prediction, detections):
 
 
 def verify_recovery(output, data_root=None):
+    # The saved-result audit imports ByteTrack utilities below. Configure their
+    # settings location first, just as inference entrypoints do.
+    configure_runtime()
     summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
     if summary["status"] not in {"inference_completed", "completed"}:
         raise ValueError("Do not report an incomplete/failed run")
@@ -216,7 +220,7 @@ def verify_recovery(output, data_root=None):
     )
 
 
-def plot_curves(path, scores, baseline, title, threshold):
+def plot_curves(path, scores, baseline, title, threshold, aligned=False):
     image = Image.new("RGB", (1100, 470), "white")
     draw = ImageDraw.Draw(image)
     font = ImageFont.load_default(size=17)
@@ -281,17 +285,89 @@ def plot_curves(path, scores, baseline, title, threshold):
             )
     draw.text(
         (35, 400),
-        "Mask IoU; invisible steps are gaps. Corrected frame excluded. Threshold line is provisional.",
+        (
+            "Visible-mask IoU. Gaps mark invisible steps. The correction frame is excluded."
+            if aligned
+            else "Mask IoU; invisible steps are gaps. Corrected frame excluded. Threshold line is provisional."
+        ),
         fill="black",
         font=font,
     )
     draw.text(
         (35, 430),
-        "Short development pilot, not a final ranking or a causal comparison between memory types.",
+        (
+            "Paired reanalysis of previously inspected data. Shared 30-step retention."
+            if aligned
+            else "Short development pilot, not a final ranking or a causal comparison between memory types."
+        ),
         fill="black",
         font=font,
     )
     image.save(path)
+
+
+def aligned_checkpoints(
+    output, truth, event, records, predictions, native, detector_cache, config
+):
+    """Score N/H/R prefixes and locate the first difference in actual SAM target prompts."""
+    from .recovery_long_report import checkpoint_score
+    from .recovery_cohort_report import audit_prompts, prompt_api_schedule
+
+    t = event["frame"]
+    stop = t + config["window"] + 1
+    checkpoints = {}
+    schedules = {}
+    for letter in ("A", "B"):
+        for suffix in ("N", "H", "R"):
+            group = f"{letter}-{suffix}"
+            record = records[letter + "-H"] if suffix == "N" else records[group]
+            frames = native[letter] if suffix == "N" else predictions[group]
+            trace = None
+            if suffix != "N":
+                path = output / record["folder"] / "state-trace.json"
+                trace = json.loads(path.read_text(encoding="utf-8"))
+                if letter == "B":
+                    audit_prompts(trace, record, detector_cache)
+                    schedules[group] = prompt_api_schedule(
+                        trace, t, record["prediction_id"]
+                    )
+            checkpoints[group] = {
+                window: checkpoint_score(
+                    truth, frames, trace, event, record, window, config
+                )["summary"]
+                for window in config["report_windows"]
+            }
+    by_frame = {
+        group: {p["frame"]: p for p in schedule}
+        for group, schedule in schedules.items()
+    }
+    first = next(
+        (
+            step
+            for step in range(t + 1, stop)
+            if by_frame["B-H"].get(step) != by_frame["B-R"].get(step)
+        ),
+        None,
+    )
+    result = {
+        "checkpoints": checkpoints,
+        "first_actual_target_prompt_offset": {
+            group: prompts[0]["frame"] - t if prompts else None
+            for group, prompts in schedules.items()
+        },
+        "SAM_target_prompt_inputs": schedules,
+        "first_different_target_prompt_offset": None if first is None else first - t,
+    }
+    # Older saved runs lack these event-level measurements; keep them readable.
+    if "pre_correction_history" in event:
+        result.update(
+            sam_refresh_interval_steps=event["sam_refresh_interval_steps"],
+            next_scheduled_refresh_offset=event["next_scheduled_refresh_offset"],
+            pre_correction_history=event["pre_correction_history"],
+            labels_through_pre_correction=event["labels_through_pre_correction"],
+            native_labels_through_correction_step=event["new_labels"],
+        )
+    return result
 
 
 def build(output, data_root=None):
@@ -301,6 +377,9 @@ def build(output, data_root=None):
     output = Path(output).resolve()
     summary, videos, gt, source, verification = verify_recovery(output, data_root)
     config = summary["configuration"]
+    aligned = summary.get("baseline_configuration", {}).get(
+        "expire_before_association", False
+    )
     artifacts = output / "visuals"
     artifacts.mkdir(exist_ok=True)
     all_curves, paired, associations = [], [], []
@@ -345,6 +424,11 @@ def build(output, data_root=None):
                 for letter, frames in native.items()
             }
             detector_cache = load_predictions(source / str(video.video_id) / "YOLO")
+            if aligned:
+                checkpoints = aligned_checkpoints(
+                    output, gt[video.video_id], event, records, predictions, native, detector_cache, config
+                )
+                write_json(artifacts / f'{event["name"]}-{condition}-checkpoints.json', checkpoints)
             for group in ("A-H", "A-R"):
                 for frame in range(t + 1, stop):
                     truth = next(
@@ -388,6 +472,7 @@ def build(output, data_root=None):
                 baseline,
                 event["name"] + " / " + condition,
                 config["mask_iou_threshold"],
+                aligned=aligned,
             )
             for group, result in scores.items():
                 all_curves += [
@@ -513,13 +598,14 @@ def build(output, data_root=None):
         },
     )
     lines = [
-        "LOCAL FOUR-GROUP RECOVERY PILOT",
+        "ALIGNED RETENTION H/R REANALYSIS" if aligned else "LOCAL FOUR-GROUP RECOVERY PILOT",
         "",
         f'{sum(e["eligible_common_state"] for e in summary["events"])} eligible events; {len(summary["branches"])} branches; {sum(not e["eligible_common_state"] for e in summary["events"])} ineligible candidates retained in events.json.',
         "Read paired-differences.csv first; then visuals/*-curves.png and *-four-groups.mp4.",
         "H=retain; R=reset. Compare H/R WITHIN A and WITHIN B. No pooled memory ranking.",
         "A = ByteTrack state; B = SAM target history. Weights frozen; fixed target IDs.",
         f'Only one box correction; exclude its frame; {config["window"]} following exported steps; IoU>={config["mask_iou_threshold"]} for {config["streak_required"]} consecutive visible steps.',
+        "Shared 30-step retention. Report the development, validation and evaluation partitions separately." if aligned else
         "These are provisional development settings, not the final protocol. 5 fps is video BROWSING speed.",
         "A's correction frame has no designated mask output: state-only correction, no fabricated GT mask.",
         "Important: historical B0 prompt-frame displays were not reproducible with upstream asynchronous CPU offload.",

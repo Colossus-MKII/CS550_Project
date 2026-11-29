@@ -85,7 +85,7 @@ def prepare(frozen_path, output):
     return plan
 
 
-def execute(frozen_path, output):
+def execute(frozen_path, output, plan_builder=prepare):
     """Local GPU only. Every branch is verified; old runs are never mutated."""
     import torch
     from .recovery import execute as run, make_parser
@@ -95,7 +95,7 @@ def execute(frozen_path, output):
     if not torch.cuda.is_available() or "3080" not in torch.cuda.get_device_name(0):
         raise RuntimeError("Natural follow-up is restricted to the LOCAL RTX 3080")
     output = Path(output)
-    plan = prepare(frozen_path, output)
+    plan = plan_builder(frozen_path, output)
     plan.update(status="running", device=torch.cuda.get_device_name(0))
     write_json(output / "cohort.json", plan)
     started = time.perf_counter()
@@ -124,7 +124,7 @@ def execute(frozen_path, output):
 
     try:
         for i, row in enumerate(plan["events"], 1):
-            print(f"Natural event {i}/{len(plan['events'])}: {row['name']} {row['labels']}", flush=True)
+            print(f"Recovery event {i}/{len(plan['events'])}: {row['name']} {row['labels']}", flush=True)
             destination = output / "events" / row["name"]
             verification = run_one(row, destination, row["name"] + ".log")
             row.update(status="completed", folder=str(destination.resolve()), branches=8,

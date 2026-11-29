@@ -10,12 +10,33 @@ import argparse
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import mimetypes
+import json
 from pathlib import Path
 import re
 from urllib.parse import quote, unquote, urlsplit
 
 
 PUBLIC_SLUG = "cs550-tracking-lab"
+_CURRENT_CATALOGS = {}
+
+
+def current_public_file(run_root,path):
+    """Current sites serve an explicit build catalog, preserving old files offline."""
+    if not (run_root/'current-results/manifest.json').is_file():
+        return True
+    catalog=run_root/'current-results/public-files.json'
+    try:
+        stat=catalog.stat();version=(stat.st_mtime_ns,stat.st_size)
+        entry=_CURRENT_CATALOGS.get(str(catalog))
+        if not entry or entry[0]!=version:
+            data=json.loads(catalog.read_text(encoding='utf-8'))
+            if data['release']!='hr-aligned-20261129-3080' or not isinstance(data['files'],list):
+                return False
+            files=frozenset(s.casefold() for s in data['files'] if isinstance(s,str))
+            entry=(version,files);_CURRENT_CATALOGS[str(catalog)]=entry
+        return path.relative_to(run_root).as_posix().casefold() in entry[1]
+    except (OSError,ValueError,KeyError,TypeError):
+        return False
 
 
 class PreviewHandler(BaseHTTPRequestHandler):
@@ -68,6 +89,9 @@ class PreviewHandler(BaseHTTPRequestHandler):
                 return
         if path.is_dir():
             path = path / "index.html"
+        if self.allowed_run and not current_public_file(run_root,path):
+            self.send_error(403)
+            return
         if not path.is_file() or path.suffix.lower() not in {".html", ".mp4", ".jpg", ".png", ".svg", ".ico", ".json", ".jsonl", ".txt", ".pdf", ".zip", ".tex"}:
             self.send_error(404)
             return

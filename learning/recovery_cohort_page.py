@@ -11,6 +11,7 @@ import re
 import shutil
 
 from .navigation import decorate_page
+from .video_player import player
 from .program_page import table
 from .study import WEB, link, pick, section
 
@@ -283,7 +284,7 @@ def content(plan, data, language):
             )
             zoom = PREFIX + eid + "-" + condition + "-zoom-plus8.png"
             pieces.append(
-                f'<video controls playsinline preload="none" aria-label="{eid} {condition} A-H A-R B-H B-R"><source src="{stem}-four-groups.mp4" type="video/mp4"></video>'
+                player(f'<video controls playsinline preload="none" aria-label="{eid} {condition} A-H A-R B-H B-R"><source src="{stem}-four-groups.mp4" type="video/mp4"></video>', language)
             )
             pieces.append(
                 f'<figure><img loading="lazy" src="{stem}-curves.png" alt="{eid} {condition} IoU curves"><figcaption>'
@@ -467,8 +468,8 @@ def write_cohort_pages(output, import_assets=False):
             + (
                 "<p>"
                 + t(
-                    "本地RTX 3080 · 16个视频事件 · 32段四组视频 · 未进行正式保留集评估",
-                    "Local RTX 3080 · 16 video events · 32 four-group videos · no held-out evaluation yet",
+                    "本地RTX 3080 · 16个开发视频事件 · 32段四组视频；验证与保留结果单独报告",
+                    "Local RTX 3080 · 16 development events · 32 four-group videos; validation and held-out results are separate",
                 )
                 + "</p>"
                 if available

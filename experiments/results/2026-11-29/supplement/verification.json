@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "checks": [
+    "GT area, classes and visibility agree with frozen manifest",
+    "COCO bbox/segm recomputed from archived detections and RLE GT, all stats and precision/recall/score arrays exact",
+    "80 warmup native trajectories and observations replayed exactly, all 240 formal video-model trajectories match warmup",
+    "40 videos, 1425 exported steps per pass; GPU memory, calls and three-pass median recalculated",
+    "6 fixed events, 48 conditions, 48 warmups, 144 formal operations, original IDs and paired medians checked"
+  ],
+  "source_sha256": {
+    "ap.py": "aaf1289f88644ce462b49ba1902326f5cee951fb01b826def39be8d1b9d39ca6",
+    "correction_cost.py": "514a1d48eca5f95b08631b0c130d9224de1a7d5cbaaf777e5dc91ecb9b39e8e6",
+    "report.py": "c65169665e5d227f2c967d4f7b274eb1bc425be44ff3e85d279609cb339811b3",
+    "shared.py": "6d6dc0ceab5b23c871cb979721b8cf6ac06d8930acc382c04cf02a58ea0b229c",
+    "system_cost.py": "1f5693d7bc542d94b0704b28287d2c8f63a3711fc46b32d13040f031d589838e",
+    "verify.py": "28f1e7eabe2b4e3c5789c0b9c8261c06369b31c4dfc41ced3a409f8db563675c"
+  },
+  "artifact_sha256": {
+    "ap/results.json": "ca44130bbf3db7f3d6b318444659e8540085aeb08b8842da656a38d7ac2f4621",
+    "ap/pr-curves.csv": "5ce3cd308c2e7a28f40065927de06d681d435122534ef31d9750120e69c42415",
+    "ap/pr-curves.png": "03c307c7b21b6ab9b302acd34a378db95fae091fc561d1f221497642878cd7cc",
+    "system-cost/equivalence.json": "45de21a12eb27c0b7bee2a3e7e958919c3a0481f22343319829c4bf767ad6aec",
+    "system-cost/results.json": "08a06674ef950d325cef3208d6864ac9c24ce4d8730ae81a6dff81feb0d69d14",
+    "system-cost/per-video.csv": "3c4e8a2211473be351b7d552ef65b3aa6c7230b0ec2aabc35e6a8f4940932c12",
+    "correction-cost/results.json": "ede4071957d3317cec62a64e2adb194ef5d408127cf41104aedb58eea2ad40a0",
+    "correction-cost/raw.csv": "54d401a0780ffc272a21da0e5d75ff4beeb8fccfbe2ada14d2fa97abeec63a7c",
+    "correction-cost/condition-medians.csv": "c16a57dc864dae53ad1d19372346f1aed9d8cf6166c1a0167f2fbccd01267b38",
+    "correction-cost/paired-costs.csv": "df7c493a0b03429de739b4135d1c15e3485ee5b81deac57e85ded8a73c5571ce",
+    "website-data.json": "42d6eb9b82f3250ea6f7db1f623ab86975eb9578c7b2756e6e2f2c1c4cfd9dba"
+  }
+}

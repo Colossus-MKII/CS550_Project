@@ -218,11 +218,15 @@ def branch_diagnostics(gt, predicted, trace, detections, event, record):
     }
 
 
-def render_target_zoom(video, gt, loaded, event, condition, path):
-    """Same +8 step and same crop for every group; no result-driven frame pick."""
+def render_target_zoom(video, gt, loaded, event, condition, path, offset=8):
+    """Render a saved checkpoint, same offset and crop for every paired group.
+
+    Default +8 keeps existing reports unchanged. Additional fixed +20 displays
+    reuse saved predictions; they never rerun inference or change scoring.
+    """
     from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-    t = event["frame"] + 8
+    t = event["frame"] + offset
     truth = next((o for o in gt[t] if o.identity == event["gt_id"]), None)
     rgb = Image.open(video.rgb_paths[t]).convert("RGB")
     if truth:

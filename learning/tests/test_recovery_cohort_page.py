@@ -16,6 +16,7 @@ SITE = Path(
         "CS550_SITE_OUTPUT", ROOT / "outputs/learning/20261011-095748-9d89fd"
     )
 )
+PRESENTATION = SITE / 'history/pre-aligned-20261129' if (SITE/'current-results/manifest.json').is_file() else SITE
 
 
 class Page(HTMLParser):
@@ -60,7 +61,7 @@ def test_actual_bilingual_cohort_and_assets():
         "old_results": "passed",
     }
     for name in PAGES:
-        text = (SITE / name).read_text(encoding="utf-8")
+        text = (PRESENTATION / name).read_text(encoding="utf-8")
         page = Page(text)
         assert "@@" not in text and page.videos == 32 and page.images == 64
         assert len(page.ids) == len(set(page.ids))
@@ -76,12 +77,17 @@ def test_actual_bilingual_cohort_and_assets():
             assert destination.is_relative_to(SITE.resolve())
             assert destination.is_file(), (name, ref)
             if url.fragment and destination.suffix == ".html":
+                if (PRESENTATION / unquote(url.path or name)).is_file():
+                    destination = PRESENTATION / unquote(url.path or name)
                 assert (
                     unquote(url.fragment)
                     in Page(destination.read_text(encoding="utf-8")).ids
                 ), (name, ref)
-        home = (SITE / ("index.en.html" if ".en." in name else "index.html")).read_text(
+        home = (PRESENTATION / ("index.en.html" if ".en." in name else "index.html")).read_text(
             encoding="utf-8"
         )
-        latest = ("recovery-natural.en.html" if ".en." in name else "recovery-natural.html") if (SITE/"natural-recovery-results/manifest.json").exists() else name
+        suffix='.en' if '.en.' in name else ''
+        latest=('evaluation'+suffix+'.html' if (SITE/'evaluation-results/manifest.json').exists() else
+                'validation'+suffix+'.html' if (SITE/'validation-results/manifest.json').exists() else
+                'recovery-natural'+suffix+'.html' if (SITE/'natural-recovery-results/manifest.json').exists() else name)
         assert f'id="latest-results-link" class="button secondary" href="{latest}"' in home

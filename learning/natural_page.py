@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 
 from .navigation import decorate_page
+from .video_player import player
 from .program_page import table
 from .recovery_cohort_page import copy_asset
 from .study import WEB, link, pick, section
@@ -120,7 +121,7 @@ def progress_block(output, language):
         return None
     t = lambda zh, en: pick(language, zh, en)
     suffix = ".en" if language == "en" else ""
-    return ("natural-followup", t("最新：自然失败后的H/R补充", "Latest: H/R after natural failures"),
+    return ("natural-followup", t("开发阶段：自然失败后的H/R补充", "Development: H/R after natural failures"),
             "<p>" + t("7个事件、52主分支、20复跑验证分支。新增SAM失败中保留30/30、重置0/30；ByteTrack的H/R优劣可随框来源反转。旧基线与16段结果继续保留，不含人为污染。",
                         "Seven events, 52 main branches and 20 repeat-only branches. Retention scores 30/30 versus reset 0/30 in a new SAM failure; ByteTrack's H/R ordering can reverse with the box source. Earlier baselines and the 16-event study remain available; artificial history pollution is excluded.")
             + "</p><p>" + link("recovery-natural" + suffix + ".html", t("查看自然失败、视频与程序流程 →", "Review natural failures, videos and code flow →")) + "</p>")
@@ -191,7 +192,7 @@ def content(data, language):
                                 str(h["relapses"]) + "/" + str(r["relapses"])])
             body += table([t("系统", "System"), t("窗口", "Window"), "N", "H", "R", t("H/R确认偏移", "H/R confirmation offset"), t("H/R复发", "H/R relapses")], details, c["key"] + "-" + condition)
             media = c["media"][condition]
-            body += '<video controls preload="none" aria-label="' + escape(header + " " + condition, quote=True) + '" src="' + media["video"] + '"></video>'
+            body += player('<video controls preload="none" aria-label="' + escape(header + " " + condition, quote=True) + '" src="' + media["video"] + '"></video>', language)
             body += '<details><summary>' + t("曲线与固定+8步局部图", "Curves and fixed +8-step zoom") + '</summary>'
             body += '<img loading="lazy" src="' + media["curve"] + '" alt="' + t("恢复曲线", "Recovery curves") + '">'
             body += '<img loading="lazy" src="' + media["zoom"] + '" alt="' + t("固定+8步目标局部图", "Fixed +8-step target zoom") + '"></details>'
@@ -221,10 +222,11 @@ def content(data, language):
         + '</p><a href="' + PREFIX + 'paired-scores.csv.txt" download="natural-paired-scores.csv">' + t("下载78条配对读数CSV", "Download 78 paired-window readings (CSV)") + "</a> · "
         + link(PREFIX+"manifest.json", t("公开结果与指纹", "Public results and fingerprints")) + "</details>")
     add("limits", "能说明什么，还不能说明什么", "What the evidence does and does not establish",
-        "<p>" + t("已有自然案例同时支持保留有益与重置有益；最近连续低分不足以直接决定清空历史。框来源与后续关联/提示反馈也会改变结果。目前是开发机制研究，不是随机事件频率、五类总体排名或正式保留集结论。正式AP、端到端速度与保留评估尚未完成；没有据此推出自动重置策略。",
-                         "Natural cases now support both beneficial retention and beneficial reset; recent low scores alone do not justify clearing history. Box sources and later association/prompt feedback also matter. This remains a development mechanism study, not random-event prevalence, a five-class ranking or held-out evidence. Formal AP, end-to-end timing and held-out evaluation remain unfinished; no automatic reset policy has been established.")
+        "<p>" + t("已有自然案例同时支持保留有益与重置有益；最近连续低分不足以直接决定清空历史。框来源与后续关联/提示反馈也会改变结果。本页记录开发机制研究，不代表自然失败频率或保留集成绩。后续验证与保留结果单独报告；正式AP、端到端计时仍待完成，没有建立自动重置策略。",
+                         "Natural cases support both beneficial retention and beneficial reset; recent low scores alone do not justify clearing history. Box sources and later association/prompt feedback matter. This page records development mechanisms, not natural failure prevalence or held-out scores. Later validation and held-out results are separate; AP and end-to-end timing remain pending, with no automatic reset policy established.")
         + "</p><p>" + " · ".join(link(slug+suffix+".html",t(zh,en)) for slug,zh,en in (
             ("recovery-cohort","回看旧16段","Earlier 16-event study"),("recovery-long","回看骑手与猫","Rider/cat follow-up"),
+            ("validation","后续验证集","Later validation"),("evaluation","保留评估","Held-out evaluation"),
             ("experiments","原对照方案","Original controlled protocol"),("handbook","模型与指标学习","Model and metric lessons"))) + "</p>")
     return blocks
 

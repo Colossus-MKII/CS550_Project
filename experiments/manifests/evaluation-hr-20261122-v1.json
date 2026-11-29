@@ -1,0 +1,847 @@
+{
+  "schema": 1,
+  "status": "second_stage_explicitly_confirmed_before_HR",
+  "confirmed_request": "做第二阶段吧",
+  "confirmed_context": "the reviewed six events: 48 main branches and eight EF01 repeats; local RTX3080; preserve old runs",
+  "created_utc": "2026-11-22T15:11:48.690515+00:00",
+  "review_path": "D:\\0.Rutgers\\CS550\\Project\\CS550_Project\\experiments\\reviews\\evaluation-20261122\\event-review.json",
+  "review_sha256": "4b7b4f40a0e3bac1fce742240cc8db40dd7ca062d1cc03fac25a0d1d0de3f39d",
+  "review_verification_sha256": "8dd28f25576f64ae6804d653ab1af18622b40ac5d5ae64e5a30381dd4b4eadeb",
+  "protocol_path": "D:\\0.Rutgers\\CS550\\Project\\CS550_Project\\experiments\\manifests\\evaluation-protocol-20261122-v1.json",
+  "protocol_sha256": "5e3da0a0394b64f765856c7d1018600d6b68e3d014c0c22670ef06e4547b6052",
+  "dataset_split": "evaluation",
+  "window": 30,
+  "report_windows": [
+    8,
+    20,
+    30
+  ],
+  "mask_iou_threshold": 0.5,
+  "streak_required": 3,
+  "conditions": [
+    "yolo",
+    "reference"
+  ],
+  "groups": [
+    "A-H",
+    "A-R",
+    "B-H",
+    "B-R"
+  ],
+  "main_branches": 48,
+  "repeat_branches": 8,
+  "repeat_event_id": "EF01",
+  "split_path": "D:\\0.Rutgers\\CS550\\Project\\CS550_Project\\experiments\\manifests\\ytvis2021-200-seed550-v1.json",
+  "split_sha256": "60b0eb20a1f98e049f132dcb0b33808fddb94d288326a3c0466e52b4171616a9",
+  "data_root": "D:\\0.Rutgers\\CS550\\Project\\CS550_Project\\experiments\\data\\evaluation-20261122",
+  "data_manifest_sha256": "aa5ae9824583dcee574304ad2bec5c49646c38e05ecd4161ff93d398fb78fbe3",
+  "baseline_verification_sha256": "0b679eff66499920dbc3d4cbaba87b93525cf9d6ba427fd87c924127ecd2bb06",
+  "events": [
+    {
+      "video_id": 2896,
+      "gt_id": 1,
+      "category": "person",
+      "frame": 22,
+      "anchors": {
+        "A0": {
+          "prediction_id": 1,
+          "anchor_frame": 0,
+          "anchor_iou": 0.8026315789473685
+        },
+        "B0": {
+          "prediction_id": 1,
+          "anchor_frame": 0,
+          "anchor_iou": 0.8112359550561797
+        }
+      },
+      "prefix_quality": {
+        "A0": {
+          "qualified_frames": 20,
+          "visible_frames": 22,
+          "mean_fixed_id_iou": 0.7368343648363791
+        },
+        "B0": {
+          "qualified_frames": 22,
+          "visible_frames": 22,
+          "mean_fixed_id_iou": 0.8485448017178331
+        }
+      },
+      "retained_states": {
+        "A0": {
+          "id": 1,
+          "category": "person",
+          "state": 2,
+          "activated": true,
+          "box_xyxy": [
+            271.84323379182695,
+            123.48635171685439,
+            300.45723384864357,
+            164.6926791885416
+          ],
+          "mean": [
+            286.15023382023526,
+            144.08951545269798,
+            0.6944079177276172,
+            41.2063274716872,
+            4.835762316698752,
+            0.2134825836107466,
+            -2.436545086008085e-06,
+            0.0
+          ],
+          "covariance_diagonal": [
+            14.716993969536897,
+            14.716993969536897,
+            0.0011187387415745572,
+            14.716993969536897,
+            0.7199920632481378,
+            0.7199920632481378,
+            2.1999300990013203e-09,
+            0.7199920632481378
+          ]
+        },
+        "B0": {
+          "active_at_previous_step": true,
+          "last_accepted_prompt": 20
+        }
+      },
+      "eligibility_reasons": [],
+      "eligible_common_state": true,
+      "strong_prefix_both_ge3": true,
+      "yolo_correction": {
+        "detector_index": 0,
+        "box": [
+          255.20254516601562,
+          120.48074340820312,
+          272.20721435546875,
+          167.15374755859375
+        ],
+        "score": 0.7670587301254272,
+        "box_iou": 0.9632066197570445
+      },
+      "reference_correction": {
+        "box": [
+          255.0,
+          120.0,
+          272.0,
+          167.0
+        ]
+      },
+      "yolo_overlapping_boxes_iou_ge_01": [
+        {
+          "detector_index": 0,
+          "score": 0.7670587301254272,
+          "box_iou": 0.9632066197570445
+        }
+      ],
+      "baseline_fixed_id_mask_iou_at_correction": {
+        "A0": 0.0,
+        "B0": 0.8336886993603412
+      },
+      "labels": {
+        "A0": "persistent_failure",
+        "B0": "maintenance"
+      },
+      "recent_three_iou": {
+        "A0": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "B0": [
+          0.8606741573033708,
+          0.8401937046004843,
+          0.8336886993603412
+        ]
+      },
+      "visible_followup": 30,
+      "baseline_folder": "D:\\0.Rutgers\\CS550\\Project\\CS550_Project\\experiments\\runs\\evaluation-baselines-20261122-3080-completed",
+      "baseline_summary_sha256": "33d41f2535a94e19652c404c0bc0eddabe958f38bb40392cc5c0c992d6684501",
+      "prompt_diagnostics": {
+        "YOLO_box_target_iou": 0.9632066197570445,
+        "YOLO_mask_target_iou": 0.8721649484536083,
+        "YOLO_mask_max_other_same_class_iou": 0.0,
+        "YOLO_box_overlapping_same_class_GT_count": 0,
+        "reference_box_is_guaranteed_better": false
+      },
+      "kind": "failure",
+      "event_id": "EF01",
+      "name": "EF01-evaluation-2896-GT1-t22",
+      "scene": "heldout_failure",
+      "reused_video_from_16": false
+    },
+    {
+      "video_id": 2695,
+      "gt_id": 1,
+      "category": "person",
+      "frame": 5,
+      "anchors": {
+        "A0": {
+          "prediction_id": 2,
+          "anchor_frame": 0,
+          "anchor_iou": 0.6855045871559633
+        },
+        "B0": {
+          "prediction_id": 2,
+          "anchor_frame": 0,
+          "anchor_iou": 0.7773213455278252
+        }
+      },
+      "prefix_quality": {
+        "A0": {
+          "qualified_frames": 5,
+          "visible_frames": 5,
+          "mean_fixed_id_iou": 0.6765505343769744
+        },
+        "B0": {
+          "qualified_frames": 5,
+          "visible_frames": 5,
+          "mean_fixed_id_iou": 0.7467967427608364
+        }
+      },
+      "retained_states": {
+        "A0": {
+          "id": 2,
+          "category": "person",
+          "state": 1,
+          "activated": true,
+          "box_xyxy": [
+            187.72811970879442,
+            140.9179321097709,
+            461.87451220370156,
+            317.102689199328
+          ],
+          "mean": [
+            324.801315956248,
+            229.01031065454947,
+            1.5560165193834268,
+            176.1847570895571,
+            4.575717166382792,
+            -0.43934605176654573,
+            2.128716511582799e-08,
+            0.9935417329526952
+          ],
+          "covariance_diagonal": [
+            58.71913358347393,
+            58.71913358347393,
+            0.000451734977435989,
+            58.71913358347393,
+            27.835713940131036,
+            27.835713940131036,
+            4.999998619651212e-10,
+            27.835713940131036
+          ]
+        },
+        "B0": {
+          "active_at_previous_step": true,
+          "last_accepted_prompt": 0
+        }
+      },
+      "eligibility_reasons": [],
+      "eligible_common_state": true,
+      "strong_prefix_both_ge3": true,
+      "yolo_correction": {
+        "detector_index": 1,
+        "box": [
+          194.4069061279297,
+          141.34002685546875,
+          482.96759033203125,
+          316.9530029296875
+        ],
+        "score": 0.7432630658149719,
+        "box_iou": 0.6536837486712151
+      },
+      "reference_correction": {
+        "box": [
+          172.0,
+          142.0,
+          401.0,
+          320.0
+        ]
+      },
+      "yolo_overlapping_boxes_iou_ge_01": [
+        {
+          "detector_index": 1,
+          "score": 0.7432630658149719,
+          "box_iou": 0.6536837486712151
+        },
+        {
+          "detector_index": 6,
+          "score": 0.23202113807201385,
+          "box_iou": 0.16315307462420248
+        }
+      ],
+      "baseline_fixed_id_mask_iou_at_correction": {
+        "A0": 0.6538756180792534,
+        "B0": 0.7044389100498095
+      },
+      "labels": {
+        "A0": "maintenance",
+        "B0": "maintenance"
+      },
+      "recent_three_iou": {
+        "A0": [
+          0.6469588854909956,
+          0.6166534705727105,
+          0.6538756180792534
+        ],
+        "B0": [
+          0.732842269282527,
+          0.7185476242450702,
+          0.7044389100498095
+        ]
+      },
+      "visible_followup": 30,
+      "baseline_folder": "D:\\0.Rutgers\\CS550\\Project\\CS550_Project\\experiments\\runs\\evaluation-baselines-20261122-3080-completed",
+      "baseline_summary_sha256": "33d41f2535a94e19652c404c0bc0eddabe958f38bb40392cc5c0c992d6684501",
+      "prompt_diagnostics": {
+        "YOLO_box_target_iou": 0.6536837486712151,
+        "YOLO_mask_target_iou": 0.6538756180792534,
+        "YOLO_mask_max_other_same_class_iou": 0.0,
+        "YOLO_box_overlapping_same_class_GT_count": 0,
+        "reference_box_is_guaranteed_better": false
+      },
+      "kind": "stable_control",
+      "event_id": "EC02",
+      "name": "EC02-evaluation-2695-GT1-t5",
+      "scene": "heldout_stable_control",
+      "reused_video_from_16": false
+    },
+    {
+      "video_id": 2838,
+      "gt_id": 3,
+      "category": "dog",
+      "frame": 5,
+      "anchors": {
+        "A0": {
+          "prediction_id": 2,
+          "anchor_frame": 0,
+          "anchor_iou": 0.8441886580572712
+        },
+        "B0": {
+          "prediction_id": 1,
+          "anchor_frame": 0,
+          "anchor_iou": 0.9294003868471954
+        }
+      },
+      "prefix_quality": {
+        "A0": {
+          "qualified_frames": 5,
+          "visible_frames": 5,
+          "mean_fixed_id_iou": 0.847646763018836
+        },
+        "B0": {
+          "qualified_frames": 5,
+          "visible_frames": 5,
+          "mean_fixed_id_iou": 0.9239661249981449
+        }
+      },
+      "retained_states": {
+        "A0": {
+          "id": 2,
+          "category": "dog",
+          "state": 1,
+          "activated": true,
+          "box_xyxy": [
+            298.18652101652174,
+            185.72967860216724,
+            376.7830326240803,
+            274.82960423655663
+          ],
+          "mean": [
+            337.484776820301,
+            230.27964141936195,
+            0.882116466966198,
+            89.09992563438941,
+            -3.5360030464679237,
+            0.885756176470704,
+            2.953618573166491e-08,
+            -0.4631756573226198
+          ],
+          "covariance_diagonal": [
+            14.874848312963032,
+            14.874848312963032,
+            0.000451734977435989,
+            14.874848312963032,
+            7.652516206073505,
+            7.652516206073505,
+            4.999998619651212e-10,
+            7.652516206073505
+          ]
+        },
+        "B0": {
+          "active_at_previous_step": true,
+          "last_accepted_prompt": 0
+        }
+      },
+      "eligibility_reasons": [],
+      "eligible_common_state": true,
+      "strong_prefix_both_ge3": true,
+      "yolo_correction": {
+        "detector_index": 1,
+        "box": [
+          280.99896240234375,
+          186.16763305664062,
+          376.2535400390625,
+          271.69415283203125
+        ],
+        "score": 0.9078057408332825,
+        "box_iou": 0.9765994387369106
+      },
+      "reference_correction": {
+        "box": [
+          280.0,
+          186.0,
+          377.0,
+          272.0
+        ]
+      },
+      "yolo_overlapping_boxes_iou_ge_01": [
+        {
+          "detector_index": 1,
+          "score": 0.9078057408332825,
+          "box_iou": 0.9765994387369106
+        }
+      ],
+      "baseline_fixed_id_mask_iou_at_correction": {
+        "A0": 0.8612808929045974,
+        "B0": 0.8765153650972652
+      },
+      "labels": {
+        "A0": "maintenance",
+        "B0": "maintenance"
+      },
+      "recent_three_iou": {
+        "A0": [
+          0.8541834813021254,
+          0.8580347448425625,
+          0.8612808929045974
+        ],
+        "B0": [
+          0.9272562632055539,
+          0.9055141579731744,
+          0.8765153650972652
+        ]
+      },
+      "visible_followup": 30,
+      "baseline_folder": "D:\\0.Rutgers\\CS550\\Project\\CS550_Project\\experiments\\runs\\evaluation-baselines-20261122-3080-completed",
+      "baseline_summary_sha256": "33d41f2535a94e19652c404c0bc0eddabe958f38bb40392cc5c0c992d6684501",
+      "prompt_diagnostics": {
+        "YOLO_box_target_iou": 0.9765994387369106,
+        "YOLO_mask_target_iou": 0.8612808929045974,
+        "YOLO_mask_max_other_same_class_iou": 0.0,
+        "YOLO_box_overlapping_same_class_GT_count": 0,
+        "reference_box_is_guaranteed_better": false
+      },
+      "kind": "stable_control",
+      "event_id": "EC03",
+      "name": "EC03-evaluation-2838-GT3-t5",
+      "scene": "heldout_stable_control",
+      "reused_video_from_16": false
+    },
+    {
+      "video_id": 2934,
+      "gt_id": 1,
+      "category": "cat",
+      "frame": 6,
+      "anchors": {
+        "A0": {
+          "prediction_id": 2,
+          "anchor_frame": 0,
+          "anchor_iou": 0.9391506444115783
+        },
+        "B0": {
+          "prediction_id": 1,
+          "anchor_frame": 0,
+          "anchor_iou": 0.9581803233762675
+        }
+      },
+      "prefix_quality": {
+        "A0": {
+          "qualified_frames": 5,
+          "visible_frames": 6,
+          "mean_fixed_id_iou": 0.7689407459558479
+        },
+        "B0": {
+          "qualified_frames": 6,
+          "visible_frames": 6,
+          "mean_fixed_id_iou": 0.9528375201242446
+        }
+      },
+      "retained_states": {
+        "A0": {
+          "id": 2,
+          "category": "cat",
+          "state": 1,
+          "activated": true,
+          "box_xyxy": [
+            395.393349181305,
+            -0.6096506004118538,
+            553.2620323057835,
+            118.88307759115723
+          ],
+          "mean": [
+            474.3276907435442,
+            59.13671349537269,
+            1.3211572412288186,
+            119.49272819156909,
+            -0.45484527497721994,
+            -1.7374543421268018,
+            6.369420963435482e-08,
+            -0.21321800131284097
+          ],
+          "covariance_diagonal": [
+            27.410305839451965,
+            27.410305839451965,
+            0.0005346973798874894,
+            27.410305839451965,
+            12.130431842635783,
+            12.130431842635783,
+            5.999996942162784e-10,
+            12.130431842635783
+          ]
+        },
+        "B0": {
+          "active_at_previous_step": true,
+          "last_accepted_prompt": 5
+        }
+      },
+      "eligibility_reasons": [],
+      "eligible_common_state": true,
+      "strong_prefix_both_ge3": true,
+      "yolo_correction": {
+        "detector_index": 0,
+        "box": [
+          372.9359436035156,
+          0.0,
+          567.5432739257812,
+          120.46815490722656
+        ],
+        "score": 0.5221012830734253,
+        "box_iou": 0.9481319851453036
+      },
+      "reference_correction": {
+        "box": [
+          372.0,
+          0.0,
+          568.0,
+          115.0
+        ]
+      },
+      "yolo_overlapping_boxes_iou_ge_01": [
+        {
+          "detector_index": 0,
+          "score": 0.5221012830734253,
+          "box_iou": 0.9481319851453036
+        }
+      ],
+      "baseline_fixed_id_mask_iou_at_correction": {
+        "A0": 0.9093406593406593,
+        "B0": 0.9735652819909615
+      },
+      "labels": {
+        "A0": "maintenance",
+        "B0": "maintenance"
+      },
+      "recent_three_iou": {
+        "A0": [
+          0.8910545629549419,
+          0.9249191713567237,
+          0.9093406593406593
+        ],
+        "B0": [
+          0.9394818252126836,
+          0.9609345559603065,
+          0.9735652819909615
+        ]
+      },
+      "visible_followup": 30,
+      "baseline_folder": "D:\\0.Rutgers\\CS550\\Project\\CS550_Project\\experiments\\runs\\evaluation-baselines-20261122-3080-completed",
+      "baseline_summary_sha256": "33d41f2535a94e19652c404c0bc0eddabe958f38bb40392cc5c0c992d6684501",
+      "prompt_diagnostics": {
+        "YOLO_box_target_iou": 0.9481319851453036,
+        "YOLO_mask_target_iou": 0.9093406593406593,
+        "YOLO_mask_max_other_same_class_iou": 0.0,
+        "YOLO_box_overlapping_same_class_GT_count": 0,
+        "reference_box_is_guaranteed_better": false
+      },
+      "kind": "stable_control",
+      "event_id": "EC04",
+      "name": "EC04-evaluation-2934-GT1-t6",
+      "scene": "heldout_stable_control",
+      "reused_video_from_16": false
+    },
+    {
+      "video_id": 2927,
+      "gt_id": 2,
+      "category": "horse",
+      "frame": 5,
+      "anchors": {
+        "A0": {
+          "prediction_id": 7,
+          "anchor_frame": 0,
+          "anchor_iou": 0.842937456078707
+        },
+        "B0": {
+          "prediction_id": 1,
+          "anchor_frame": 0,
+          "anchor_iou": 0.6282996894409938
+        }
+      },
+      "prefix_quality": {
+        "A0": {
+          "qualified_frames": 5,
+          "visible_frames": 5,
+          "mean_fixed_id_iou": 0.8539185938396884
+        },
+        "B0": {
+          "qualified_frames": 5,
+          "visible_frames": 5,
+          "mean_fixed_id_iou": 0.6286152852566615
+        }
+      },
+      "retained_states": {
+        "A0": {
+          "id": 7,
+          "category": "horse",
+          "state": 1,
+          "activated": true,
+          "box_xyxy": [
+            121.58796682710788,
+            99.24743809840218,
+            352.89503070920347,
+            263.2035459247566
+          ],
+          "mean": [
+            237.24149876815568,
+            181.2254920115794,
+            1.4107865022452986,
+            163.95610782635444,
+            0.4785094713255438,
+            -1.0128422756801454,
+            -1.8564475634462166e-10,
+            -0.8981279534517391
+          ],
+          "covariance_diagonal": [
+            50.691258449561616,
+            50.691258449561616,
+            0.000451734977435989,
+            50.691258449561616,
+            25.753202638944693,
+            25.753202638944693,
+            4.999998619651212e-10,
+            25.753202638944693
+          ]
+        },
+        "B0": {
+          "active_at_previous_step": true,
+          "last_accepted_prompt": 0
+        }
+      },
+      "eligibility_reasons": [],
+      "eligible_common_state": true,
+      "strong_prefix_both_ge3": true,
+      "yolo_correction": {
+        "detector_index": 0,
+        "box": [
+          118.90364074707031,
+          94.23736572265625,
+          353.623291015625,
+          259.9580383300781
+        ],
+        "score": 0.913832426071167,
+        "box_iou": 0.9599695565073095
+      },
+      "reference_correction": {
+        "box": [
+          118.0,
+          97.0,
+          357.0,
+          261.0
+        ]
+      },
+      "yolo_overlapping_boxes_iou_ge_01": [
+        {
+          "detector_index": 0,
+          "score": 0.913832426071167,
+          "box_iou": 0.9599695565073095
+        }
+      ],
+      "baseline_fixed_id_mask_iou_at_correction": {
+        "A0": 0.8388121958486443,
+        "B0": 0.6621351654241583
+      },
+      "labels": {
+        "A0": "maintenance",
+        "B0": "maintenance"
+      },
+      "recent_three_iou": {
+        "A0": [
+          0.838237461315518,
+          0.8506884039962225,
+          0.8388121958486443
+        ],
+        "B0": [
+          0.6412755077427759,
+          0.6079350505001692,
+          0.6621351654241583
+        ]
+      },
+      "visible_followup": 30,
+      "baseline_folder": "D:\\0.Rutgers\\CS550\\Project\\CS550_Project\\experiments\\runs\\evaluation-baselines-20261122-3080-completed",
+      "baseline_summary_sha256": "33d41f2535a94e19652c404c0bc0eddabe958f38bb40392cc5c0c992d6684501",
+      "prompt_diagnostics": {
+        "YOLO_box_target_iou": 0.9599695565073095,
+        "YOLO_mask_target_iou": 0.8388121958486443,
+        "YOLO_mask_max_other_same_class_iou": 0.0,
+        "YOLO_box_overlapping_same_class_GT_count": 0,
+        "reference_box_is_guaranteed_better": false
+      },
+      "kind": "stable_control",
+      "event_id": "EC05",
+      "name": "EC05-evaluation-2927-GT2-t5",
+      "scene": "heldout_stable_control",
+      "reused_video_from_16": false
+    },
+    {
+      "video_id": 2979,
+      "gt_id": 1,
+      "category": "car",
+      "frame": 5,
+      "anchors": {
+        "A0": {
+          "prediction_id": 1,
+          "anchor_frame": 0,
+          "anchor_iou": 0.9336905559276625
+        },
+        "B0": {
+          "prediction_id": 1,
+          "anchor_frame": 0,
+          "anchor_iou": 0.9025885558583107
+        }
+      },
+      "prefix_quality": {
+        "A0": {
+          "qualified_frames": 5,
+          "visible_frames": 5,
+          "mean_fixed_id_iou": 0.9237867158646077
+        },
+        "B0": {
+          "qualified_frames": 5,
+          "visible_frames": 5,
+          "mean_fixed_id_iou": 0.8849384949306172
+        }
+      },
+      "retained_states": {
+        "A0": {
+          "id": 1,
+          "category": "car",
+          "state": 1,
+          "activated": true,
+          "box_xyxy": [
+            196.8862632599347,
+            201.32889910943086,
+            244.6820159591127,
+            238.38665042973173
+          ],
+          "mean": [
+            220.7841396095237,
+            219.85777476958128,
+            1.289763976396341,
+            37.05775132030085,
+            1.0527642375147819,
+            0.32016979048425187,
+            -2.4513542679454017e-09,
+            0.05006907290330738
+          ],
+          "covariance_diagonal": [
+            2.5010567511709443,
+            2.5010567511709443,
+            0.000451734977435989,
+            2.5010567511709443,
+            1.266428266039098,
+            1.266428266039098,
+            4.999998619651212e-10,
+            1.266428266039098
+          ]
+        },
+        "B0": {
+          "active_at_previous_step": true,
+          "last_accepted_prompt": 0
+        }
+      },
+      "eligibility_reasons": [],
+      "eligible_common_state": true,
+      "strong_prefix_both_ge3": true,
+      "yolo_correction": {
+        "detector_index": 0,
+        "box": [
+          199.38275146484375,
+          200.66790771484375,
+          245.8590545654297,
+          237.46827697753906
+        ],
+        "score": 0.8783121109008789,
+        "box_iou": 0.9203262835277932
+      },
+      "reference_correction": {
+        "box": [
+          198.0,
+          200.0,
+          247.0,
+          237.0
+        ]
+      },
+      "yolo_overlapping_boxes_iou_ge_01": [
+        {
+          "detector_index": 0,
+          "score": 0.8783121109008789,
+          "box_iou": 0.9203262835277932
+        }
+      ],
+      "baseline_fixed_id_mask_iou_at_correction": {
+        "A0": 0.9214929214929215,
+        "B0": 0.8828887443070917
+      },
+      "labels": {
+        "A0": "maintenance",
+        "B0": "maintenance"
+      },
+      "recent_three_iou": {
+        "A0": [
+          0.9363222871994802,
+          0.9112694300518135,
+          0.9214929214929215
+        ],
+        "B0": [
+          0.886968085106383,
+          0.884435537742151,
+          0.8828887443070917
+        ]
+      },
+      "visible_followup": 30,
+      "baseline_folder": "D:\\0.Rutgers\\CS550\\Project\\CS550_Project\\experiments\\runs\\evaluation-baselines-20261122-3080-completed",
+      "baseline_summary_sha256": "33d41f2535a94e19652c404c0bc0eddabe958f38bb40392cc5c0c992d6684501",
+      "prompt_diagnostics": {
+        "YOLO_box_target_iou": 0.9203262835277932,
+        "YOLO_mask_target_iou": 0.9214929214929215,
+        "YOLO_mask_max_other_same_class_iou": 0.0,
+        "YOLO_box_overlapping_same_class_GT_count": 0,
+        "reference_box_is_guaranteed_better": false
+      },
+      "kind": "stable_control",
+      "event_id": "EC06",
+      "name": "EC06-evaluation-2979-GT1-t5",
+      "scene": "heldout_stable_control",
+      "reused_video_from_16": false
+    }
+  ],
+  "limitations": [
+    "Held-out event cohort: one A persistent failure, five stable controls, no eligible B persistent failure.",
+    "Do not claim held-out confirmation of SAM recovery after persistent failure.",
+    "GT used for explicit diagnostic identity routing and reference boxes, not automatic re-identification.",
+    "YOLO/reference are prompt sources, not guaranteed ordered quality levels.",
+    "Historical reliability is observed, not artificially manipulated; future accepted SAM prompts may diverge in the closed loop.",
+    "Thirty visible exported steps required; exclusions and coverage stay in the first-stage review.",
+    "No short-window extensions, training, automatic policy or artificial-history conditions."
+  ]
+}

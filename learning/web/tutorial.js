@@ -113,22 +113,33 @@
   }));
 
   const videos = [...document.querySelectorAll('video')];
+  const pendingVideoFrames = new WeakMap();
   function seekVideo(video, time) {
     video.pause();
     const duration = Number.isFinite(video.duration) ? video.duration : data.totalFrames / data.fps;
-    const target = Math.max(0, Math.min(time, Math.max(0, duration - 1 / data.fps)));
+    const targetFrame = Math.max(0, Math.min(Math.round(time * data.fps), data.totalFrames - 1));
+    // Seek inside the requested frame, preserving the latest target during rapid clicks.
+    const target = Math.min((targetFrame + 0.5) / data.fps, Math.max(0, duration - 0.00001));
+    pendingVideoFrames.set(video, targetFrame);
     if (video.readyState >= 1) video.currentTime = target;
     else { video.dataset.pendingTime = String(target); video.load(); }
   }
   videos.forEach(video => {
-    video.addEventListener('play', () => videos.forEach(other => { if (other !== video) other.pause(); }));
+    video.addEventListener('play', () => {
+      pendingVideoFrames.delete(video);
+      videos.forEach(other => { if (other !== video) other.pause(); });
+    });
     video.addEventListener('loadedmetadata', () => {
-      if (video.dataset.pendingTime !== undefined) { const value = Number(video.dataset.pendingTime); delete video.dataset.pendingTime; seekVideo(video, value); }
+      if (video.dataset.pendingTime !== undefined) { delete video.dataset.pendingTime; seekVideo(video, pendingVideoFrames.get(video) / data.fps); }
+    });
+    video.addEventListener('seeked', () => {
+      const target = pendingVideoFrames.get(video);
+      if (!video.seeking && Math.floor(video.currentTime * data.fps + 0.00001) === target) pendingVideoFrames.delete(video);
     });
   });
   document.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click', () => {
     const video = get(button.dataset.video);
-    const frame = Math.round(video.currentTime * data.fps) + Number(button.dataset.step);
+    const frame = (pendingVideoFrames.get(video) ?? Math.floor(video.currentTime * data.fps + 0.00001)) + Number(button.dataset.step);
     seekVideo(video, frame / data.fps);
   }));
   document.querySelectorAll('[data-speed]').forEach(select => select.addEventListener('change', () => {
@@ -194,11 +205,35 @@
     const asArray = value => Array.isArray(value) ? value : [];
     const display = value => value === null || value === undefined ? '—' : String(value);
     const confidence = value => typeof value === 'number' && Number.isFinite(value) ? value.toFixed(3) : '—';
-    function showFrame() {
+    let frameRequest = 0;
+    async function showFrame() {
+      const request = ++frameRequest;
       const frame = data.frames[Number(frameRange.value)];
       get('frame-value').textContent = String(frame);
-      get('source-frame').src = 'frames/' + String(frame).padStart(5, '0') + '.jpg';
-      get('source-frame').alt = t(`本次输入的第 ${frame} 帧原始图像`, `Original input image at frame ${frame}`);
+      get('frame-prev').disabled = Number(frameRange.value) === 0;
+      get('frame-next').disabled = Number(frameRange.value) === data.frames.length - 1;
+      get('frame-explorer').setAttribute('aria-busy', 'true');
+      const image = new Image();
+      image.src = 'frames/' + String(frame).padStart(5, '0') + '.jpg';
+      try {
+        await image.decode();
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        if (request !== frameRequest) return;
+      } catch {
+        if (request !== frameRequest) return;
+        get('frame-explorer').setAttribute('aria-busy', 'false');
+        get('source-frame').style.visibility = 'hidden';
+        get('frame-records').replaceChildren();
+        get('frame-caption').textContent = '';
+        get('frame-evidence-status').textContent = t('当前帧读取失败，请切换帧或重新加载。', 'Frame loading failed. Change frame or reload.');
+        return;
+      }
+      // Keep the previous complete frame and records until the next image is decoded.
+      image.id = 'source-frame';
+      image.width = image.naturalWidth;
+      image.height = image.naturalHeight;
+      image.alt = t(`本次输入的第 ${frame} 帧原始图像`, `Original input image at frame ${frame}`);
+      get('source-frame').replaceWith(image);
       get('frame-caption').textContent = t(`原始帧 ${frame} · ${((frame) / data.fps).toFixed(3)} 秒 · 不含预测覆盖层`, `Source frame ${frame} · ${(frame / data.fps).toFixed(3)} seconds · No prediction overlay`);
       const yolo = yoloByFrame.get(frame), sam = samByFrame.get(frame), rows = [];
       for (const item of asArray(yolo && yolo.detections)) rows.push(['YOLO', item.class_name, t('无跨帧 ID', 'No cross-frame ID'), confidence(item.confidence), item.mask_pixels]);
@@ -211,8 +246,8 @@
       }));
       if (!rows.length) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 5; td.textContent = t('这一帧没有可展示的目标记录。', 'No object records are available for this frame.'); tr.append(td); get('frame-records').append(tr); }
       get('frame-evidence-status').textContent = t(`YOLO / ByteTrack：${yolo ? '已读取该帧记录' : '没有该帧记录'}；SAM：${sam ? '已读取该帧记录' : '没有该帧记录'}。表格只是预测输出，不是标准标注。`, `YOLO / ByteTrack: ${yolo ? 'frame record loaded' : 'no frame record'}; SAM: ${sam ? 'frame record loaded' : 'no frame record'}. These are predictions, not ground-truth annotations.`);
-      get('frame-prev').disabled = Number(frameRange.value) === 0;
-      get('frame-next').disabled = Number(frameRange.value) === data.frames.length - 1;
+      get('frame-explorer').dataset.frame = String(frame);
+      get('frame-explorer').setAttribute('aria-busy', 'false');
     }
     frameRange.addEventListener('input', showFrame);
     frameRange.addEventListener('change', () => saveStored(storageKey + ':' + data.run, { frame: data.frames[Number(frameRange.value)] }));
@@ -223,7 +258,7 @@
       videos.forEach(video => seekVideo(video, frame / data.fps));
       toast(t(`已将 ${videos.length} 个视频定位到第 ${frame} 帧并暂停。`, `All ${videos.length} videos paused at frame ${frame}.`));
     });
-    const presets = [...new Set([data.frames[0], ...[30, 60, 75, 90, 106].filter(n => data.frames.includes(n)), data.frames[data.frames.length - 1]])];
+    const presets = [...new Set([data.frames[0], ...[30, 60, 70, 72, 90, 105, 106].filter(n => data.frames.includes(n)), data.frames[data.frames.length - 1]])];
     get('frame-presets').replaceChildren(...presets.map(frame => {
       const button = document.createElement('button'); button.textContent = t('帧 ', 'Frame ') + frame;
       button.addEventListener('click', () => { frameRange.value = String(data.frames.indexOf(frame)); showFrame(); });

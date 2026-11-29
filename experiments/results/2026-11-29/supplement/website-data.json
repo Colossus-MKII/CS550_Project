@@ -1,0 +1,865 @@
+{
+  "protocol": "aligned retention, 30 exported steps",
+  "device": "NVIDIA GeForce RTX 3080",
+  "split": "existing 40 evaluation videos, 1425 exported PNG frames; previously inspected",
+  "AP_unit": "fraction (multiply by 100 for display)",
+  "ap": {
+    "confidence": 0.001,
+    "images": 1425,
+    "ground_truth_instances": 2940,
+    "negative_images": 45,
+    "detections": 52801,
+    "metrics": {
+      "bbox": {
+        "AP": 0.6989028382815744,
+        "AP50": 0.836334621367233,
+        "AP75": 0.7635480560785699,
+        "per_class_AP": {
+          "person": 0.6535388984998266,
+          "dog": 0.6667753111945423,
+          "cat": 0.6480494334653734,
+          "horse": 0.882230498205972,
+          "car": 0.643920050042158
+        },
+        "raw_COCO_stats": [
+          0.6989028382815744,
+          0.836334621367233,
+          0.7635480560785699,
+          0.40662955286391955,
+          0.6331865735944241,
+          0.7355979313110592,
+          0.5468561866791923,
+          0.7677490270787581,
+          0.7749740621832828,
+          0.5974308815858113,
+          0.6997220323389365,
+          0.8375383092761445
+        ]
+      },
+      "segm": {
+        "AP": 0.598401936650578,
+        "AP50": 0.8413312218170854,
+        "AP75": 0.7141723204691617,
+        "per_class_AP": {
+          "person": 0.533882392474349,
+          "dog": 0.5396660819595995,
+          "cat": 0.6205457237462281,
+          "horse": 0.6664915736329374,
+          "car": 0.6314239114397756
+        },
+        "raw_COCO_stats": [
+          0.598401936650578,
+          0.8413312218170854,
+          0.7141723204691617,
+          0.3615495100228328,
+          0.5452500389831361,
+          0.6479369171813034,
+          0.4664951913485794,
+          0.6647563808451565,
+          0.6691377953571634,
+          0.5574008868022953,
+          0.6120316636246751,
+          0.7288453915425117
+        ]
+      }
+    }
+  },
+  "performance": {
+    "A0": {
+      "median_fps": 71.91953672506689,
+      "min_fps": 70.4390963194311,
+      "max_fps": 72.4840444812806,
+      "max_peak_allocated_mib": 115.2265625,
+      "max_peak_reserved_mib": 162.0,
+      "calls_per_pass": 1425
+    },
+    "B0": {
+      "median_fps": 5.619151592940236,
+      "min_fps": 5.607951331355082,
+      "max_fps": 5.649251506032728,
+      "max_peak_allocated_mib": 920.4833984375,
+      "max_peak_reserved_mib": 1522.0,
+      "calls_per_pass": 296
+    }
+  },
+  "formal_passes": [
+    {
+      "system": "A0",
+      "rep": 1,
+      "detector_calls": 1425,
+      "steps": 1425,
+      "video_count": 40,
+      "seconds": 19.81380950001767,
+      "fps": 71.91953672506689,
+      "peak_allocated_mib": 115.2265625,
+      "peak_reserved_mib": 162.0,
+      "resident_mib": {
+        "allocated": 74.75439453125,
+        "reserved": 102.0
+      },
+      "device_before": "NVIDIA GeForce RTX 3080, 621.24, 0 %, 2139 MiB, 10240 MiB",
+      "device_after": "NVIDIA GeForce RTX 3080, 621.24, 0 %, 2242 MiB, 10240 MiB"
+    },
+    {
+      "system": "B0",
+      "rep": 1,
+      "detector_calls": 296,
+      "steps": 1425,
+      "video_count": 40,
+      "seconds": 252.24580609984696,
+      "fps": 5.649251506032728,
+      "peak_allocated_mib": 918.4775390625,
+      "peak_reserved_mib": 1484.0,
+      "resident_mib": {
+        "allocated": 363.091796875,
+        "reserved": 386.0
+      },
+      "device_before": "NVIDIA GeForce RTX 3080, 621.24, 22 %, 2466 MiB, 10240 MiB",
+      "device_after": "NVIDIA GeForce RTX 3080, 621.24, 32 %, 3558 MiB, 10240 MiB"
+    },
+    {
+      "system": "B0",
+      "rep": 2,
+      "detector_calls": 296,
+      "steps": 1425,
+      "video_count": 40,
+      "seconds": 253.5970023998525,
+      "fps": 5.619151592940236,
+      "peak_allocated_mib": 920.4833984375,
+      "peak_reserved_mib": 1516.0,
+      "resident_mib": {
+        "allocated": 363.091796875,
+        "reserved": 402.0
+      },
+      "device_before": "NVIDIA GeForce RTX 3080, 621.24, 0 %, 2476 MiB, 10240 MiB",
+      "device_after": "NVIDIA GeForce RTX 3080, 621.24, 27 %, 3818 MiB, 10240 MiB"
+    },
+    {
+      "system": "A0",
+      "rep": 2,
+      "detector_calls": 1425,
+      "steps": 1425,
+      "video_count": 40,
+      "seconds": 19.65949900005944,
+      "fps": 72.4840444812806,
+      "peak_allocated_mib": 115.2265625,
+      "peak_reserved_mib": 160.0,
+      "resident_mib": {
+        "allocated": 74.75439453125,
+        "reserved": 102.0
+      },
+      "device_before": "NVIDIA GeForce RTX 3080, 621.24, 13 %, 2404 MiB, 10240 MiB",
+      "device_after": "NVIDIA GeForce RTX 3080, 621.24, 0 %, 2462 MiB, 10240 MiB"
+    },
+    {
+      "system": "A0",
+      "rep": 3,
+      "detector_calls": 1425,
+      "steps": 1425,
+      "video_count": 40,
+      "seconds": 20.230242499674205,
+      "fps": 70.4390963194311,
+      "peak_allocated_mib": 115.2265625,
+      "peak_reserved_mib": 160.0,
+      "resident_mib": {
+        "allocated": 74.75439453125,
+        "reserved": 100.0
+      },
+      "device_before": "NVIDIA GeForce RTX 3080, 621.24, 0 %, 2402 MiB, 10240 MiB",
+      "device_after": "NVIDIA GeForce RTX 3080, 621.24, 29 %, 2463 MiB, 10240 MiB"
+    },
+    {
+      "system": "B0",
+      "rep": 3,
+      "detector_calls": 296,
+      "steps": 1425,
+      "video_count": 40,
+      "seconds": 254.10348909994354,
+      "fps": 5.607951331355082,
+      "peak_allocated_mib": 915.75244140625,
+      "peak_reserved_mib": 1522.0,
+      "resident_mib": {
+        "allocated": 363.091796875,
+        "reserved": 384.0
+      },
+      "device_before": "NVIDIA GeForce RTX 3080, 621.24, 8 %, 2687 MiB, 10240 MiB",
+      "device_after": "NVIDIA GeForce RTX 3080, 621.24, 24 %, 3821 MiB, 10240 MiB"
+    }
+  ],
+  "correction_milliseconds": {
+    "A-H": {
+      "correction_ms": 0.08625,
+      "t0_step_ms": 0.98645,
+      "next_step_ms": 0.8466
+    },
+    "A-R": {
+      "correction_ms": 0.0228,
+      "t0_step_ms": 0.84485,
+      "next_step_ms": 0.8662000000000001
+    },
+    "B-H": {
+      "correction_ms": 51.390649999999994,
+      "t0_step_ms": 204.94965,
+      "next_step_ms": 162.9995
+    },
+    "B-R": {
+      "correction_ms": 35.94355,
+      "t0_step_ms": 179.46865,
+      "next_step_ms": 141.9939
+    }
+  },
+  "correction_aggregation": "12 condition medians per group (6 events x 2 box sources), 3 timed repetitions per condition",
+  "correction_boundary": "ByteTrack CPU wall clock: correction box conversion through KF update/init and reattachment. SAM synchronized wall clock: correction/reset starts through all prompted state preflight on the correction frame; co-scheduled native prompts included.",
+  "correction_conditions": [
+    {
+      "event": "EC02-evaluation-2695-GT1-t5",
+      "video": 2695,
+      "box": "reference",
+      "group": "A-H",
+      "correction_ms": 0.0983,
+      "t0_step_ms": 1.449,
+      "next_step_ms": 1.5042
+    },
+    {
+      "event": "EC02-evaluation-2695-GT1-t5",
+      "video": 2695,
+      "box": "reference",
+      "group": "A-R",
+      "correction_ms": 0.0273,
+      "t0_step_ms": 1.4263,
+      "next_step_ms": 1.4667
+    },
+    {
+      "event": "EC02-evaluation-2695-GT1-t5",
+      "video": 2695,
+      "box": "reference",
+      "group": "B-H",
+      "correction_ms": 158.489,
+      "t0_step_ms": 370.6869,
+      "next_step_ms": 244.0766
+    },
+    {
+      "event": "EC02-evaluation-2695-GT1-t5",
+      "video": 2695,
+      "box": "reference",
+      "group": "B-R",
+      "correction_ms": 135.4679,
+      "t0_step_ms": 349.9503,
+      "next_step_ms": 238.7852
+    },
+    {
+      "event": "EC02-evaluation-2695-GT1-t5",
+      "video": 2695,
+      "box": "yolo",
+      "group": "A-H",
+      "correction_ms": 0.0847,
+      "t0_step_ms": 1.2719,
+      "next_step_ms": 1.4634
+    },
+    {
+      "event": "EC02-evaluation-2695-GT1-t5",
+      "video": 2695,
+      "box": "yolo",
+      "group": "A-R",
+      "correction_ms": 0.0249,
+      "t0_step_ms": 1.3124,
+      "next_step_ms": 1.4915
+    },
+    {
+      "event": "EC02-evaluation-2695-GT1-t5",
+      "video": 2695,
+      "box": "yolo",
+      "group": "B-H",
+      "correction_ms": 149.8049,
+      "t0_step_ms": 363.3776,
+      "next_step_ms": 245.0075
+    },
+    {
+      "event": "EC02-evaluation-2695-GT1-t5",
+      "video": 2695,
+      "box": "yolo",
+      "group": "B-R",
+      "correction_ms": 131.1886,
+      "t0_step_ms": 346.7005,
+      "next_step_ms": 233.5012
+    },
+    {
+      "event": "EC03-evaluation-2838-GT3-t5",
+      "video": 2838,
+      "box": "reference",
+      "group": "A-H",
+      "correction_ms": 0.0861,
+      "t0_step_ms": 0.8349,
+      "next_step_ms": 0.7973
+    },
+    {
+      "event": "EC03-evaluation-2838-GT3-t5",
+      "video": 2838,
+      "box": "reference",
+      "group": "A-R",
+      "correction_ms": 0.0228,
+      "t0_step_ms": 0.5757,
+      "next_step_ms": 0.7572
+    },
+    {
+      "event": "EC03-evaluation-2838-GT3-t5",
+      "video": 2838,
+      "box": "reference",
+      "group": "B-H",
+      "correction_ms": 50.9402,
+      "t0_step_ms": 141.0938,
+      "next_step_ms": 97.1904
+    },
+    {
+      "event": "EC03-evaluation-2838-GT3-t5",
+      "video": 2838,
+      "box": "reference",
+      "group": "B-R",
+      "correction_ms": 37.656,
+      "t0_step_ms": 128.6074,
+      "next_step_ms": 81.7367
+    },
+    {
+      "event": "EC03-evaluation-2838-GT3-t5",
+      "video": 2838,
+      "box": "yolo",
+      "group": "A-H",
+      "correction_ms": 0.0864,
+      "t0_step_ms": 0.6907,
+      "next_step_ms": 0.7589
+    },
+    {
+      "event": "EC03-evaluation-2838-GT3-t5",
+      "video": 2838,
+      "box": "yolo",
+      "group": "A-R",
+      "correction_ms": 0.0231,
+      "t0_step_ms": 0.5677,
+      "next_step_ms": 0.7359
+    },
+    {
+      "event": "EC03-evaluation-2838-GT3-t5",
+      "video": 2838,
+      "box": "yolo",
+      "group": "B-H",
+      "correction_ms": 51.8411,
+      "t0_step_ms": 146.9151,
+      "next_step_ms": 97.5662
+    },
+    {
+      "event": "EC03-evaluation-2838-GT3-t5",
+      "video": 2838,
+      "box": "yolo",
+      "group": "B-R",
+      "correction_ms": 34.6394,
+      "t0_step_ms": 125.6309,
+      "next_step_ms": 84.6721
+    },
+    {
+      "event": "EC04-evaluation-2934-GT1-t6",
+      "video": 2934,
+      "box": "reference",
+      "group": "A-H",
+      "correction_ms": 0.0753,
+      "t0_step_ms": 1.1506,
+      "next_step_ms": 0.8537
+    },
+    {
+      "event": "EC04-evaluation-2934-GT1-t6",
+      "video": 2934,
+      "box": "reference",
+      "group": "A-R",
+      "correction_ms": 0.0228,
+      "t0_step_ms": 0.8557,
+      "next_step_ms": 0.8544
+    },
+    {
+      "event": "EC04-evaluation-2934-GT1-t6",
+      "video": 2934,
+      "box": "reference",
+      "group": "B-H",
+      "correction_ms": 29.9517,
+      "t0_step_ms": 128.6459,
+      "next_step_ms": 101.6641
+    },
+    {
+      "event": "EC04-evaluation-2934-GT1-t6",
+      "video": 2934,
+      "box": "reference",
+      "group": "B-R",
+      "correction_ms": 10.683,
+      "t0_step_ms": 107.6384,
+      "next_step_ms": 87.1584
+    },
+    {
+      "event": "EC04-evaluation-2934-GT1-t6",
+      "video": 2934,
+      "box": "yolo",
+      "group": "A-H",
+      "correction_ms": 0.0796,
+      "t0_step_ms": 0.933,
+      "next_step_ms": 0.8395
+    },
+    {
+      "event": "EC04-evaluation-2934-GT1-t6",
+      "video": 2934,
+      "box": "yolo",
+      "group": "A-R",
+      "correction_ms": 0.0213,
+      "t0_step_ms": 0.8648,
+      "next_step_ms": 0.8494
+    },
+    {
+      "event": "EC04-evaluation-2934-GT1-t6",
+      "video": 2934,
+      "box": "yolo",
+      "group": "B-H",
+      "correction_ms": 29.9269,
+      "t0_step_ms": 129.4522,
+      "next_step_ms": 106.5076
+    },
+    {
+      "event": "EC04-evaluation-2934-GT1-t6",
+      "video": 2934,
+      "box": "yolo",
+      "group": "B-R",
+      "correction_ms": 10.0654,
+      "t0_step_ms": 108.8082,
+      "next_step_ms": 85.5589
+    },
+    {
+      "event": "EC05-evaluation-2927-GT2-t5",
+      "video": 2927,
+      "box": "reference",
+      "group": "A-H",
+      "correction_ms": 0.0884,
+      "t0_step_ms": 1.3694,
+      "next_step_ms": 1.4184
+    },
+    {
+      "event": "EC05-evaluation-2927-GT2-t5",
+      "video": 2927,
+      "box": "reference",
+      "group": "A-R",
+      "correction_ms": 0.0227,
+      "t0_step_ms": 1.202,
+      "next_step_ms": 1.4054
+    },
+    {
+      "event": "EC05-evaluation-2927-GT2-t5",
+      "video": 2927,
+      "box": "reference",
+      "group": "B-H",
+      "correction_ms": 137.3605,
+      "t0_step_ms": 347.1004,
+      "next_step_ms": 230.6397
+    },
+    {
+      "event": "EC05-evaluation-2927-GT2-t5",
+      "video": 2927,
+      "box": "reference",
+      "group": "B-R",
+      "correction_ms": 119.5908,
+      "t0_step_ms": 333.513,
+      "next_step_ms": 218.4256
+    },
+    {
+      "event": "EC05-evaluation-2927-GT2-t5",
+      "video": 2927,
+      "box": "yolo",
+      "group": "A-H",
+      "correction_ms": 0.0828,
+      "t0_step_ms": 1.2407,
+      "next_step_ms": 1.3545
+    },
+    {
+      "event": "EC05-evaluation-2927-GT2-t5",
+      "video": 2927,
+      "box": "yolo",
+      "group": "A-R",
+      "correction_ms": 0.0212,
+      "t0_step_ms": 1.0982,
+      "next_step_ms": 1.3817
+    },
+    {
+      "event": "EC05-evaluation-2927-GT2-t5",
+      "video": 2927,
+      "box": "yolo",
+      "group": "B-H",
+      "correction_ms": 135.8069,
+      "t0_step_ms": 349.334,
+      "next_step_ms": 228.3402
+    },
+    {
+      "event": "EC05-evaluation-2927-GT2-t5",
+      "video": 2927,
+      "box": "yolo",
+      "group": "B-R",
+      "correction_ms": 125.949,
+      "t0_step_ms": 332.9744,
+      "next_step_ms": 214.8507
+    },
+    {
+      "event": "EC06-evaluation-2979-GT1-t5",
+      "video": 2979,
+      "box": "reference",
+      "group": "A-H",
+      "correction_ms": 0.0825,
+      "t0_step_ms": 0.8241,
+      "next_step_ms": 0.6782
+    },
+    {
+      "event": "EC06-evaluation-2979-GT1-t5",
+      "video": 2979,
+      "box": "reference",
+      "group": "A-R",
+      "correction_ms": 0.025,
+      "t0_step_ms": 0.7553,
+      "next_step_ms": 0.7081
+    },
+    {
+      "event": "EC06-evaluation-2979-GT1-t5",
+      "video": 2979,
+      "box": "reference",
+      "group": "B-H",
+      "correction_ms": 50.9003,
+      "t0_step_ms": 143.1312,
+      "next_step_ms": 95.5171
+    },
+    {
+      "event": "EC06-evaluation-2979-GT1-t5",
+      "video": 2979,
+      "box": "reference",
+      "group": "B-R",
+      "correction_ms": 33.7357,
+      "t0_step_ms": 124.4585,
+      "next_step_ms": 82.8488
+    },
+    {
+      "event": "EC06-evaluation-2979-GT1-t5",
+      "video": 2979,
+      "box": "yolo",
+      "group": "A-H",
+      "correction_ms": 0.0867,
+      "t0_step_ms": 0.7702,
+      "next_step_ms": 0.6822
+    },
+    {
+      "event": "EC06-evaluation-2979-GT1-t5",
+      "video": 2979,
+      "box": "yolo",
+      "group": "A-R",
+      "correction_ms": 0.0236,
+      "t0_step_ms": 0.6148,
+      "next_step_ms": 0.66
+    },
+    {
+      "event": "EC06-evaluation-2979-GT1-t5",
+      "video": 2979,
+      "box": "yolo",
+      "group": "B-H",
+      "correction_ms": 52.3173,
+      "t0_step_ms": 144.68,
+      "next_step_ms": 99.1584
+    },
+    {
+      "event": "EC06-evaluation-2979-GT1-t5",
+      "video": 2979,
+      "box": "yolo",
+      "group": "B-R",
+      "correction_ms": 37.2477,
+      "t0_step_ms": 129.1905,
+      "next_step_ms": 82.4077
+    },
+    {
+      "event": "EF01-evaluation-2896-GT1-t22",
+      "video": 2896,
+      "box": "reference",
+      "group": "A-H",
+      "correction_ms": 0.1226,
+      "t0_step_ms": 1.0399,
+      "next_step_ms": 0.8932
+    },
+    {
+      "event": "EF01-evaluation-2896-GT1-t22",
+      "video": 2896,
+      "box": "reference",
+      "group": "A-R",
+      "correction_ms": 0.0184,
+      "t0_step_ms": 0.834,
+      "next_step_ms": 0.878
+    },
+    {
+      "event": "EF01-evaluation-2896-GT1-t22",
+      "video": 2896,
+      "box": "reference",
+      "group": "B-H",
+      "correction_ms": 42.9322,
+      "t0_step_ms": 265.6414,
+      "next_step_ms": 219.4914
+    },
+    {
+      "event": "EF01-evaluation-2896-GT1-t22",
+      "video": 2896,
+      "box": "reference",
+      "group": "B-R",
+      "correction_ms": 11.4814,
+      "t0_step_ms": 232.1148,
+      "next_step_ms": 196.8852
+    },
+    {
+      "event": "EF01-evaluation-2896-GT1-t22",
+      "video": 2896,
+      "box": "yolo",
+      "group": "A-H",
+      "correction_ms": 0.0984,
+      "t0_step_ms": 0.8399,
+      "next_step_ms": 0.8221
+    },
+    {
+      "event": "EF01-evaluation-2896-GT1-t22",
+      "video": 2896,
+      "box": "yolo",
+      "group": "A-R",
+      "correction_ms": 0.0173,
+      "t0_step_ms": 0.8071,
+      "next_step_ms": 0.9103
+    },
+    {
+      "event": "EF01-evaluation-2896-GT1-t22",
+      "video": 2896,
+      "box": "yolo",
+      "group": "B-H",
+      "correction_ms": 43.8618,
+      "t0_step_ms": 262.9842,
+      "next_step_ms": 222.1491
+    },
+    {
+      "event": "EF01-evaluation-2896-GT1-t22",
+      "video": 2896,
+      "box": "yolo",
+      "group": "B-R",
+      "correction_ms": 11.172,
+      "t0_step_ms": 229.7468,
+      "next_step_ms": 196.8294
+    }
+  ],
+  "paired_costs": [
+    {
+      "event": "EC02-evaluation-2695-GT1-t5",
+      "video": 2695,
+      "box": "reference",
+      "model": "A",
+      "R_minus_H_correction_ms": -0.071,
+      "R_minus_H_t0_step_ms": -0.022700000000000164,
+      "R_minus_H_next_step_ms": -0.03750000000000009
+    },
+    {
+      "event": "EC02-evaluation-2695-GT1-t5",
+      "video": 2695,
+      "box": "reference",
+      "model": "B",
+      "R_minus_H_correction_ms": -23.02110000000002,
+      "R_minus_H_t0_step_ms": -20.736599999999953,
+      "R_minus_H_next_step_ms": -5.29140000000001
+    },
+    {
+      "event": "EC02-evaluation-2695-GT1-t5",
+      "video": 2695,
+      "box": "yolo",
+      "model": "A",
+      "R_minus_H_correction_ms": -0.0598,
+      "R_minus_H_t0_step_ms": 0.04049999999999998,
+      "R_minus_H_next_step_ms": 0.028100000000000014
+    },
+    {
+      "event": "EC02-evaluation-2695-GT1-t5",
+      "video": 2695,
+      "box": "yolo",
+      "model": "B",
+      "R_minus_H_correction_ms": -18.616299999999995,
+      "R_minus_H_t0_step_ms": -16.677099999999996,
+      "R_minus_H_next_step_ms": -11.506299999999982
+    },
+    {
+      "event": "EC03-evaluation-2838-GT3-t5",
+      "video": 2838,
+      "box": "reference",
+      "model": "A",
+      "R_minus_H_correction_ms": -0.0633,
+      "R_minus_H_t0_step_ms": -0.2592,
+      "R_minus_H_next_step_ms": -0.040100000000000025
+    },
+    {
+      "event": "EC03-evaluation-2838-GT3-t5",
+      "video": 2838,
+      "box": "reference",
+      "model": "B",
+      "R_minus_H_correction_ms": -13.284199999999998,
+      "R_minus_H_t0_step_ms": -12.486399999999975,
+      "R_minus_H_next_step_ms": -15.453699999999998
+    },
+    {
+      "event": "EC03-evaluation-2838-GT3-t5",
+      "video": 2838,
+      "box": "yolo",
+      "model": "A",
+      "R_minus_H_correction_ms": -0.06330000000000001,
+      "R_minus_H_t0_step_ms": -0.123,
+      "R_minus_H_next_step_ms": -0.02300000000000002
+    },
+    {
+      "event": "EC03-evaluation-2838-GT3-t5",
+      "video": 2838,
+      "box": "yolo",
+      "model": "B",
+      "R_minus_H_correction_ms": -17.201699999999995,
+      "R_minus_H_t0_step_ms": -21.2842,
+      "R_minus_H_next_step_ms": -12.894099999999995
+    },
+    {
+      "event": "EC04-evaluation-2934-GT1-t6",
+      "video": 2934,
+      "box": "reference",
+      "model": "A",
+      "R_minus_H_correction_ms": -0.052500000000000005,
+      "R_minus_H_t0_step_ms": -0.29490000000000005,
+      "R_minus_H_next_step_ms": 0.0007000000000000339
+    },
+    {
+      "event": "EC04-evaluation-2934-GT1-t6",
+      "video": 2934,
+      "box": "reference",
+      "model": "B",
+      "R_minus_H_correction_ms": -19.2687,
+      "R_minus_H_t0_step_ms": -21.007500000000007,
+      "R_minus_H_next_step_ms": -14.505700000000004
+    },
+    {
+      "event": "EC04-evaluation-2934-GT1-t6",
+      "video": 2934,
+      "box": "yolo",
+      "model": "A",
+      "R_minus_H_correction_ms": -0.058300000000000005,
+      "R_minus_H_t0_step_ms": -0.06820000000000004,
+      "R_minus_H_next_step_ms": 0.00990000000000002
+    },
+    {
+      "event": "EC04-evaluation-2934-GT1-t6",
+      "video": 2934,
+      "box": "yolo",
+      "model": "B",
+      "R_minus_H_correction_ms": -19.8615,
+      "R_minus_H_t0_step_ms": -20.644000000000005,
+      "R_minus_H_next_step_ms": -20.948700000000002
+    },
+    {
+      "event": "EC05-evaluation-2927-GT2-t5",
+      "video": 2927,
+      "box": "reference",
+      "model": "A",
+      "R_minus_H_correction_ms": -0.06570000000000001,
+      "R_minus_H_t0_step_ms": -0.1674,
+      "R_minus_H_next_step_ms": -0.013000000000000123
+    },
+    {
+      "event": "EC05-evaluation-2927-GT2-t5",
+      "video": 2927,
+      "box": "reference",
+      "model": "B",
+      "R_minus_H_correction_ms": -17.7697,
+      "R_minus_H_t0_step_ms": -13.587400000000002,
+      "R_minus_H_next_step_ms": -12.214100000000002
+    },
+    {
+      "event": "EC05-evaluation-2927-GT2-t5",
+      "video": 2927,
+      "box": "yolo",
+      "model": "A",
+      "R_minus_H_correction_ms": -0.0616,
+      "R_minus_H_t0_step_ms": -0.14249999999999985,
+      "R_minus_H_next_step_ms": 0.02719999999999989
+    },
+    {
+      "event": "EC05-evaluation-2927-GT2-t5",
+      "video": 2927,
+      "box": "yolo",
+      "model": "B",
+      "R_minus_H_correction_ms": -9.857900000000015,
+      "R_minus_H_t0_step_ms": -16.3596,
+      "R_minus_H_next_step_ms": -13.489500000000021
+    },
+    {
+      "event": "EC06-evaluation-2979-GT1-t5",
+      "video": 2979,
+      "box": "reference",
+      "model": "A",
+      "R_minus_H_correction_ms": -0.0575,
+      "R_minus_H_t0_step_ms": -0.06880000000000008,
+      "R_minus_H_next_step_ms": 0.029899999999999927
+    },
+    {
+      "event": "EC06-evaluation-2979-GT1-t5",
+      "video": 2979,
+      "box": "reference",
+      "model": "B",
+      "R_minus_H_correction_ms": -17.1646,
+      "R_minus_H_t0_step_ms": -18.672700000000006,
+      "R_minus_H_next_step_ms": -12.668300000000002
+    },
+    {
+      "event": "EC06-evaluation-2979-GT1-t5",
+      "video": 2979,
+      "box": "yolo",
+      "model": "A",
+      "R_minus_H_correction_ms": -0.0631,
+      "R_minus_H_t0_step_ms": -0.15539999999999998,
+      "R_minus_H_next_step_ms": -0.022199999999999998
+    },
+    {
+      "event": "EC06-evaluation-2979-GT1-t5",
+      "video": 2979,
+      "box": "yolo",
+      "model": "B",
+      "R_minus_H_correction_ms": -15.069600000000001,
+      "R_minus_H_t0_step_ms": -15.489500000000021,
+      "R_minus_H_next_step_ms": -16.750699999999995
+    },
+    {
+      "event": "EF01-evaluation-2896-GT1-t22",
+      "video": 2896,
+      "box": "reference",
+      "model": "A",
+      "R_minus_H_correction_ms": -0.1042,
+      "R_minus_H_t0_step_ms": -0.20590000000000008,
+      "R_minus_H_next_step_ms": -0.015199999999999991
+    },
+    {
+      "event": "EF01-evaluation-2896-GT1-t22",
+      "video": 2896,
+      "box": "reference",
+      "model": "B",
+      "R_minus_H_correction_ms": -31.4508,
+      "R_minus_H_t0_step_ms": -33.52659999999997,
+      "R_minus_H_next_step_ms": -22.6062
+    },
+    {
+      "event": "EF01-evaluation-2896-GT1-t22",
+      "video": 2896,
+      "box": "yolo",
+      "model": "A",
+      "R_minus_H_correction_ms": -0.0811,
+      "R_minus_H_t0_step_ms": -0.03279999999999994,
+      "R_minus_H_next_step_ms": 0.08819999999999995
+    },
+    {
+      "event": "EF01-evaluation-2896-GT1-t22",
+      "video": 2896,
+      "box": "yolo",
+      "model": "B",
+      "R_minus_H_correction_ms": -32.689800000000005,
+      "R_minus_H_t0_step_ms": -33.23739999999998,
+      "R_minus_H_next_step_ms": -25.31970000000001
+    }
+  ]
+}

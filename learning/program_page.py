@@ -8,8 +8,9 @@ from pathlib import Path
 import re
 
 from .study import WEB, link, pick, section
-from . import journey
+from . import journey, protocol
 from .navigation import decorate_page
+from .video_player import player
 from .baseline_revision import revision_notice
 from .recovery_page import read_recovery, recovery_link
 
@@ -30,6 +31,12 @@ SOURCE_FILES = (
     "runtime.py",
     "common.py",
     "__init__.py",
+    "recovery_events.py",
+    "selection_preflight.py",
+    "natural_events.py",
+    "recovery.py",
+    "recovery_engines.py",
+    "recovery_metrics.py",
 )
 
 # These are navigation data, not a second implementation of the experiment.
@@ -141,8 +148,8 @@ STEPS = (
             "evaluation: a (gt, prediction) pair for each method/video",
         ),
         (
-            "GT 不进入自动推理。预测 ID 不必与 GT 的整数编号相同。",
-            "GT does not enter automatic inference. Predicted and GT identity integers need not match.",
+            "仅指自动基线。受控 H/R 还用 GT 离线筛事件、选框和固定旧 ID 路由，见下方独立流程。预测 ID 不必与 GT 的整数编号相同。",
+            "This applies to automatic baselines only. Controlled H/R also uses GT for offline event selection, box selection and old-ID routing; see its separate flow below. Predicted and GT identity integers need not match.",
         ),
     ),
     (
@@ -366,7 +373,7 @@ def candidate_table(evidence, language, hr=None):
     )
 
 
-def content(language, catalog, evidence, hr=None):
+def content(language, catalog, evidence, hr=None, output=None):
     t = lambda zh, en: pick(language, zh, en)
     suffix = ".en" if language == "en" else ""
     sections = []
@@ -384,8 +391,8 @@ def content(language, catalog, evidence, hr=None):
 
     add(
         "map",
-        "一张图看完整程序",
-        "The complete program at a glance",
+        "自动基线的数据流",
+        "Data flow of the automatic baselines",
         f"""
 <p>{t('总调度入口是','The coordinator is')} {code('run.py','main')} → {code('run.py','execute')}{t('。下面是逻辑数据流，不是并行执行图。','. The diagram shows logical data flow, not concurrent execution.')}</p>
 <div class="program-flow" aria-label="{t('基线程序数据流','Baseline data flow')}">
@@ -395,7 +402,7 @@ def content(language, catalog, evidence, hr=None):
 <a class="flow-node" href="#stage-gt">{t('推理结束，才读取 GT','Load GT only after inference')}<small>{t('A0 ↔ GT；B0 ↔ 同一 GT','A0 ↔ GT; B0 ↔ the same GT')}</small></a><span class="flow-arrow" aria-hidden="true">↓</span>
 <div class="program-branches"><a class="flow-node" href="#stage-diagnose">{t('逐帧诊断：哪里错了？','Frame diagnostics: where did it fail?')}<small>diagnose()</small></a><a class="flow-node" href="#stage-scores">{t('正式评分：整体怎样？','Official scores: how well overall?')}<small>evaluate_all() → TrackEval</small></a></div><span class="flow-arrow" aria-hidden="true">↓</span>
 <a class="flow-node" href="#stage-report">{t('独立后处理：报告、视频、复核','Separate post-processing: reports, videos, verification')}<small>report.build() / verify.verify()</small></a></div>
-<p class="status-note">{escape(journey.split_status(language))} {t('B0 使用 CPU 卸载同步保护；正式保留集尚未评分。','B0 uses a CPU-offload synchronization fence; held-out evaluation is still pending.')} {link(journey.href('runs', language, 'pending'), t('核对正式评估待办 →','Review pending formal evaluation →'))}</p>
+<p class="status-note">{escape(journey.split_status(language))} {escape(journey.evaluation_note(output,language))} {link(journey.href('evaluation',language),t('保留评估与H/R证据','Held-out evaluation and H/R evidence'))}</p>
 <p>{t('实验代码独立位于 experiments/tracking_lab；learning 只生成学习页面、展示已保存结果。','Scientific code lives independently in experiments/tracking_lab; learning only builds teaching pages and displays saved evidence.')}</p>""",
     )
 
@@ -529,8 +536,13 @@ verify.verify() → replay / rescore"""
         "历史保留／重置：逻辑与实现",
         "History retention/reset: logic and implementation",
         f"""
-<p class="status-note">{t('以下是已批准的对照逻辑与事件选择动机。旧的骑手／马异常不能作为失败依据；使用同步修正版基线。哪些事件已完成，见下表与 H/R 实测入口。','Below are the approved comparison logic and event-selection rationale. Legacy rider/horse anomalies are not valid failure evidence; use corrected baselines. See the table and H/R measurement link for completed events.')}</p>
-<ol class="recovery-route"><li>{t('选定视频、目标和纠正时刻 t；仅纳入仍有可操作旧状态的配对事件。缺少可保留状态的事件另报。','Fix video, target and correction time t. Include paired events with operable old state; report ineligible events separately.')}</li><li>{t('运行到 t 之前，分别复制 A 或 B 自己的状态；H/R 共享相同前史。','Run to just before t and fork each pipeline’s own state; H/R share the same prefix.')}</li><li>{t('两边获得同一框、附带信息与目标对应关系，且只处理一次。H 也接受纠正；参考基线另保留。','Both receive the same box, accompanying information and target routing, consumed once. H is corrected too; retain the uncorrected baseline separately.')}</li><li>{t('只改变历史处理，不改权重、外部 ID、纠正后存活状态或其他目标。','Change history treatment only, not weights, external ID, post-correction alive status or other targets.')}</li><li>{t('恢复正常输入：A 每帧检测；B 按固定安排自动刷新。窗口内不追加人工／GT 纠正，允许预测和关联自行分歧。','Resume normal inputs: per-frame detection for A and the fixed refresh schedule for B. No further manual/GT corrections; predictions and associations may diverge.')}</li><li>{t('排除纠正当帧，固定指定轨迹，比较之后是否恢复、用了多久、保持多久、是否复发。','Exclude the corrected frame; follow the designated track and compare subsequent recovery, latency, duration and relapse.')}</li></ol>
+<p>{t('这里从已保存的完整 N 出发，模拟一次送达指定原 ID 的外部纠正。GT 参与离线选择与本次干预；之后恢复自动规则。','Here complete saved N precedes an external correction delivered to a designated original ID. GT supports offline selection and that intervention, followed by native automatic rules.')}</p>
+{protocol.overview(language)}
+<h3>{t("离线 GT 与自动推理的边界","Offline GT and automatic inference")}</h3>
+{protocol.gt_roles(language)}
+{protocol.eligibility(language)}
+<p>{code("recovery_events.py","resolve_events")} · {code("selection_preflight.py","inspect_event")} · {code("natural_events.py","failure_label")} · {code("recovery.py","execute")} · {code("recovery_metrics.py","evaluate_recovery")}</p>
+<p class="small">{t("这些是当前源码参考；逐批复现应读取结果页记录的运行时快照与冻结清单。","These links show current source references. For batch reproduction, use the inference-time snapshots and frozen lists recorded on its results page.")}</p>
 {table([t('组别','Group'),t('唯一改变的历史处理','History treatment')],groups,'program-recovery-groups')}
 <p>{t('实际 YOLO 框与当前帧 GT 参考框分条件报告。人为指定框属于哪个目标，只用于机制实验，不证明自动重识别已经解决。后续不能用 GT 替系统重新路由。','Report actual YOLO boxes and current-frame GT reference boxes as separate conditions. Manual target routing is a mechanism-study control, not evidence that automatic re-identification is solved; do not use GT to reroute later inputs.')}</p>
 <div class="program-notes">
@@ -584,10 +596,10 @@ verify.verify() → replay / rescore"""
             ),
         ],
         [
-            t("规则尚未锁定", "Not locked yet"),
+            t("已冻结的评分规则", "Frozen scoring rules"),
             t(
-                "IoU 门槛、连续成功次数、窗口和可见性处理须在开发／验证阶段确定，查看保留评估前锁定；例如 0.5＋三个时刻仅是候选示例。",
-                "Choose localization threshold, success streak, window and visibility handling on development/validation and freeze before held-out evaluation; 0.5 plus three times is an illustration only.",
+                "验证／保留使用固定原 ID 的 mask IoU≥0.5，连续3步确认；纠正当步不计分，之后30步GT全部可见。8/20/30是同一轨迹读数。稳定对照报告维持，缺失输出计失败。",
+                "Validation/held-out scoring uses original-ID mask IoU≥0.5 and three successive steps for confirmation. Exclude the correction step; GT is visible throughout 30 follow-up steps. 8/20/30 read the same trajectory. Stable controls measure maintenance; missing output fails.",
             ),
         ],
     ]
@@ -595,7 +607,7 @@ verify.verify() → replay / rescore"""
         "criteria",
         "怎样判断恢复，怎样汇总",
         "Define recovery and aggregate fairly",
-        table(
+        protocol.comparisons(language) + table(
             [t("项目", "Item"), t("规则", "Rule")],
             recovery_rows,
             "program-recovery-criteria",
@@ -657,9 +669,9 @@ verify.verify() → replay / rescore"""
 
     add(
         "next", "实现复核与正式评估", "Implementation checks and formal evaluation",
-        journey.assessment(language) + "<p>" + t(
-            "基线后的各批 H/R 使用保存的开发证据。早期 24 个冒烟分支只验证实现，不计为后续样本或正式评估结果。",
-            "Subsequent H/R studies use saved development evidence. The 24 early smoke branches checked implementation and are not later samples or formal evaluation results.",
+        journey.assessment(language,output) + "<p>" + t(
+            "H/R按开发、验证和保留划分分别报告。早期24个冒烟分支只验证实现，不计为后续样本或正式评估结果。",
+            "H/R results are reported separately for development, validation and held-out splits. The24 early smoke branches checked implementation; they are not later samples or held-out results.",
         ) + "</p><p>" + link(journey.href("runs", language, "pending"), t("查看正式评估缺口 →", "Review the formal evaluation gaps →")) + "</p>",
     )
     return sections
@@ -766,13 +778,14 @@ def evidence_content(language, evidence):
             f'{method}: TP {video[method][frame]["TP"]}, FP {video[method][frame]["FP"]}, FN {video[method][frame]["FN"]}'
             for method in ("A0", "B0")
         )
-        result += f"""<article class="program-case" id="case-{video_id}"><h3>{t(*title)}</h3><p>{t(*text)}</p><p class="small">{video_id} · {t('导出帧','exported frame')} {frame} · {counts}</p><p>{link(f'results{suffix}.html?video={video_id}&frame={frame}#viewer',t('到逐帧查看器核对 →','Inspect in the frame viewer →'))}</p><details><summary>{t('展开代表帧','Open the representative frame')}</summary><img loading="lazy" src="{image_path}" alt="{escape(t(*title),quote=True)}"></details><details><summary>{t('播放整段六格视频（5 fps 仅为浏览速度）','Play the full six-panel clip (5 fps is browsing speed only)')}</summary><video controls preload="none" poster="{image_path}" src="{base}comparison.mp4"></video></details></article>"""
+        case_video = player(f'<video controls preload="none" poster="{image_path}" src="{base}comparison.mp4"></video>', language)
+        result += f"""<article class="program-case" id="case-{video_id}"><h3>{t(*title)}</h3><p>{t(*text)}</p><p class="small">{video_id} · {t('导出帧','exported frame')} {frame} · {counts}</p><p>{link(f'results{suffix}.html?video={video_id}&frame={frame}#viewer',t('到逐帧查看器核对 →','Inspect in the frame viewer →'))}</p><details><summary>{t('展开代表帧','Open the representative frame')}</summary><img loading="lazy" src="{image_path}" alt="{escape(t(*title),quote=True)}"></details><details><summary>{t('播放整段六格视频（5 fps 仅为浏览速度）','Play the full six-panel clip (5 fps is browsing speed only)')}</summary>{case_video}</details></article>"""
     return (
         result
         + '<p class="status-note">'
         + t(
-            "五段预实验不是最终排名，系统差异不能隔离记忆因果。24 个开发 H/R 分支已验证可重复，只说明实现跑通；旧事件不能因重置后分数较高就追认成记忆失败。",
-            "Five pilot clips are not a final ranking and system differences do not isolate memory causality. The 24 development H/R branches repeated exactly, validating execution only; a higher reset score cannot retroactively label an old event a memory failure.",
+            "五段预实验不是最终排名，系统差异不能隔离记忆因果。早期开发复跑只核验当批实现；后续验证和保留结果见各自页面。旧事件不能因重置后分数较高就追认成记忆失败。",
+            "Five pilot clips are not a final ranking and system differences do not isolate memory causality. Early development repeats check that batch only; later validation and held-out evidence have separate pages. A higher reset score cannot retroactively label an old event a memory failure.",
         )
         + "</p>"
     )
@@ -795,7 +808,7 @@ def write_program_pages(output):
     for language, name in zip(("zh", "en"), PAGES):
         t = lambda zh, en: pick(language, zh, en)
         suffix = ".en" if language == "en" else ""
-        blocks = content(language, catalog, evidence, hr)
+        blocks = content(language, catalog, evidence, hr, output)
         extension = long_link(output, language)
         if extension:
             key,title,body = next(b for b in blocks if b[0]=="recovery")
@@ -833,8 +846,8 @@ def write_program_pages(output):
                 "实验实现 · 从全局到局部", "Experiment implementation · global to local"
             ),
             "FOOT": t(
-                "更新：2026-10-17。源码参考随页面更新；历史推理快照与指标保持原样。",
-                "Updated 2026-10-17. Current source references refresh with this page; historical inference snapshots and scores remain unchanged.",
+                "讲解更新 2026-11-28。当前源码参考与逐批保存的推理快照分别标明。",
+                "Explanation updated 2026-11-28. Current source references and saved batch inference snapshots are identified separately.",
             ),
         }
         (output / name).write_text(

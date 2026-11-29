@@ -174,7 +174,33 @@ def build(output, data_root=None):
     )
     data = json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c")
     template = (PACKAGE_ROOT / "report.html").read_text(encoding="utf-8")
+    dataset_split = summary["selection"].get("dataset_split", "development")
+    title, split_note = {
+        "development": (
+            "本地真实数据基线预实验",
+            "开发集基线，正式保留评估另行报告。",
+        ),
+        "validation": (
+            "验证集 A0/B0 基线结果",
+            "本轮使用冻结划分中的完整验证集，正式保留评估另行报告。",
+        ),
+        "evaluation": (
+            "保留评估集 A0/B0 基线结果",
+            "本轮使用冻结划分中的保留评估集。",
+        ),
+    }[dataset_split]
     values = {
+        "TITLE": title,
+        "SPLIT_NOTE": split_note,
+        "RUN_NOTES": (
+            '<p class="note">2981因原32活跃目标保护中止，经人工确认仅补跑该段B0，上限64。'
+            '原39段B0和40段YOLO/A0保持不变。SAM显存数字仅覆盖2981补跑，整批峰值未记录；'
+            '源码差异与授权见resume-approval.json和resume-code目录。</p>'
+            if summary.get("resumed_from") else ""
+        ),
+        "VIDEO_COUNT": str(len(videos)),
+        "FRAME_COUNT": str(frame_total),
+        "DEVICE": escape(summary["environment"]["device"]),
         "SCORES": score_table(metrics),
         "RUN": escape(output.name),
         "VIDEOS": "".join(video_sections),
@@ -187,7 +213,11 @@ def build(output, data_root=None):
         "DATA": data,
         "JS": (PACKAGE_ROOT / "report.js").read_text(encoding="utf-8"),
         "YOLO_MEMORY": f'{summary["yolo_peak_allocated_mib"]:.0f}',
-        "SAM_MEMORY": f'{summary["sam_peak_allocated_mib"]:.0f}',
+        "SAM_MEMORY": (
+            f'{summary["sam_peak_allocated_mib"]:.0f}（仅2981补跑）'
+            if summary.get("sam_peak_complete_batch") is False
+            else f'{summary["sam_peak_allocated_mib"]:.0f}'
+        ),
     }
     for key, value in values.items():
         template = template.replace("@@" + key + "@@", value)

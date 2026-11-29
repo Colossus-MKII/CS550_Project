@@ -8,12 +8,11 @@ Only `correct()` / the correction block differs between H and R.
 import copy
 from contextlib import nullcontext
 from dataclasses import dataclass
-from types import SimpleNamespace
 
 import numpy as np
 
 from .common import CLASSES, COCO, Instance, associate, box_iou, mask_box
-from .bytetrack import DetectionBatch
+from .bytetrack import DetectionBatch, expire_tracks, make_trackers, native_exits
 from .sam_baseline import Target, init_png_state, propagate_one
 from .recovery_state import clone_tree, reset_sam_target, sam_history_summary
 
@@ -30,23 +29,8 @@ class Correction:
 
 class ByteEngine:
     def __init__(self, config, association_diagnostics=False):
-        from . import configure_runtime
-
-        configure_runtime()
-        from ultralytics.trackers.byte_tracker import BYTETracker, STrack
-
-        class IndexedTracker(BYTETracker):
-            def init_track(self, results, img=None):
-                boxes = np.concatenate([results.xywh, results.indices[:, None]], axis=1)
-                return [
-                    STrack(box, score, category)
-                    for box, score, category in zip(boxes, results.conf, results.cls)
-                ]
-
-        self.trackers = {
-            c: IndexedTracker(SimpleNamespace(**config["bytetrack"]), frame_rate=30)
-            for c in CLASSES
-        }
+        self.trackers = make_trackers(config)
+        self.config = config
         self.external = {}
         self.next_id = 1
         self.counter = 0
@@ -69,7 +53,10 @@ class ByteEngine:
 
     def eligible(self, identity):
         try:
-            _, track = self.find(identity)
+            tracker, track = self.find(identity)
+            if self.config.get("expire_before_association"):
+                if self.frame + 1 - (track.end_frame - 1) > tracker.max_time_lost:
+                    return False
             return bool(track.is_activated and track.mean is not None)
         except ValueError:
             return False
@@ -105,6 +92,8 @@ class ByteEngine:
         BaseTrack._count = (
             self.counter
         )  # Branch-local copy of upstream's global ID counter.
+        aligned = self.config.get("expire_before_association")
+        exits = expire_tracks(self.trackers, t, self.config, self.public_id)
         saved = audit = None
         if correction:
             tracker, saved = self.find(correction.identity)
@@ -139,8 +128,11 @@ class ByteEngine:
                 if self.association_diagnostics
                 else nullcontext([])
             )
+            previous = tracker.tracked_stracks + tracker.lost_stracks if aligned else []
             with probe as stages:
                 tracked = tracker.update(DetectionBatch(values))
+            if aligned:
+                exits.extend(native_exits(previous, tracker, category, self.public_id))
             if self.association_diagnostics:
                 assignments.append({"category": category, "stages": stages})
             for row in tracked:
@@ -194,11 +186,18 @@ class ByteEngine:
                         "id": self.public_id(category, track.track_id),
                         "category": category,
                         **self.snapshot(track),
+                        **(
+                            {"last_observation_step": track.end_frame - 1}
+                            if aligned
+                            else {}
+                        ),
                         "predicted_box": forecasts.get(int(track.track_id)),
                     }
                 )
         self.frame, self.counter = t, BaseTrack._count
         trace = {"frame": t, "states": states, "intervention": audit}
+        if aligned:
+            trace["exits"] = exits
         if self.association_diagnostics:
             trace["assignments"] = assignments
         return objects, trace

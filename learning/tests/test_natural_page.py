@@ -12,6 +12,7 @@ from learning.natural_page import PAGES, PREFIX, write_natural_pages
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = Path(os.environ.get("CS550_SITE_OUTPUT", ROOT / "outputs/learning/20261011-095748-9d89fd"))
+PRESENTATION = SITE / 'history/pre-aligned-20261129' if (SITE/'current-results/manifest.json').is_file() else SITE
 
 
 class Page(HTMLParser):
@@ -53,7 +54,7 @@ def test_actual_bilingual_natural_evidence_is_sanitized_and_linked():
     p = next(p for p in case["pairs"] if p["model"]=="B" and p["window"]==30)
     assert [p[k]["correct_visible_steps"] for k in ("uncorrected","H","R")] == [27,30,0]
     for name in PAGES:
-        text=(SITE/name).read_text(encoding="utf-8")
+        text=(PRESENTATION/name).read_text(encoding="utf-8")
         page=Page(text)
         assert page.videos==13 and "@@" not in text
         assert len(page.ids)==len(set(page.ids))
@@ -63,6 +64,9 @@ def test_actual_bilingual_natural_evidence_is_sanitized_and_linked():
                 continue
             destination=(SITE/url.path) if url.path else SITE/name
             assert destination.is_file(), (name,ref)
-        home=(SITE/("index.en.html" if ".en." in name else "index.html")).read_text(encoding="utf-8")
-        assert f'id="latest-results-link" class="button secondary" href="{name}"' in home
+        home=(PRESENTATION/("index.en.html" if ".en." in name else "index.html")).read_text(encoding="utf-8")
+        suffix='.en' if '.en.' in name else ''
+        latest=('evaluation'+suffix+'.html' if (SITE/'evaluation-results/manifest.json').exists() else
+                'validation'+suffix+'.html' if (SITE/'validation-results/manifest.json').exists() else name)
+        assert f'id="latest-results-link" class="button secondary" href="{latest}"' in home
         assert 'id="learning-entry-link"' in home

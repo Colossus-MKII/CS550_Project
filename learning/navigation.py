@@ -207,12 +207,22 @@ def render_navigation_groups(
 
 
 PROJECT_OUTLINES = {
+    "validation": [
+        ("范围、成绩与结论", "Scope, scores & findings", ("start","scope","baseline","findings","comparison")),
+        ("实验步骤与视频", "Protocol & videos", ("protocol","events","baseline-videos")),
+        ("边界与复核", "Limits & verification", ("coverage","limits","records")),
+    ],
+    "evaluation": [
+        ("范围、成绩与结论", "Scope, scores & findings", ("start","scope","baseline","findings","comparison")),
+        ("实验步骤与视频", "Protocol & videos", ("protocol","events","baseline-videos")),
+        ("边界与复核", "Limits & verification", ("coverage","limits","records")),
+    ],
     "index": [
         ("实验主线", "Experiment route", ("overview", "experiment-route", "pathways")),
         (
             "结果与进展",
             "Results & progress",
-            ("results", "recovery-results", "independent-cohort", "natural-followup", "next", "runs"),
+            ("evidence-summary", "heldout-update", "results", "recovery-results", "independent-cohort", "natural-followup", "next", "runs"),
         ),
         (
             "实现与资料",
@@ -222,11 +232,11 @@ PROJECT_OUTLINES = {
     ],
     "runs": [
         ("过程与进展", "Process & progress", ("start", "process")),
-        ("已验证记录", "Verified records", ("baseline", "hr-run", "hr-long-run", "independent-cohort", "natural-followup")),
+        ("已验证记录", "Verified records", ("heldout-update", "baseline", "hr-run", "hr-long-run", "independent-cohort", "natural-followup")),
         ("后续工作", "Next steps", ("pending",)),
     ],
     "results": [
-        ("五段基线", "Five-clip baselines", ("start", "curves", "scores", "viewer")),
+        ("五段基线", "Five-clip baselines", ("start", "viewer", "scores")),
         ("查证与下一步", "Verification & next step", ("revision", "code", "recovery")),
     ],
     "recovery": [
@@ -250,8 +260,8 @@ PROJECT_OUTLINES = {
         ("实现与边界", "Implementation & limits", ("code", "limits")),
     ],
     "experiments": [
-        ("研究与基线", "Research & baselines", ("start", "logic", "baselines")),
-        ("受控对照", "Controlled comparisons", ("walkthrough", "matrix", "readouts")),
+        ("从基线到纠正", "Baselines to correction", ("start", "terms", "logic", "baselines", "gt-role", "selection")),
+        ("配对与真实案例", "Pairs & real cases", ("walkthrough", "matrix", "case-study", "readouts")),
         ("范围与来源", "Scope & sources", ("scope", "sources")),
     ],
     "program": [
@@ -270,7 +280,20 @@ PROJECT_OUTLINES = {
 }
 
 
-def fold_course_navigation(text, language, current="handbook"):
+CURRENT_OUTLINES = {
+    "index": [("项目与范围", "Project & scope", ("start", "experiment-route", "scope")), ("当前结果与流程", "Current results & pipelines", ("evidence-summary", "recovery-results", "pipeline")), ("资料与测量", "Documents & measurements", ("proposal", "next"))],
+    "development": [("范围与基线", "Scope & baselines", ("start", "scope", "baseline")), ("视频与事件", "Clips & events", ("baseline-videos", "findings", "events")), ("方法与查证", "Method & verification", ("protocol", "limits", "records"))],
+    "recovery": [("范围与对照", "Scope & controls", ("start", "design", "findings")), ("当前事件", "Current events", ("events",)), ("边界与查证", "Limits & verification", ("limits", "records"))],
+    "runs": [("范围与运行", "Scope & runs", ("start", "process", "baseline", "hr-run")), ("查证与测量", "Verification & measurements", ("records", "pending"))],
+}
+CURRENT_OUTLINES["validation"] = CURRENT_OUTLINES["development"]
+CURRENT_OUTLINES["evaluation"] = CURRENT_OUTLINES["development"]
+CURRENT_OUTLINES['costs']=[('AP 与 PR 曲线','AP & PR curves',('start','ap')),('正式计时','Formal timing',('system-cost','correction-cost')),('来源与核验','Sources & verification',('sources',))]
+for _retired in ("recovery-long", "recovery-cohort", "recovery-natural"):
+    CURRENT_OUTLINES[_retired] = [("当前入口", "Current entry points", ("start", "current"))]
+
+
+def fold_course_navigation(text, language, current="handbook", aligned=False):
     """Group a page's outline while retaining every original destination."""
     en = language == "en"
 
@@ -297,7 +320,8 @@ def fold_course_navigation(text, language, current="handbook"):
                     **links,
                 }
             groups = []
-            for zh, english, keys in PROJECT_OUTLINES[current]:
+            outlines = CURRENT_OUTLINES.get(current) if aligned else None
+            for zh, english, keys in (outlines or PROJECT_OUTLINES.get(current, [("内容", "Contents", tuple(links))])):
                 content = "".join(links.pop(key, "") for key in keys)
                 if content:
                     title = f"{len(groups) + 1} · {english if en else zh}"
@@ -327,6 +351,7 @@ def fold_course_navigation(text, language, current="handbook"):
 
 
 def decorate_page(text, language, current, output=None):
+    current_release = bool(output and (Path(output) / "current-results/manifest.json").is_file())
     if 'id="project-navigation"' in text:
         return text
     en = language == "en"
@@ -383,7 +408,18 @@ def decorate_page(text, language, current, output=None):
             target = journey.stage_href(journey.BY_PAGE[slug], language) if slug != "index" and not active else journey.href(slug, language)
             return f'<a href="{target}" data-route-page="{slug}"{active}>{escape(journey.label(slug, language))}</a>'
 
-        destinations = render_navigation_groups(
+        if current_release:
+            current_groups = [
+                (("项目与程序", "Project & program"), (("index", "实验总览", "Overview"), ("documents", "方案与资料", "Design & documents"), ("dataset", "数据与 GT", "Data & GT"), ("program", "程序调用关系", "Program calls"))),
+                (("当前 30 步结果", "Current 30-step results"), (("results", "5 段起步基线", "Five-clip baselines"), ("development", "开发 43 段与 25 坐标", "Development: 43 clips, 25 coordinates"), ("recovery", "开发 N/H/R", "Development N/H/R"), ("validation", "验证 40 段与 N/H/R", "Validation: 40 clips & N/H/R"), ("evaluation", "保留 40 段复分析", "Evaluation: 40-clip reanalysis"))),
+                (("方法与查证", "Method & verification"), (("experiments", "纠正与保留／重置流程", "Correction and retain/reset protocol"), ("costs", "AP 与性能成本", "AP & performance cost"), ("runs", "验收与数据下载", "Verification & downloads"))),
+            ]
+            destinations = render_navigation_groups([
+                (english if en else zh, "".join(f'<a href="{slug}{suffix}.html" data-route-page="{slug}"' + (' aria-current="page"' if current == slug else '') + f'>{escape(e if en else z)}</a>' for slug, z, e in entries))
+                for (zh, english), entries in current_groups
+            ], language, prefix="project-group", current_page=True)
+        else:
+            destinations = render_navigation_groups(
             [
                 (journey.tr(language, title), "".join(stage_link(key) for key in keys))
                 for title, keys in journey.GROUPS
@@ -463,14 +499,14 @@ def decorate_page(text, language, current, output=None):
         )
         text = fold_course_navigation(text, language)
     else:
-        if current in journey.BY_PAGE:
+        if current in journey.BY_PAGE and not current_release:
             text = text.replace("</section>", journey.stage_brief(current, output, language) + "</section>", 1)
             text = text.replace("<footer>", journey.stage_turns(current, language) + "<footer>", 1)
         text = text.replace(
             "</section>", contextual_links(language, current) + "</section>", 1
         )
         if not learning:
-            text = fold_course_navigation(text, language, current)
+            text = fold_course_navigation(text, language, current, aligned=current_release)
     text = text.replace(
         "</body>",
         "<script>"
@@ -480,6 +516,12 @@ def decorate_page(text, language, current, output=None):
         + "</script></body>",
         1,
     )
+    if not learning and 'class="project-video-player"' in text:
+        text = text.replace(
+            "</body>",
+            "<script>" + (WEB / "project-video.js").read_text(encoding="utf-8") + "</script></body>",
+            1,
+        )
     return text.replace("← 返回学习主线", "← 项目总览").replace(
         "← Back to the handbook", "← Project overview"
     )

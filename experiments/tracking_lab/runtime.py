@@ -108,6 +108,11 @@ def environment(device_choice="cuda:0", seed=550):
     }
 
 
+def check_aligned_device(config, env):
+    if config.get("expire_before_association") and env["device"] != "NVIDIA GeForce RTX 3080":
+        raise ValueError("The aligned lifecycle study requires the local RTX 3080")
+
+
 def resolve_data_root(output, summary, override=None):
     """A moved run uses an explicit override or a portable run-relative data path."""
     candidates = []

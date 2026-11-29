@@ -18,7 +18,7 @@ import uuid
 from . import ROOT, PACKAGE_ROOT, configure_runtime
 from .common import digest, load_predictions, save_predictions, write_json
 from .dataset import read_manifest, load_ground_truth
-from .runtime import checked_weight, environment
+from .runtime import check_aligned_device, checked_weight, environment
 from .recovery_events import resolve_events
 from .recovery_metrics import evaluate_recovery
 
@@ -76,6 +76,7 @@ def execute(args):
     events = resolve_events(config, base_config, gt, cache, source)
     configure_runtime()
     env = environment(args.device, config["seed"])
+    check_aligned_device(base_config, env)
     sam_path, sam_sha = checked_weight("sam2.1_hiera_tiny.pt", args.weights_dir)
     if sam_sha != previous["weights"]["SAM"]["sha256"]:
         raise ValueError("SAM weight differs from baseline")
@@ -118,7 +119,14 @@ def execute(args):
         "events": events,
         "branches": [],
         "limitations": [
-            "Development smoke pilot, not final protocol or held-out evidence.",
+            (
+                "Paired reanalysis of previously inspected data under aligned retention."
+                if base_config.get("expire_before_association") else {
+                    "validation": "Validation-set paired recovery; report separately from development and held-out evidence.",
+                    "evaluation": "Held-out paired recovery under frozen rules; distinguish failure recovery from stable maintenance controls.",
+                }.get(previous["selection"].get("dataset_split"),
+                      "Development smoke pilot, not final protocol or held-out evidence.")
+            ),
             "GT used for diagnostic target routing and separately labeled reference boxes.",
             "Source timestamps unknown: exported steps, not source seconds.",
             "A/B resets operate on different state types; compare within each pair first.",

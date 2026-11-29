@@ -4,6 +4,8 @@ CS550 final project by **Jingdi Wu, Yupu Guo, and Christina Ross**, Rutgers Univ
 
 The October 15 revision retains two pretrained baselines: YOLO11s-seg + class-gated ByteTrack (A0) and detector-assisted SAM 2.1 Hiera Tiny (B0). It adds a shared research question: when a new observation arrives, does retaining history help recovery, or does reinitializing the target work better? ByteTrack's motion state and SAM's visual history are studied through paired retain/reset experiments with fixed model weights. The study connects system comparison, error diagnosis, recovery curves, and at most one evidence-supported automatic policy.
 
+The [verified November 29 results](experiments/results/2026-11-29/README.md) cover both tracking baselines, retain/reset recovery, independent YOLO AP and the local RTX 3080 timing measurements.
+
 ## Proposal
 
 - [English model study guide](docs/model-guide/README.md): model roles, pipeline examples, evaluation metrics, and proposal-review questions.

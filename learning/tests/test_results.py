@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from learning.pilot_page import PAGES, import_results, write_results_pages
+from learning.pilot_page import PAGES, import_results, write_results_pages, review_frame_links
 from learning.tests.test_study import Page
 
 
@@ -48,6 +48,33 @@ def test_no_run_renders_readable_fallback(tmp_path):
         text=(tmp_path/name).read_text(encoding='utf-8')
         assert 'id="scores"' in text and '@@' not in text
         assert not Page(text).sources
+
+
+@pytest.mark.parametrize('language,suffix', [('zh', ''), ('en', '.en')])
+def test_review_links_explain_saved_diagnostics_and_deep_link_to_viewer(language, suffix):
+    video = {'id':2686, 'worst_frames':[7,8,11],
+             'A0':[{'FP':0,'FN':0,'diagnostic_id_changes':0} for _ in range(12)],
+             'B0':[{'FP':1,'FN':0,'diagnostic_id_changes':1} for _ in range(12)]}
+    rendered = review_frame_links(video, language)
+    from html import unescape
+    links = re.findall(r'<a\b[^>]*href="([^"]+)"', rendered)
+    assert [unescape(href) for href in links] == [
+        f'results{suffix}.html?video=2686&frame={frame}#viewer' for frame in [7,8,11]
+    ]
+    assert rendered.count('data-jump-video="2686"') == 3
+    if language == 'zh':
+        assert rendered.count('B0: 误检 1 · 匹配 ID 变化 1') == 3
+        assert '查看帧 7 →' in rendered
+    else:
+        assert rendered.count('B0: 1 extra · 1 match-ID change') == 3
+        assert 'Inspect frame 7 →' in rendered
+    assert 'A0:' not in rendered
+
+
+def test_review_links_do_not_invent_missing_frame_diagnostics():
+    rendered = review_frame_links({'id':2686,'worst_frames':[1],'A0':[],'B0':[]}, 'en')
+    assert 'Open the six panels and diagnostics' in rendered
+    assert 'missed' not in rendered and 'extra' not in rendered
 
 
 def test_import_is_curated_bilingual_and_preserves_source(tmp_path):

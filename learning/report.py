@@ -22,6 +22,7 @@ from .recovery_long_data import PAGES as LONG_RECOVERY_PAGES
 from .recovery_long_page import write_long_pages
 from .recovery_cohort_page import write_cohort_pages
 from .natural_page import write_natural_pages
+from .split_results import write_split_pages, PAGES as SPLIT_PAGES
 from .navigation import decorate_page
 from .workbench import PAGES as WORKBENCH_PAGES, HANDBOOK_PAGES, write_workbench
 
@@ -140,6 +141,10 @@ def _json_script(value):
 
 def write_report(output: Path, summary):
     """Regenerate presentation only: never run models or alter saved measurements."""
+    if (Path(output) / "current-results/manifest.json").is_file():
+        from .current_site import write_site
+        write_site(output)
+        return
     proposals = prepare_proposals(output)
     for name in ("favicon.svg", "favicon-32.png", "favicon.ico"):
         shutil.copyfile(WEB / name, Path(output) / name)
@@ -152,6 +157,7 @@ def write_report(output: Path, summary):
     write_long_pages(output)
     write_cohort_pages(output)
     write_natural_pages(output)
+    write_split_pages(output)
     write_program_pages(output)
     write_workbench(output, proposals)
 
@@ -205,6 +211,8 @@ def _write_report(output: Path, summary, language, proposal):
               "VIDEO_SAM": _video(output, "04_sam2", "第四课 · SAM 2.1 提示传播", language),
               "PROMPT": prompt, "ROWS": rows, "WARNINGS": warnings, "SOURCE_LINKS": source_links,
               "RUN_NAME": escape(output.name), "GENERATED": generated,
+              "FRAME_WIDTH": str(clip.get("size", [640, 360])[0]),
+              "FRAME_HEIGHT": str(clip.get("size", [640, 360])[1]),
               "PROPOSAL_BODY": proposal["html"], "PROPOSAL_PDF": proposal["pdf"],
               "PROPOSAL_SOURCE": proposal["source"], "PROPOSAL_SOURCE_NAME": proposal["source_name"],
               "PROPOSAL_HASH": proposal["hash"],
@@ -253,7 +261,7 @@ def refresh_report(output: Path):
     if english.is_file():
         shutil.copy2(english, output / f"index.en.before-refresh-{stamp}.html")
     extra_pages = tuple(name for name in WORKBENCH_PAGES if not name.startswith("index"))
-    for name in (*STUDY_PAGES, *DATASET_PAGES, *RESULT_PAGES, *RECOVERY_PAGES, *LONG_RECOVERY_PAGES, *PROGRAM_PAGES, *HANDBOOK_PAGES, *extra_pages):
+    for name in (*STUDY_PAGES, *DATASET_PAGES, *RESULT_PAGES, *RECOVERY_PAGES, *LONG_RECOVERY_PAGES, *PROGRAM_PAGES, *HANDBOOK_PAGES, *SPLIT_PAGES, *extra_pages):
         page = output / name
         if page.is_file():
             shutil.copy2(page, output / f"{page.stem}.before-refresh-{stamp}.html")

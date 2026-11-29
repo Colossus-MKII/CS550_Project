@@ -9,6 +9,26 @@ import json
 from .common import box_iou, mask_iou
 
 
+ALIGNED_CORRECTION_MIN_SCORE = 0.25
+ALIGNED_CORRECTION_MIN_IOU = 0.30
+
+
+def select_correction_detection(truth, observations, min_score, min_iou):
+    """Prefer highest box IoU, then score; exact ties retain original cache order."""
+    if truth is None:
+        return None
+    best = None
+    best_rank = None
+    for det in observations:
+        if det.category != truth.category or not det.score >= min_score:
+            continue
+        overlap = box_iou(det.box, truth.box)
+        rank = (overlap, det.score)
+        if overlap >= min_iou and (best_rank is None or rank > best_rank):
+            best, best_rank = det, rank
+    return best
+
+
 def anchor_identity(gt, predictions, gt_id, category, stop, threshold):
     for t in range(stop):
         truth = next((x for x in gt[t] if x.identity == gt_id), None)
@@ -30,7 +50,30 @@ def anchor_identity(gt, predictions, gt_id, category, stop, threshold):
     return None
 
 
+def byte_state_available(state, step, config):
+    if not state or not state["activated"]:
+        return False
+    if config.get("expire_before_association"):
+        return (
+            step - state["last_observation_step"] <= config["bytetrack"]["track_buffer"]
+        )
+    return True
+
+
 def resolve_events(config, videos, ground_truth, cache, source):
+    if config.get("role") == "aligned_lifecycle_reanalysis" or videos.get(
+        "expire_before_association"
+    ):
+        from .aligned_events import SOURCES, event_configs, qualify
+
+        if (
+            not videos.get("expire_before_association")
+            or config.get("cohort") not in SOURCES
+            or config not in event_configs(config["cohort"])
+        ):
+            raise ValueError(
+                "Aligned recovery requires a new baseline and an approved fixed event"
+            )
     events = []
     for spec in config["events"]:
         key, t = str(spec["video_id"]), spec["frame"]
@@ -48,6 +91,12 @@ def resolve_events(config, videos, ground_truth, cache, source):
             row["eligibility_reasons"].append(
                 "designated GT not visible with specified class at correction"
             )
+        aligned = videos.get("expire_before_association", False)
+        if aligned:
+            interval = videos["discovery_interval"]
+            row["sam_refresh_interval_steps"] = interval
+            row["next_scheduled_refresh_offset"] = interval - t % interval
+            row["pre_correction_history"] = {}
         for method in ("A0", "B0"):
             anchor = anchor_identity(
                 gt,
@@ -58,6 +107,15 @@ def resolve_events(config, videos, ground_truth, cache, source):
                 config["anchor_mask_iou"],
             )
             row["anchors"][method] = anchor
+            if aligned:
+                anchor_step = anchor["anchor_frame"] if anchor else None
+                history = {
+                    "anchor_step": anchor_step,
+                    "anchor_to_correction_steps": t - anchor_step if anchor else None,
+                    "last_observation_step": None,
+                    "last_observation_to_correction_steps": None,
+                }
+                row["pre_correction_history"][method] = history
             if anchor is None:
                 row["eligibility_reasons"].append(
                     method + ": no prefix identity anchor"
@@ -71,7 +129,19 @@ def resolve_events(config, videos, ground_truth, cache, source):
                 state = next(
                     (s for s in trace[t - 1]["states"] if s["id"] == identity), None
                 )
-                if not state or not state["activated"]:
+                if aligned:
+                    # Retired IDs may no longer be present in the last prefix frame.
+                    last = next(
+                        (
+                            r["last_observation_step"]
+                            for entry in reversed(trace[:t])
+                            for pool in ("states", "exits")
+                            for r in entry.get(pool, [])
+                            if r["id"] == identity
+                        ),
+                        None,
+                    )
+                if not byte_state_available(state, t, videos):
                     row["eligibility_reasons"].append(
                         "A0: no initialized retained state"
                     )
@@ -90,22 +160,19 @@ def resolve_events(config, videos, ground_truth, cache, source):
                     if a.get("id") == identity
                     and a["action"] in {"refresh", "discover"}
                 ]
-                if not accepted or t - max(accepted) > videos["sam_retention_steps"]:
+                last = max(accepted, default=None)
+                if last is None or t - last > videos["sam_retention_steps"]:
                     row["eligibility_reasons"].append(
                         "B0: designated state expires before correction"
                     )
-        observations = [
-            o
-            for o in cache[key]["YOLO"][t]
-            if truth
-            and o.category == truth.category
-            and o.score >= videos["sam_prompt_conf"]
-            and box_iou(o.box, truth.box) >= config["correction_box_min_iou"]
-        ]
-        detection = (
-            max(observations, key=lambda o: (box_iou(o.box, truth.box), o.score))
-            if observations
-            else None
+            if aligned and last is not None:
+                history["last_observation_step"] = last
+                history["last_observation_to_correction_steps"] = t - last
+        min_score = (
+            config["correction_box_min_score"] if aligned else videos["sam_prompt_conf"]
+        )
+        detection = select_correction_detection(
+            truth, cache[key]["YOLO"][t], min_score, config["correction_box_min_iou"]
         )
         row["corrections"] = {
             "yolo": (
@@ -127,6 +194,8 @@ def resolve_events(config, videos, ground_truth, cache, source):
                 else None
             ),
         }
+        if videos.get("expire_before_association"):
+            qualify(row, config["cohort"], gt, cache[key])
         row["eligible_common_state"] = not row["eligibility_reasons"]
         row["condition_eligibility"] = {
             condition: row["eligible_common_state"]

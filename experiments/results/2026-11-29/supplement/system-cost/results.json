@@ -1,0 +1,165 @@
+{
+  "status": "passed",
+  "metrics": {
+    "A0": {
+      "median_fps": 71.91953672506689,
+      "min_fps": 70.4390963194311,
+      "max_fps": 72.4840444812806,
+      "max_peak_allocated_mib": 115.2265625,
+      "max_peak_reserved_mib": 162.0,
+      "calls_per_pass": 1425
+    },
+    "B0": {
+      "median_fps": 5.619151592940236,
+      "min_fps": 5.607951331355082,
+      "max_fps": 5.649251506032728,
+      "max_peak_allocated_mib": 920.4833984375,
+      "max_peak_reserved_mib": 1522.0,
+      "calls_per_pass": 296
+    }
+  },
+  "passes": [
+    {
+      "system": "A0",
+      "rep": 0,
+      "detector_calls": 1425,
+      "steps": 1425,
+      "video_count": 40,
+      "seconds": 19.779222999874037,
+      "fps": 72.0452972297787,
+      "peak_allocated_mib": 118.728515625,
+      "peak_reserved_mib": 174.0,
+      "resident_mib": {
+        "allocated": 0.0,
+        "reserved": 0.0
+      },
+      "device_before": "NVIDIA GeForce RTX 3080, 621.24, 4 %, 1898 MiB, 10240 MiB",
+      "device_after": "NVIDIA GeForce RTX 3080, 621.24, 0 %, 2133 MiB, 10240 MiB"
+    },
+    {
+      "system": "B0",
+      "rep": 0,
+      "detector_calls": 296,
+      "steps": 1425,
+      "video_count": 40,
+      "seconds": 253.81171749986243,
+      "fps": 5.614398003515233,
+      "peak_allocated_mib": 914.39404296875,
+      "peak_reserved_mib": 1524.0,
+      "resident_mib": {
+        "allocated": 363.119140625,
+        "reserved": 378.0
+      },
+      "device_before": "NVIDIA GeForce RTX 3080, 621.24, 3 %, 2337 MiB, 10240 MiB",
+      "device_after": "NVIDIA GeForce RTX 3080, 621.24, 0 %, 3561 MiB, 10240 MiB"
+    },
+    {
+      "system": "A0",
+      "rep": 1,
+      "detector_calls": 1425,
+      "steps": 1425,
+      "video_count": 40,
+      "seconds": 19.81380950001767,
+      "fps": 71.91953672506689,
+      "peak_allocated_mib": 115.2265625,
+      "peak_reserved_mib": 162.0,
+      "resident_mib": {
+        "allocated": 74.75439453125,
+        "reserved": 102.0
+      },
+      "device_before": "NVIDIA GeForce RTX 3080, 621.24, 0 %, 2139 MiB, 10240 MiB",
+      "device_after": "NVIDIA GeForce RTX 3080, 621.24, 0 %, 2242 MiB, 10240 MiB"
+    },
+    {
+      "system": "B0",
+      "rep": 1,
+      "detector_calls": 296,
+      "steps": 1425,
+      "video_count": 40,
+      "seconds": 252.24580609984696,
+      "fps": 5.649251506032728,
+      "peak_allocated_mib": 918.4775390625,
+      "peak_reserved_mib": 1484.0,
+      "resident_mib": {
+        "allocated": 363.091796875,
+        "reserved": 386.0
+      },
+      "device_before": "NVIDIA GeForce RTX 3080, 621.24, 22 %, 2466 MiB, 10240 MiB",
+      "device_after": "NVIDIA GeForce RTX 3080, 621.24, 32 %, 3558 MiB, 10240 MiB"
+    },
+    {
+      "system": "B0",
+      "rep": 2,
+      "detector_calls": 296,
+      "steps": 1425,
+      "video_count": 40,
+      "seconds": 253.5970023998525,
+      "fps": 5.619151592940236,
+      "peak_allocated_mib": 920.4833984375,
+      "peak_reserved_mib": 1516.0,
+      "resident_mib": {
+        "allocated": 363.091796875,
+        "reserved": 402.0
+      },
+      "device_before": "NVIDIA GeForce RTX 3080, 621.24, 0 %, 2476 MiB, 10240 MiB",
+      "device_after": "NVIDIA GeForce RTX 3080, 621.24, 27 %, 3818 MiB, 10240 MiB"
+    },
+    {
+      "system": "A0",
+      "rep": 2,
+      "detector_calls": 1425,
+      "steps": 1425,
+      "video_count": 40,
+      "seconds": 19.65949900005944,
+      "fps": 72.4840444812806,
+      "peak_allocated_mib": 115.2265625,
+      "peak_reserved_mib": 160.0,
+      "resident_mib": {
+        "allocated": 74.75439453125,
+        "reserved": 102.0
+      },
+      "device_before": "NVIDIA GeForce RTX 3080, 621.24, 13 %, 2404 MiB, 10240 MiB",
+      "device_after": "NVIDIA GeForce RTX 3080, 621.24, 0 %, 2462 MiB, 10240 MiB"
+    },
+    {
+      "system": "A0",
+      "rep": 3,
+      "detector_calls": 1425,
+      "steps": 1425,
+      "video_count": 40,
+      "seconds": 20.230242499674205,
+      "fps": 70.4390963194311,
+      "peak_allocated_mib": 115.2265625,
+      "peak_reserved_mib": 160.0,
+      "resident_mib": {
+        "allocated": 74.75439453125,
+        "reserved": 100.0
+      },
+      "device_before": "NVIDIA GeForce RTX 3080, 621.24, 0 %, 2402 MiB, 10240 MiB",
+      "device_after": "NVIDIA GeForce RTX 3080, 621.24, 29 %, 2463 MiB, 10240 MiB"
+    },
+    {
+      "system": "B0",
+      "rep": 3,
+      "detector_calls": 296,
+      "steps": 1425,
+      "video_count": 40,
+      "seconds": 254.10348909994354,
+      "fps": 5.607951331355082,
+      "peak_allocated_mib": 915.75244140625,
+      "peak_reserved_mib": 1522.0,
+      "resident_mib": {
+        "allocated": 363.091796875,
+        "reserved": 384.0
+      },
+      "device_before": "NVIDIA GeForce RTX 3080, 621.24, 8 %, 2687 MiB, 10240 MiB",
+      "device_after": "NVIDIA GeForce RTX 3080, 621.24, 24 %, 3821 MiB, 10240 MiB"
+    }
+  ],
+  "unit": "exported PNG steps / second",
+  "input": "Original PNG decoding for YOLO and native SAM input adapter; idle steps decoded once",
+  "timer": "sum of synchronized per-video elapsed time including native initialization, online detections, postprocessing, IDs and masks",
+  "excludes": "model loading, GT, scoring, verification, rendering and serialization",
+  "memory": "PyTorch allocated and reserved, inactive cache cleared before each pass; SAM off GPU during A0",
+  "scope": "Local RTX 3080, Windows WDDM with desktop graphics clients; not a dedicated headless GPU"
+}

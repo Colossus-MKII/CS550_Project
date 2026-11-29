@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from .navigation import decorate_page
+from .video_player import player
 from .program_page import table
 from .recovery_long_data import CODE_LONG, EVENTS, PAGES, TABLES, read_long
 from .study import WEB, link, pick, section
@@ -139,7 +140,8 @@ def media(data, alias, condition, language, mode="normal"):
         )
         + "</p>"
         + buttons
-        + f'<video id="long-video-{tag}" controls preload="none" poster="{base}-step{event["frame"]+1}.png" src="{base}-four-groups.mp4"></video><p>'
+        + player(f'<video id="long-video-{tag}" controls preload="none" poster="{base}-step{event["frame"]+1}.png" src="{base}-four-groups.mp4"></video>', language)
+        + '<p>'
         + link(base + "-four-groups.mp4", t("下载该视频", "Download this video"))
         + "</p></details>"
         + f'<details id="long-last-{tag}"><summary>'
@@ -633,8 +635,8 @@ def content(data, language):
         )
         + "</p><p>"
         + t(
-            "下一步增加独立视频：真正能跳过有效提示的稳定对照、运动突变、检测竞争和遮挡事件。分别统计 mask 漂移、关联失败与删除，再决定是否值得设计自动重置策略。正式 200 段评估尚未完成。",
-            "Next add independent videos: stable controls with a real prompt to remove, motion changes, competing detections and occlusion. Separate mask drift, association failures and removal before proposing an automatic reset policy. The formal 200-video evaluation is not complete.",
+            "本批当时提出扩大独立视频覆盖，区分mask漂移、关联竞争与生命周期删除。后续开发对照、验证40段及保留40段的系统与H/R证据已完成并另页报告；独立AP与正式成本测量仍待完成。",
+            "This early study motivated broader independent-video coverage and separate diagnosis of mask drift, association competition and lifecycle removal. Later development cohorts, 40-video validation and 40-video held-out system/H/R evidence are complete on separate pages. Independent AP and formal cost measurements remain pending.",
         )
         + "</p>"
     )

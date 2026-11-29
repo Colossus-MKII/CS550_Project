@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import re
 
-from . import journey
+from . import journey, protocol
 from .navigation import decorate_page
 from .baseline_revision import revision_notice
 from .recovery_page import read_recovery, recovery_link
@@ -135,6 +135,67 @@ def score_table(evidence, language):
     )
 
 
+def evidence_summary(output, language, evidence):
+    """Compare imported saved partitions without pooling their measurements."""
+    t = lambda zh, en: pick(language, zh, en)
+    suffix = ".en" if language == "en" else ""
+    phases = []
+    if evidence:
+        phases.append((t("开发五段", "Five development clips"), "results", 5, 207,
+                       {m: v["macro"] for m, v in evidence["metrics"].items()}))
+    for split, zh, en in (("validation", "验证", "Validation"), ("evaluation", "保留", "Held-out")):
+        path = Path(output) / (split + "-results/manifest.json")
+        if path.is_file():
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if data["status"] == "completed":
+                phases.append((t(zh, en), split, data["baseline_videos"], data["steps"], data["macro"]))
+    if not phases:
+        return "<p>" + t("当前副本未附完整系统测量。", "Complete-system measurements are not attached to this copy.") + "</p>"
+    rows = []
+    for title, page, videos, steps, metrics in phases:
+        for method, values in metrics.items():
+            rows.append([
+                link(page + suffix + ".html#" + ("scores" if page == "results" else "baseline"), title),
+                f"{videos} / {steps}", method,
+                *[f"{100*values[k]:.2f}" for k in ("HOTA", "DetA", "AssA", "IDF1")],
+                *[values[k] for k in ("FP", "FN", "IDSW")],
+            ])
+    body = "<p>" + t(
+        "先看完整自动系统，再读有 GT 帮助的受控纠正。下表直接读取各划分已导入的保存评分，百分数按五类等权，FP/FN/IDSW 为求和计数。",
+        "Read complete automatic systems before GT-assisted controlled corrections. The table reads each partition's imported scores directly. Percentages average five classes equally; FP/FN/IDSW are summed counts.") + "</p>"
+    body += table([t("划分", "Partition"), t("视频／导出步", "Videos / steps"), t("系统", "System"), "HOTA", "DetA", "AssA", "IDF1", "FP", "FN", "IDSW"], rows, "evidence-baseline-scores")
+    if any(p[1] == "evaluation" for p in phases):
+        body += "<p>" + t(
+            "验证与保留集上，B0 的 HOTA/AssA 更高，FN、IDSW 更少，FP 更多；保留集 B0 的 DetA 低于 A0，IDF1 仅略高。两个划分场景不同，分数变化不能说成模型改进。200 段是 120/40/40 的划分规模，开发 120 段也没有全部完成同一正式基准。",
+            "On validation and held-out data B0 has higher HOTA/AssA, fewer FN/IDSW and more FP. Held-out B0 has lower DetA than A0 and only slightly higher IDF1. Different scenes make cross-split changes unsuitable as evidence of model improvement. The 200 videos form the 120/40/40 partition; not all 120 development videos completed the same formal benchmark.") + "</p>"
+        cases = (
+            ("一次纠正的收益", "Benefit of one correction", "猫 VH01 的 SAM 为 N/H/R=4/30/30，两组都补充观测并维持生命周期。H−N=+26，R−H=0。", "Cat VH01 has SAM N/H/R=4/30/30. Both receive an observation and lifecycle support. H−N=+26; R−H=0.", "validation", "VH01"),
+            ("重置有时改善", "Reset can help", "狗 VH03 的 SAM 为27/27/30，重置多3个正确步，且减少复发；不能把30步全算成新收益。", "Dog VH03 has SAM 27/27/30. Reset adds three correct steps and reduces relapses; not all 30 steps are new benefits.", "validation", "VH03"),
+            ("保留能保护已有状态", "Retention can protect useful state", "冲浪人物 EF01 的 ByteTrack 为0/19/1。H 延迟恢复后复发，R 未确认恢复；旧状态一直存在。", "Surfer EF01 has ByteTrack 0/19/1. H recovers after a delay then relapses; R never confirms recovery. Old state remains present.", "evaluation", "EF01"),
+            ("框来源改变配对结论", "Box source changes the paired result", "攀岩 EC02 的 ByteTrack 在 YOLO 框下28/28/5，参考框下28/29/30。它此前稳定，体现干预维持风险；失败来自竞争分配。", "Climber EC02 has ByteTrack 28/28/5 with YOLO boxes, versus 28/29/30 with reference boxes. Previously stable tracking exposes maintenance risk through competitive assignment.", "evaluation", "EC02"),
+        )
+        body += '<div class="evidence-cases">' + "".join(
+            "<div><h3>" + t(zh, en) + "</h3><p>" + t(text, english) + "</p><p>" + link(page + suffix + ".html#event-" + eid, t("核对事件、曲线与视频 →", "Inspect the event, curves and videos →")) + "</p></div>"
+            for zh, en, text, english, page, eid in cases
+        ) + "</div><p>" + t(
+            "每个40段划分另有六事件48主分支＋8复跑。保留集没有合格 SAM 持续失败事件；其12个 SAM 配对的后续实际提示一致，支持稳定维持质量差异，未独立确认 SAM 失败恢复。完整系统成绩与局部原 ID 读数分别解释。",
+            "Each 40-video partition also has six events, 48 main branches and eight repeats. No persistent SAM failure qualifies in held-out data. Subsequent actual prompts match in its 12 SAM pairs, supporting maintenance-quality differences without independently confirming SAM failure recovery. Keep system scores separate from local original-ID readouts.") + "</p>"
+    review = Path(output) / "evidence-review/provenance.json"
+    if review.is_file():
+        body += "<details><summary>" + t("11月23日汇总与来源", "23 November synthesis and sources") + "</summary><p>" + t(
+            "跨批汇总的138行是30步配对读数索引，包含不同系统与框来源，不是138个独立事件。106个来源指纹用于溯源。",
+            "The 138 rows index 30-step paired readouts across batches, systems and box sources; they are not 138 independent events. A set of 106 source fingerprints records provenance.") + "</p><p>" + " · ".join(
+                link("evidence-review/" + f, label) for f, label in (
+                    ("baseline-scores.csv.txt", t("完整系统成绩", "System scores")),
+                    ("hr-pairs-30.csv.txt", t("30步配对索引", "30-step pair index")),
+                    ("cache-audit.csv.txt", t("缓存与AP边界", "Cache audit and AP limits")),
+                    ("provenance.json", t("来源指纹", "Source fingerprints")),
+                )) + "</p></details>"
+    return body + "<p class='status-note'>" + t(
+        "独立 YOLO box/mask AP50:95、三次预热同步端到端 FPS、完整峰值显存和纠正／重初始化开销仍未完成。11月23日补充方案处于待审状态。Christina 的1660 SUPER 39段整理报告排除2981，与3080完整40段分别报告；其bootstrap与显著性仍待原始文件、脚本核验。",
+        "Independent YOLO box/mask AP50:95, three warmed synchronized end-to-end FPS runs, complete peak VRAM and correction/reinitialization costs remain incomplete. The 23 November supplement is awaiting review. Christina's 1660 SUPER report covers 39 videos excluding 2981, separately from the complete 3080 set of 40; bootstrap and significance claims await original files and script checks.") + "</p>"
+
+
 def overview(output, language, evidence):
     t = lambda zh, en: pick(language, zh, en)
     suffix = ".en" if language == "en" else ""
@@ -164,6 +225,7 @@ def overview(output, language, evidence):
         )
         + "</p></div>"
     )
+    intro += '<details><summary>' + t("先查六个术语", "Six terms before reading") + '</summary>' + protocol.glossary(language) + '</details>'
     latest = journey.latest(output)
     latest_target = journey.stage_href(latest, language) if latest else journey.href("results", language)
     intro += (
@@ -173,7 +235,7 @@ def overview(output, language, evidence):
         + link(latest_target, t("查看最新进展 →", "See latest progress →") if latest else t("查看结果页", "Open results page")).replace("<a ", '<a id="latest-results-link" class="button secondary" ', 1)
         + "</div>"
         + '<p class="small">' + escape(journey.split_status(language)) + " "
-        + t("正式评估尚未完成。", "Formal evaluation remains pending.") + " · "
+        + escape(journey.evaluation_note(output,language)) + " · "
         + link(journey.href("handbook", language), t("独立教学区 →", "Open learning area →")).replace("<a ", '<a id="learning-entry-link" ', 1) + "</p>"
     )
     add("experiment-route", "沿实验主线阅读", "Follow the experiment route",
@@ -181,6 +243,9 @@ def overview(output, language, evidence):
             "第一次来，从 01 开始。每页末尾都有前后步骤；熟悉项目时可直接跳到任一阶段。运行记录和下载放在后面，供查证。",
             "Start at 01 on your first visit. Each page ends with the previous and next steps. Jump to any stage if you know the project; use records and downloads for verification.",
         ) + "</p>" + journey.route_map(output, language))
+
+    add("evidence-summary", "已完成的证据与当前结论", "Completed evidence and current findings",
+        evidence_summary(output, language, evidence))
 
     routes = [
         (
@@ -365,8 +430,8 @@ def overview(output, language, evidence):
             + (" · " + long_link(output, language) if long_window else "")
             + "</p>",
         )
-    add("next", "正式评估待办", "Formal evaluation still pending",
-        journey.assessment(language) + "<p>"
+    add("next", "评估范围与剩余事项", "Evaluation scope and remaining work",
+        journey.assessment(language,output) + "<p>"
         + link(journey.href("runs", language, "pending"), t("核对正式评估缺口 →", "Review what remains for formal evaluation →"))
         + "</p>")
     add(
@@ -473,7 +538,7 @@ def overview(output, language, evidence):
     return t("实验项目总览", "Experiment project overview"), intro, blocks
 
 
-def records(language, evidence):
+def records(language, evidence, output=None):
     t = lambda zh, en: pick(language, zh, en)
     suffix = ".en" if language == "en" else ""
     blocks = []
@@ -585,10 +650,10 @@ def records(language, evidence):
         )
     else:
         add("baseline", "运行记录", "Run record", score_table(None, language))
-    add("pending", "正式评估待办", "Formal evaluation still pending",
-        journey.assessment(language) + "<p>" + t(
-            "后续评估需要可复核的冻结配置、分组指标与完整运行记录。五段基线和开发 H/R 案例不能作为保留集成绩。",
-            "A formal evaluation needs auditable frozen configurations, split-level metrics and complete run records. The five-clip baseline and development H/R cases cannot stand in for held-out scores.",
+    add("pending", "评估范围与剩余事项", "Evaluation scope and remaining work",
+        journey.assessment(language,output) + "<p>" + t(
+            "五段基线和开发案例仍保留其原有范围。新增验证与保留成绩在各自页面；正式YOLO AP、预热同步三复跑端到端计时尚未完成，也未建立自动重置策略。",
+            "The five-clip baseline and development cases retain their original scope. Validation and held-out results have separate pages. Formal YOLO AP and three warmed synchronized end-to-end timing runs remain pending; no automatic reset policy is established.",
         ) + "</p>")
     return (
         t("过程与运行记录", "Process and run records"),
@@ -701,7 +766,7 @@ def write_workbench(output, proposals):
         suffix = ".en" if language == "en" else ""
         for slug, builder in [
             ("index", lambda: overview(output, language, evidence)),
-            ("runs", lambda: records(language, evidence)),
+            ("runs", lambda: records(language, evidence, output)),
             ("documents", lambda: documents(output, language, proposals[language])),
         ]:
             title, intro, blocks = builder()
@@ -723,6 +788,11 @@ def write_workbench(output, proposals):
             if natural_block and slug in {"index", "runs"}:
                 key, label, body = natural_block
                 blocks.insert(0, (key, label, section(key, label, body)))
+            from .split_results import progress_block as split_progress
+            split_block = split_progress(output,language)
+            if split_block and slug in {"index","runs"}:
+                key,label,body = split_block
+                blocks.insert(0,(key,label,section(key,label,body)))
             if slug == "runs" and hr:
                 title_hr = t("8步 H/R：骑手与猫", "Eight-step H/R: rider and cat")
                 body_hr = (
@@ -769,11 +839,11 @@ def write_workbench(output, proposals):
                     ),
                 )
             if slug == "runs":
-                record_order = ("process", "baseline", "hr-run", "hr-long-run",
+                record_order = ("heldout-update", "process", "baseline", "hr-run", "hr-long-run",
                                 "independent-cohort", "natural-followup", "pending")
                 blocks.sort(key=lambda block: record_order.index(block[0]))
             elif slug == "index":
-                home_order = ("experiment-route", "pathways", "results", "recovery-results",
+                home_order = ("heldout-update", "experiment-route", "evidence-summary", "pathways", "results", "recovery-results",
                               "independent-cohort", "natural-followup", "next", "runs",
                               "pipeline", "dataset", "proposal", "resources")
                 blocks.sort(key=lambda block: home_order.index(block[0]))

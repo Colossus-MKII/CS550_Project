@@ -1,0 +1,900 @@
+{
+  "date": "2026-11-29",
+  "kind": "read-only parameter and saved-metadata audit; not an executable protocol",
+  "scope": "Current wrappers, saved configurations and latest 12 event pair metadata; no model inference, rescoring or counterfactual run",
+  "baseline_settings_identical_across_three_archives": true,
+  "baseline_settings": [
+    {
+      "run": "stage1-20261017-sync-verified",
+      "configuration": {
+        "schema": 1,
+        "seed": 550,
+        "imgsz": 640,
+        "detector_conf": 0.1,
+        "detector_nms_iou": 0.7,
+        "discovery_interval": 5,
+        "sam_prompt_conf": 0.25,
+        "sam_match_iou": 0.3,
+        "sam_duplicate_iou": 0.7,
+        "sam_retention_steps": 15,
+        "browse_fps": 5,
+        "bytetrack": {
+          "track_high_thresh": 0.25,
+          "track_low_thresh": 0.1,
+          "new_track_thresh": 0.25,
+          "track_buffer": 30,
+          "match_thresh": 0.8,
+          "fuse_score": true
+        }
+      },
+      "weights": {
+        "YOLO": {
+          "sha256": "1caa81c0195412efa411b632bcfb8c184939dddb6ae41f6a80c41b211ff257c3",
+          "file": "yolo11s-seg.pt"
+        },
+        "SAM": {
+          "sha256": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
+          "file": "sam2.1_hiera_tiny.pt"
+        }
+      }
+    },
+    {
+      "run": "validation-baselines-20261121-3080",
+      "configuration": {
+        "schema": 1,
+        "seed": 550,
+        "imgsz": 640,
+        "detector_conf": 0.1,
+        "detector_nms_iou": 0.7,
+        "discovery_interval": 5,
+        "sam_prompt_conf": 0.25,
+        "sam_match_iou": 0.3,
+        "sam_duplicate_iou": 0.7,
+        "sam_retention_steps": 15,
+        "browse_fps": 5,
+        "bytetrack": {
+          "track_high_thresh": 0.25,
+          "track_low_thresh": 0.1,
+          "new_track_thresh": 0.25,
+          "track_buffer": 30,
+          "match_thresh": 0.8,
+          "fuse_score": true
+        }
+      },
+      "weights": {
+        "YOLO": {
+          "sha256": "1caa81c0195412efa411b632bcfb8c184939dddb6ae41f6a80c41b211ff257c3",
+          "file": "yolo11s-seg.pt"
+        },
+        "SAM": {
+          "sha256": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
+          "file": "sam2.1_hiera_tiny.pt"
+        }
+      }
+    },
+    {
+      "run": "evaluation-baselines-20261122-3080-completed",
+      "configuration": {
+        "schema": 1,
+        "seed": 550,
+        "imgsz": 640,
+        "detector_conf": 0.1,
+        "detector_nms_iou": 0.7,
+        "discovery_interval": 5,
+        "sam_prompt_conf": 0.25,
+        "sam_match_iou": 0.3,
+        "sam_duplicate_iou": 0.7,
+        "sam_retention_steps": 15,
+        "browse_fps": 5,
+        "bytetrack": {
+          "track_high_thresh": 0.25,
+          "track_low_thresh": 0.1,
+          "new_track_thresh": 0.25,
+          "track_buffer": 30,
+          "match_thresh": 0.8,
+          "fuse_score": true
+        }
+      },
+      "weights": {
+        "YOLO": {
+          "sha256": "1caa81c0195412efa411b632bcfb8c184939dddb6ae41f6a80c41b211ff257c3",
+          "file": "yolo11s-seg.pt"
+        },
+        "SAM": {
+          "sha256": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
+          "file": "sam2.1_hiera_tiny.pt"
+        }
+      }
+    }
+  ],
+  "latest_pair_count": 48,
+  "latest_branch_count": 96,
+  "pair_checks": [
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VH01",
+      "source": "yolo",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VH01",
+      "source": "yolo",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VH01",
+      "source": "reference",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VH01",
+      "source": "reference",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VH02",
+      "source": "yolo",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VH02",
+      "source": "yolo",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VH02",
+      "source": "reference",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VH02",
+      "source": "reference",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VH03",
+      "source": "yolo",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VH03",
+      "source": "yolo",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VH03",
+      "source": "reference",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VH03",
+      "source": "reference",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VH04",
+      "source": "yolo",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VH04",
+      "source": "yolo",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VH04",
+      "source": "reference",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VH04",
+      "source": "reference",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VC01",
+      "source": "yolo",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VC01",
+      "source": "yolo",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VC01",
+      "source": "reference",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VC01",
+      "source": "reference",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VC02",
+      "source": "yolo",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VC02",
+      "source": "yolo",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VC02",
+      "source": "reference",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-validation-20261121-3080",
+      "event": "VC02",
+      "source": "reference",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EF01",
+      "source": "yolo",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EF01",
+      "source": "yolo",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EF01",
+      "source": "reference",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EF01",
+      "source": "reference",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC02",
+      "source": "yolo",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC02",
+      "source": "yolo",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC02",
+      "source": "reference",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC02",
+      "source": "reference",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC03",
+      "source": "yolo",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC03",
+      "source": "yolo",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC03",
+      "source": "reference",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC03",
+      "source": "reference",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC04",
+      "source": "yolo",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC04",
+      "source": "yolo",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC04",
+      "source": "reference",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC04",
+      "source": "reference",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC05",
+      "source": "yolo",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC05",
+      "source": "yolo",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC05",
+      "source": "reference",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC05",
+      "source": "reference",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC06",
+      "source": "yolo",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC06",
+      "source": "yolo",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC06",
+      "source": "reference",
+      "model": "A",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    },
+    {
+      "cohort": "recovery-evaluation-20261122-3080",
+      "event": "EC06",
+      "source": "reference",
+      "model": "B",
+      "same_saved_pair_metadata": [
+        "prediction_id",
+        "prefix_target_sha256",
+        "correction",
+        "skipped_refresh_step"
+      ],
+      "status": "passed"
+    }
+  ],
+  "saved_SAM_future_prompt_comparisons": [
+    {
+      "analysis": "recovery-independent-20261020-analysis",
+      "pairs": 32,
+      "same": 26,
+      "different": 6,
+      "not_reported": 0,
+      "different_pairs": [
+        {
+          "event": "E09",
+          "source": "yolo"
+        },
+        {
+          "event": "E10",
+          "source": "yolo"
+        },
+        {
+          "event": "E14",
+          "source": "yolo"
+        },
+        {
+          "event": "E14",
+          "source": "reference"
+        },
+        {
+          "event": "E16",
+          "source": "yolo"
+        },
+        {
+          "event": "E16",
+          "source": "reference"
+        }
+      ]
+    },
+    {
+      "analysis": "recovery-natural-20261021-analysis",
+      "pairs": 8,
+      "same": 5,
+      "different": 3,
+      "not_reported": 0,
+      "different_pairs": [
+        {
+          "event": "N03",
+          "source": "yolo"
+        },
+        {
+          "event": "N03",
+          "source": "reference"
+        },
+        {
+          "event": "N04",
+          "source": "yolo"
+        }
+      ]
+    },
+    {
+      "analysis": "recovery-natural-reserves-20261021-analysis",
+      "pairs": 4,
+      "same": 2,
+      "different": 2,
+      "not_reported": 0,
+      "different_pairs": [
+        {
+          "event": "N02",
+          "source": "yolo"
+        },
+        {
+          "event": "N02",
+          "source": "reference"
+        }
+      ]
+    },
+    {
+      "analysis": "recovery-natural-reference-20261021-analysis",
+      "pairs": 1,
+      "same": 0,
+      "different": 1,
+      "not_reported": 0,
+      "different_pairs": [
+        {
+          "event": "S01",
+          "source": "reference"
+        }
+      ]
+    },
+    {
+      "analysis": "recovery-validation-20261121-analysis",
+      "pairs": 12,
+      "same": 8,
+      "different": 4,
+      "not_reported": 0,
+      "different_pairs": [
+        {
+          "event": "VH02",
+          "source": "yolo"
+        },
+        {
+          "event": "VH03",
+          "source": "yolo"
+        },
+        {
+          "event": "VH03",
+          "source": "reference"
+        },
+        {
+          "event": "VH04",
+          "source": "yolo"
+        }
+      ]
+    },
+    {
+      "analysis": "recovery-evaluation-20261122-analysis",
+      "pairs": 12,
+      "same": 12,
+      "different": 0,
+      "not_reported": 0,
+      "different_pairs": []
+    }
+  ],
+  "source_hashes": {
+    "experiments/runs/stage1-20261017-sync-verified/summary.json": "1b5079fc761a109c3896f6ae7f8a857153bbdffe785bc0f6ee97a496c9bc5efe",
+    "experiments/runs/validation-baselines-20261121-3080/summary.json": "f1742f4c29ea98839277c825607f9a951f228e507d9b3995b8dd13cbc9727085",
+    "experiments/runs/evaluation-baselines-20261122-3080-completed/summary.json": "33d41f2535a94e19652c404c0bc0eddabe958f38bb40392cc5c0c992d6684501",
+    "experiments/runs/recovery-validation-20261121-3080/cohort.json": "3abe9480d0d6f2f06055ff4b5eb417daa631839af583c1a908464234858d9ef8",
+    "experiments/runs/recovery-validation-20261121-3080/events/VH01-validation-2783-GT1-t21/summary.json": "a7d512ba0a3acfc5a9fd43fb02fea6f1a53a0ca9b61b25ef1deadb61cd91dd5f",
+    "experiments/runs/recovery-validation-20261121-3080/events/VH02-validation-2806-GT2-t14/summary.json": "7ecb652fa41ed5247f0995836491d30fab13d062dcf6ef6ef95275122f588953",
+    "experiments/runs/recovery-validation-20261121-3080/events/VH03-validation-2939-GT2-t20/summary.json": "984b85084a912ba7cb7e27b41c27cc9a156c9f6ec7f7d88e43dbc5b59131b1da",
+    "experiments/runs/recovery-validation-20261121-3080/events/VH04-validation-2959-GT3-t11/summary.json": "0f536eeefb4cf9117a8d570522846026b99e27c994e87f20155fe33370dea974",
+    "experiments/runs/recovery-validation-20261121-3080/events/VC01-validation-2704-GT1-t5/summary.json": "f173eb15ae1732c3f0ff5ac66a06d04bf167988f99833495066b94087c4513c1",
+    "experiments/runs/recovery-validation-20261121-3080/events/VC02-validation-2733-GT1-t5/summary.json": "a00241dc5096af4e57d2cbc9aad7ccd3bd2f789e8166b186050732ccd0b83d47",
+    "experiments/runs/recovery-evaluation-20261122-3080/cohort.json": "21cfb6d55d36bedbd010cd61b6458d10834247af1e95c586651cb468cc89021d",
+    "experiments/runs/recovery-evaluation-20261122-3080/events/EF01-evaluation-2896-GT1-t22/summary.json": "9dd305ccf5a73f197d2da7cd2537709d19f342789f1da5c3cd603e8cb95f303a",
+    "experiments/runs/recovery-evaluation-20261122-3080/events/EC02-evaluation-2695-GT1-t5/summary.json": "7fd5afe5facbcb26cffa15e698b3434c14d71843eac190d65c9569370c3edbd5",
+    "experiments/runs/recovery-evaluation-20261122-3080/events/EC03-evaluation-2838-GT3-t5/summary.json": "20dcb3443bfd3d1b15e6209f19cb27dab98c28da92718c00d415d4f716fdd5d5",
+    "experiments/runs/recovery-evaluation-20261122-3080/events/EC04-evaluation-2934-GT1-t6/summary.json": "42cc27ae05e843fb7faba05e9def9286bbe3b5f1725aaeee73d756e8f2a51790",
+    "experiments/runs/recovery-evaluation-20261122-3080/events/EC05-evaluation-2927-GT2-t5/summary.json": "7cc405e83cf5f7624449af5f6c2ba73a7503dbc3697f2c53ff4766c4a53372fb",
+    "experiments/runs/recovery-evaluation-20261122-3080/events/EC06-evaluation-2979-GT1-t5/summary.json": "ee6390800950660e7f444e26b4c19b449dad6373ea3e67e4c400a9df4bba751d",
+    "experiments/runs/recovery-independent-20261020-analysis/results.json": "488674b796372568cae1445beeb85e16e14bc7001e84bd21f092581ef197d27a",
+    "experiments/runs/recovery-natural-20261021-analysis/results.json": "247422c336095cc98926613c1c3ebd86cfe1d8cafa161df1459b239ea08619a6",
+    "experiments/runs/recovery-natural-reserves-20261021-analysis/results.json": "7d747aee93d5d698b04b60b78792f8328480fa43952a36067d23fcabd1e92dd9",
+    "experiments/runs/recovery-natural-reference-20261021-analysis/results.json": "92db9d37fbad2d2060d8fc003d0492e67e92cac668fb640c2de0a8f0b9f87df5",
+    "experiments/runs/recovery-validation-20261121-analysis/results.json": "c272793e688f31ff5c2065a1189ec92aeae8e9b809def8a3509d090c55340254",
+    "experiments/runs/recovery-evaluation-20261122-analysis/results.json": "5b946ba565af96d0449811d53e2de714d4374a9b86f4b49678ae1d5fc0422489",
+    "experiments/tracking_lab/recovery_engines.py": "febd393e76c1c1e6b7848d8f5213e403f3e6902de869b8af1740846aebf828da",
+    "experiments/tracking_lab/recovery_state.py": "10c65a162e92fbdd9c60e63be9820cbb0c29883f3c647e76b549830ff83ee403",
+    "experiments/tracking_lab/recovery.py": "0b3beaded3a53e34f19a2e87072c0d93ba27a63680d81ea9a7fba92ee4a193c8",
+    "experiments/tracking_lab/recovery_events.py": "2cead212a664f499d4a9e93f3660f01819fdb0171f575146c9afae11db54a36b",
+    "experiments/tracking_lab/recovery_metrics.py": "cae575991f8ba9ef16b35b622c83e792b771911e17a04a3be8f393fbb022ca35",
+    "experiments/tracking_lab/detector.py": "1e6c6389623f81b1d3f3a152e638ba1f666b79028a0405cc175bdb6ea3599222",
+    "experiments/tracking_lab/bytetrack.py": "5bf5061e3540d6d795bb664605c65af527d4d1f4d56786a85b8f1eb66bd22484",
+    "experiments/tracking_lab/sam_baseline.py": "a1600d8532a726ad123cb13b159195ee540d05e25b1ef748dd5b6e4d021f4dcc",
+    "experiments/tracking_lab/sam_io.py": "bc472237dfc09021948404034b2955586d37bd1c8c51017438704193a5d7c16c",
+    "experiments/tracking_lab/runtime.py": "a5830c5e390a8f4765b68f1c514df32da571f7d3bb2a03764608b169f6349dcb",
+    "docs/proposal/proposal_zh.md": "cee900865bc289693733deaf0f6e76791aed5de29103196df9d2b7dcdfa2b5c8",
+    ".venv/Lib/site-packages/ultralytics/trackers/byte_tracker.py": "d864377ed5e06b16628d87c3769f8b2e7c8d67a0c342ca4104025d37cc98eb56",
+    ".venv/Lib/site-packages/sam2/configs/sam2.1/sam2.1_hiera_t.yaml": "f932eac1c6241e910031b2f000a81cd9f8a8d4896e2277ab5ffb721f378b188d"
+  },
+  "limits": [
+    "Saved metadata equality is not a new independent replay of tensor states or predictions.",
+    "Future prompt discrepancies are recorded downstream outcomes of the closed loop; not evidence of a separately assigned H/R setting.",
+    "This audit creates no new experiment configuration, event selection, input data or run."
+  ]
+}

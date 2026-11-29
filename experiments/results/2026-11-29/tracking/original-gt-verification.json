@@ -1,0 +1,753 @@
+{
+  "status": "passed",
+  "archive_sha256": "b0708de42d7f7277998527fb23098062039323c4043d62d83d2146d2444d2d20",
+  "archive_bytes": 28377138264,
+  "verified_videos": 123,
+  "totals": {
+    "steps": 4946,
+    "target_channels": 389,
+    "target_mask_frames": 15453,
+    "visible_target_instances": 12717
+  },
+  "verified_per_video": {
+    "2686": {
+      "steps": 30,
+      "target_channels": 2,
+      "target_mask_frames": 60,
+      "visible_target_instances": 60
+    },
+    "2744": {
+      "steps": 48,
+      "target_channels": 4,
+      "target_mask_frames": 192,
+      "visible_target_instances": 136
+    },
+    "2689": {
+      "steps": 54,
+      "target_channels": 1,
+      "target_mask_frames": 54,
+      "visible_target_instances": 54
+    },
+    "2718": {
+      "steps": 60,
+      "target_channels": 2,
+      "target_mask_frames": 120,
+      "visible_target_instances": 120
+    },
+    "2692": {
+      "steps": 15,
+      "target_channels": 4,
+      "target_mask_frames": 60,
+      "visible_target_instances": 50
+    },
+    "2908": {
+      "steps": 62,
+      "target_channels": 4,
+      "target_mask_frames": 248,
+      "visible_target_instances": 241
+    },
+    "2822": {
+      "steps": 54,
+      "target_channels": 10,
+      "target_mask_frames": 540,
+      "visible_target_instances": 441
+    },
+    "2740": {
+      "steps": 50,
+      "target_channels": 4,
+      "target_mask_frames": 200,
+      "visible_target_instances": 165
+    },
+    "2688": {
+      "steps": 45,
+      "target_channels": 7,
+      "target_mask_frames": 315,
+      "visible_target_instances": 253
+    },
+    "2694": {
+      "steps": 60,
+      "target_channels": 5,
+      "target_mask_frames": 300,
+      "visible_target_instances": 281
+    },
+    "2756": {
+      "steps": 42,
+      "target_channels": 1,
+      "target_mask_frames": 42,
+      "visible_target_instances": 42
+    },
+    "2936": {
+      "steps": 48,
+      "target_channels": 8,
+      "target_mask_frames": 384,
+      "visible_target_instances": 206
+    },
+    "2967": {
+      "steps": 45,
+      "target_channels": 4,
+      "target_mask_frames": 180,
+      "visible_target_instances": 119
+    },
+    "2735": {
+      "steps": 44,
+      "target_channels": 5,
+      "target_mask_frames": 220,
+      "visible_target_instances": 141
+    },
+    "2750": {
+      "steps": 60,
+      "target_channels": 2,
+      "target_mask_frames": 120,
+      "visible_target_instances": 120
+    },
+    "2845": {
+      "steps": 54,
+      "target_channels": 1,
+      "target_mask_frames": 54,
+      "visible_target_instances": 54
+    },
+    "2920": {
+      "steps": 60,
+      "target_channels": 7,
+      "target_mask_frames": 420,
+      "visible_target_instances": 420
+    },
+    "2886": {
+      "steps": 42,
+      "target_channels": 3,
+      "target_mask_frames": 126,
+      "visible_target_instances": 126
+    },
+    "2716": {
+      "steps": 42,
+      "target_channels": 3,
+      "target_mask_frames": 126,
+      "visible_target_instances": 55
+    },
+    "2719": {
+      "steps": 42,
+      "target_channels": 3,
+      "target_mask_frames": 126,
+      "visible_target_instances": 122
+    },
+    "2922": {
+      "steps": 42,
+      "target_channels": 7,
+      "target_mask_frames": 294,
+      "visible_target_instances": 185
+    },
+    "2807": {
+      "steps": 50,
+      "target_channels": 2,
+      "target_mask_frames": 100,
+      "visible_target_instances": 100
+    },
+    "2728": {
+      "steps": 50,
+      "target_channels": 4,
+      "target_mask_frames": 200,
+      "visible_target_instances": 200
+    },
+    "2691": {
+      "steps": 45,
+      "target_channels": 1,
+      "target_mask_frames": 45,
+      "visible_target_instances": 44
+    },
+    "2872": {
+      "steps": 60,
+      "target_channels": 1,
+      "target_mask_frames": 60,
+      "visible_target_instances": 60
+    },
+    "2895": {
+      "steps": 48,
+      "target_channels": 4,
+      "target_mask_frames": 192,
+      "visible_target_instances": 188
+    },
+    "2907": {
+      "steps": 42,
+      "target_channels": 2,
+      "target_mask_frames": 84,
+      "visible_target_instances": 84
+    },
+    "2944": {
+      "steps": 54,
+      "target_channels": 1,
+      "target_mask_frames": 54,
+      "visible_target_instances": 54
+    },
+    "2924": {
+      "steps": 48,
+      "target_channels": 1,
+      "target_mask_frames": 48,
+      "visible_target_instances": 48
+    },
+    "2890": {
+      "steps": 42,
+      "target_channels": 5,
+      "target_mask_frames": 210,
+      "visible_target_instances": 146
+    },
+    "2844": {
+      "steps": 60,
+      "target_channels": 1,
+      "target_mask_frames": 60,
+      "visible_target_instances": 60
+    },
+    "2964": {
+      "steps": 48,
+      "target_channels": 1,
+      "target_mask_frames": 48,
+      "visible_target_instances": 35
+    },
+    "2909": {
+      "steps": 60,
+      "target_channels": 3,
+      "target_mask_frames": 180,
+      "visible_target_instances": 161
+    },
+    "2705": {
+      "steps": 48,
+      "target_channels": 4,
+      "target_mask_frames": 192,
+      "visible_target_instances": 161
+    },
+    "2856": {
+      "steps": 42,
+      "target_channels": 4,
+      "target_mask_frames": 168,
+      "visible_target_instances": 137
+    },
+    "2859": {
+      "steps": 45,
+      "target_channels": 1,
+      "target_mask_frames": 45,
+      "visible_target_instances": 45
+    },
+    "2965": {
+      "steps": 60,
+      "target_channels": 1,
+      "target_mask_frames": 60,
+      "visible_target_instances": 60
+    },
+    "2726": {
+      "steps": 48,
+      "target_channels": 3,
+      "target_mask_frames": 144,
+      "visible_target_instances": 144
+    },
+    "2830": {
+      "steps": 50,
+      "target_channels": 2,
+      "target_mask_frames": 100,
+      "visible_target_instances": 100
+    },
+    "2893": {
+      "steps": 48,
+      "target_channels": 2,
+      "target_mask_frames": 96,
+      "visible_target_instances": 96
+    },
+    "2816": {
+      "steps": 60,
+      "target_channels": 5,
+      "target_mask_frames": 300,
+      "visible_target_instances": 275
+    },
+    "2972": {
+      "steps": 54,
+      "target_channels": 6,
+      "target_mask_frames": 324,
+      "visible_target_instances": 319
+    },
+    "2923": {
+      "steps": 48,
+      "target_channels": 9,
+      "target_mask_frames": 432,
+      "visible_target_instances": 177
+    },
+    "2701": {
+      "steps": 30,
+      "target_channels": 6,
+      "target_mask_frames": 180,
+      "visible_target_instances": 127
+    },
+    "2704": {
+      "steps": 42,
+      "target_channels": 2,
+      "target_mask_frames": 84,
+      "visible_target_instances": 84
+    },
+    "2711": {
+      "steps": 40,
+      "target_channels": 1,
+      "target_mask_frames": 40,
+      "visible_target_instances": 33
+    },
+    "2712": {
+      "steps": 24,
+      "target_channels": 2,
+      "target_mask_frames": 48,
+      "visible_target_instances": 48
+    },
+    "2729": {
+      "steps": 35,
+      "target_channels": 8,
+      "target_mask_frames": 280,
+      "visible_target_instances": 246
+    },
+    "2733": {
+      "steps": 60,
+      "target_channels": 1,
+      "target_mask_frames": 60,
+      "visible_target_instances": 60
+    },
+    "2739": {
+      "steps": 42,
+      "target_channels": 2,
+      "target_mask_frames": 84,
+      "visible_target_instances": 59
+    },
+    "2759": {
+      "steps": 48,
+      "target_channels": 2,
+      "target_mask_frames": 96,
+      "visible_target_instances": 2
+    },
+    "2763": {
+      "steps": 30,
+      "target_channels": 10,
+      "target_mask_frames": 300,
+      "visible_target_instances": 204
+    },
+    "2771": {
+      "steps": 24,
+      "target_channels": 1,
+      "target_mask_frames": 24,
+      "visible_target_instances": 24
+    },
+    "2772": {
+      "steps": 42,
+      "target_channels": 2,
+      "target_mask_frames": 84,
+      "visible_target_instances": 84
+    },
+    "2777": {
+      "steps": 25,
+      "target_channels": 3,
+      "target_mask_frames": 75,
+      "visible_target_instances": 55
+    },
+    "2783": {
+      "steps": 54,
+      "target_channels": 1,
+      "target_mask_frames": 54,
+      "visible_target_instances": 54
+    },
+    "2790": {
+      "steps": 30,
+      "target_channels": 1,
+      "target_mask_frames": 30,
+      "visible_target_instances": 30
+    },
+    "2792": {
+      "steps": 30,
+      "target_channels": 5,
+      "target_mask_frames": 150,
+      "visible_target_instances": 85
+    },
+    "2793": {
+      "steps": 36,
+      "target_channels": 4,
+      "target_mask_frames": 144,
+      "visible_target_instances": 125
+    },
+    "2806": {
+      "steps": 54,
+      "target_channels": 3,
+      "target_mask_frames": 162,
+      "visible_target_instances": 162
+    },
+    "2820": {
+      "steps": 20,
+      "target_channels": 1,
+      "target_mask_frames": 20,
+      "visible_target_instances": 20
+    },
+    "2834": {
+      "steps": 24,
+      "target_channels": 6,
+      "target_mask_frames": 144,
+      "visible_target_instances": 74
+    },
+    "2840": {
+      "steps": 40,
+      "target_channels": 3,
+      "target_mask_frames": 120,
+      "visible_target_instances": 120
+    },
+    "2846": {
+      "steps": 18,
+      "target_channels": 3,
+      "target_mask_frames": 54,
+      "visible_target_instances": 31
+    },
+    "2848": {
+      "steps": 42,
+      "target_channels": 1,
+      "target_mask_frames": 42,
+      "visible_target_instances": 38
+    },
+    "2858": {
+      "steps": 36,
+      "target_channels": 1,
+      "target_mask_frames": 36,
+      "visible_target_instances": 36
+    },
+    "2875": {
+      "steps": 18,
+      "target_channels": 1,
+      "target_mask_frames": 18,
+      "visible_target_instances": 18
+    },
+    "2877": {
+      "steps": 25,
+      "target_channels": 5,
+      "target_mask_frames": 125,
+      "visible_target_instances": 125
+    },
+    "2891": {
+      "steps": 30,
+      "target_channels": 12,
+      "target_mask_frames": 360,
+      "visible_target_instances": 360
+    },
+    "2902": {
+      "steps": 48,
+      "target_channels": 5,
+      "target_mask_frames": 240,
+      "visible_target_instances": 172
+    },
+    "2912": {
+      "steps": 20,
+      "target_channels": 6,
+      "target_mask_frames": 120,
+      "visible_target_instances": 59
+    },
+    "2926": {
+      "steps": 34,
+      "target_channels": 1,
+      "target_mask_frames": 34,
+      "visible_target_instances": 34
+    },
+    "2937": {
+      "steps": 34,
+      "target_channels": 6,
+      "target_mask_frames": 204,
+      "visible_target_instances": 176
+    },
+    "2939": {
+      "steps": 60,
+      "target_channels": 2,
+      "target_mask_frames": 120,
+      "visible_target_instances": 120
+    },
+    "2946": {
+      "steps": 36,
+      "target_channels": 3,
+      "target_mask_frames": 108,
+      "visible_target_instances": 108
+    },
+    "2951": {
+      "steps": 39,
+      "target_channels": 2,
+      "target_mask_frames": 78,
+      "visible_target_instances": 41
+    },
+    "2953": {
+      "steps": 35,
+      "target_channels": 1,
+      "target_mask_frames": 35,
+      "visible_target_instances": 35
+    },
+    "2954": {
+      "steps": 50,
+      "target_channels": 6,
+      "target_mask_frames": 300,
+      "visible_target_instances": 74
+    },
+    "2959": {
+      "steps": 42,
+      "target_channels": 6,
+      "target_mask_frames": 252,
+      "visible_target_instances": 244
+    },
+    "2961": {
+      "steps": 25,
+      "target_channels": 1,
+      "target_mask_frames": 25,
+      "visible_target_instances": 25
+    },
+    "2966": {
+      "steps": 30,
+      "target_channels": 1,
+      "target_mask_frames": 30,
+      "visible_target_instances": 30
+    },
+    "2974": {
+      "steps": 30,
+      "target_channels": 7,
+      "target_mask_frames": 210,
+      "visible_target_instances": 210
+    },
+    "2980": {
+      "steps": 30,
+      "target_channels": 2,
+      "target_mask_frames": 60,
+      "visible_target_instances": 60
+    },
+    "2695": {
+      "steps": 45,
+      "target_channels": 5,
+      "target_mask_frames": 225,
+      "visible_target_instances": 163
+    },
+    "2699": {
+      "steps": 15,
+      "target_channels": 1,
+      "target_mask_frames": 15,
+      "visible_target_instances": 15
+    },
+    "2706": {
+      "steps": 42,
+      "target_channels": 2,
+      "target_mask_frames": 84,
+      "visible_target_instances": 44
+    },
+    "2715": {
+      "steps": 48,
+      "target_channels": 3,
+      "target_mask_frames": 144,
+      "visible_target_instances": 144
+    },
+    "2720": {
+      "steps": 36,
+      "target_channels": 1,
+      "target_mask_frames": 36,
+      "visible_target_instances": 36
+    },
+    "2754": {
+      "steps": 30,
+      "target_channels": 4,
+      "target_mask_frames": 120,
+      "visible_target_instances": 117
+    },
+    "2768": {
+      "steps": 54,
+      "target_channels": 1,
+      "target_mask_frames": 54,
+      "visible_target_instances": 54
+    },
+    "2769": {
+      "steps": 20,
+      "target_channels": 2,
+      "target_mask_frames": 40,
+      "visible_target_instances": 40
+    },
+    "2788": {
+      "steps": 30,
+      "target_channels": 5,
+      "target_mask_frames": 150,
+      "visible_target_instances": 106
+    },
+    "2789": {
+      "steps": 20,
+      "target_channels": 6,
+      "target_mask_frames": 120,
+      "visible_target_instances": 111
+    },
+    "2791": {
+      "steps": 35,
+      "target_channels": 2,
+      "target_mask_frames": 70,
+      "visible_target_instances": 12
+    },
+    "2796": {
+      "steps": 30,
+      "target_channels": 1,
+      "target_mask_frames": 30,
+      "visible_target_instances": 30
+    },
+    "2802": {
+      "steps": 43,
+      "target_channels": 1,
+      "target_mask_frames": 43,
+      "visible_target_instances": 43
+    },
+    "2808": {
+      "steps": 36,
+      "target_channels": 2,
+      "target_mask_frames": 72,
+      "visible_target_instances": 72
+    },
+    "2812": {
+      "steps": 30,
+      "target_channels": 5,
+      "target_mask_frames": 150,
+      "visible_target_instances": 111
+    },
+    "2814": {
+      "steps": 42,
+      "target_channels": 2,
+      "target_mask_frames": 84,
+      "visible_target_instances": 84
+    },
+    "2838": {
+      "steps": 42,
+      "target_channels": 2,
+      "target_mask_frames": 84,
+      "visible_target_instances": 84
+    },
+    "2842": {
+      "steps": 48,
+      "target_channels": 1,
+      "target_mask_frames": 48,
+      "visible_target_instances": 48
+    },
+    "2854": {
+      "steps": 48,
+      "target_channels": 1,
+      "target_mask_frames": 48,
+      "visible_target_instances": 48
+    },
+    "2855": {
+      "steps": 40,
+      "target_channels": 2,
+      "target_mask_frames": 80,
+      "visible_target_instances": 25
+    },
+    "2862": {
+      "steps": 20,
+      "target_channels": 1,
+      "target_mask_frames": 20,
+      "visible_target_instances": 20
+    },
+    "2867": {
+      "steps": 30,
+      "target_channels": 2,
+      "target_mask_frames": 60,
+      "visible_target_instances": 60
+    },
+    "2873": {
+      "steps": 30,
+      "target_channels": 2,
+      "target_mask_frames": 60,
+      "visible_target_instances": 60
+    },
+    "2878": {
+      "steps": 21,
+      "target_channels": 1,
+      "target_mask_frames": 21,
+      "visible_target_instances": 21
+    },
+    "2881": {
+      "steps": 30,
+      "target_channels": 4,
+      "target_mask_frames": 120,
+      "visible_target_instances": 78
+    },
+    "2896": {
+      "steps": 54,
+      "target_channels": 1,
+      "target_mask_frames": 54,
+      "visible_target_instances": 54
+    },
+    "2903": {
+      "steps": 24,
+      "target_channels": 10,
+      "target_mask_frames": 240,
+      "visible_target_instances": 190
+    },
+    "2911": {
+      "steps": 47,
+      "target_channels": 1,
+      "target_mask_frames": 47,
+      "visible_target_instances": 47
+    },
+    "2918": {
+      "steps": 36,
+      "target_channels": 8,
+      "target_mask_frames": 288,
+      "visible_target_instances": 192
+    },
+    "2927": {
+      "steps": 40,
+      "target_channels": 2,
+      "target_mask_frames": 80,
+      "visible_target_instances": 80
+    },
+    "2931": {
+      "steps": 18,
+      "target_channels": 1,
+      "target_mask_frames": 18,
+      "visible_target_instances": 18
+    },
+    "2934": {
+      "steps": 60,
+      "target_channels": 2,
+      "target_mask_frames": 120,
+      "visible_target_instances": 120
+    },
+    "2942": {
+      "steps": 27,
+      "target_channels": 1,
+      "target_mask_frames": 27,
+      "visible_target_instances": 27
+    },
+    "2957": {
+      "steps": 24,
+      "target_channels": 2,
+      "target_mask_frames": 48,
+      "visible_target_instances": 48
+    },
+    "2958": {
+      "steps": 25,
+      "target_channels": 3,
+      "target_mask_frames": 75,
+      "visible_target_instances": 69
+    },
+    "2969": {
+      "steps": 33,
+      "target_channels": 3,
+      "target_mask_frames": 99,
+      "visible_target_instances": 71
+    },
+    "2971": {
+      "steps": 54,
+      "target_channels": 2,
+      "target_mask_frames": 108,
+      "visible_target_instances": 108
+    },
+    "2973": {
+      "steps": 40,
+      "target_channels": 3,
+      "target_mask_frames": 120,
+      "visible_target_instances": 120
+    },
+    "2979": {
+      "steps": 42,
+      "target_channels": 3,
+      "target_mask_frames": 126,
+      "visible_target_instances": 98
+    },
+    "2981": {
+      "steps": 36,
+      "target_channels": 2,
+      "target_mask_frames": 72,
+      "visible_target_instances": 72
+    }
+  },
+  "checks": "original mask pixels, dimensions, class, channel/ID, visible area, frozen input manifest records"
+}

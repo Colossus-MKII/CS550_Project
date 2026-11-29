@@ -1,6 +1,23 @@
 LOCAL SELECTION MANIFESTS -- 20 October 2026
 
-CURRENT EXECUTION STATUS (selection history below remains unchanged):
+LATEST STATUS -- 22 November 2026:
+Forty frozen evaluation A0/B0 baselines, 1,425 steps, official scores and videos
+are complete and independently verified. Only 2981 B0 used the separately
+human-confirmed guard64 exception after the guard32 failure; original 39 B0
+and all 40 YOLO/A0 outputs stayed exact. No training has run.
+Frozen evaluation rules selected one A failure plus five stable controls;
+After explicit second confirmation, all 48 main branches and 8 EF01 repeats
+completed. CPU replay of all 24 ByteTrack branches is exact; the repeat matched
+424 branch frames and 812 masks exactly. EF01 A N/H/R=0/19/1 for both sources;
+EC02 A is 28/28/5 with YOLO versus 28/29/30 with reference. B correct-step
+counts all remain 30, with conditional mask-IoU differences.
+There is no fully eligible B persistent-failure event under the fixed rules.
+See evaluation-protocol-20261122-v1.json, evaluation-baselines-20261122-v1.json
+evaluation-hr-20261122-v1.json and
+../runs/recovery-evaluation-20261122-analysis/RESULTS_ZH.html.
+The first-stage review remains historical; earlier notes below are history.
+
+HISTORICAL DEVELOPMENT EXECUTION STATUS (selection history unchanged):
 The user subsequently authorized the v3 primary list. All 16 events completed
 two box conditions x four H/R groups = 128 main branches on the local RTX3080.
 2967/BC01 remains UNRUN. No held-out evaluation or training has been performed.

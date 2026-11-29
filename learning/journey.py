@@ -50,8 +50,8 @@ STAGES = (
             "Follow the same frames and YOLO observations through files, functions and outputs.",
         ),
         (
-            "A0 关联逐帧检测；B0 用周期性检测框传播 mask。GT 在推理之后进入评分。",
-            "A0 associates per-frame detections; B0 propagates masks using periodic boxes. GT enters after inference.",
+            "A0 关联逐帧检测；B0 从首帧起生成 SAM mask。仅自动基线在推理后读取 GT；受控 H/R 另用 GT 筛事件、选框与路由。",
+            "A0 associates framewise detections; B0 generates SAM masks from frame one. Only automatic baselines load GT after inference; controlled H/R also uses GT for selection, boxes and routing.",
         ),
     ),
     Stage(
@@ -78,7 +78,7 @@ STAGES = (
             "固定原 ID，纠正帧不计分；YOLO 框和标注参考框分别报告。",
             "Track the original ID, exclude the correction frame, and report YOLO and annotation-derived boxes separately.",
         ),
-        "walkthrough",
+        "terms",
     ),
     Stage(
         "recovery",
@@ -133,15 +133,29 @@ STAGES = (
         evidence="natural-recovery-results/manifest.json",
     ),
     Stage(
+        "validation",
+        ("40段验证与H/R", "40-video validation and H/R"),
+        ("先检查验证集系统成绩，再看四个失败事件和两个稳定对照。", "Inspect validation system scores, then four failure events and two stable controls."),
+        ("40段基线、48主分支＋8复跑；SAM保留／重置各有有益案例，需区分纠正收益和历史处理。", "40 baselines, 48 main branches plus 8 repeats; conditional SAM retention/reset benefits require separating correction from state treatment."),
+        evidence="validation-results/manifest.json",
+    ),
+    Stage(
+        "evaluation",
+        ("40段保留评估与H/R", "40-video held-out evaluation and H/R"),
+        ("规则冻结后检查推广：完整系统、原ID恢复、框来源与覆盖缺口。", "After freezing rules, examine generalization: system scores, original-ID recovery, box sources and coverage gaps."),
+        ("48主分支＋8复跑：ByteTrack EF01为N/H/R=0/19/1；无合格SAM持续失败事件，不能宣称复核了其错误后恢复。", "48 main plus 8 repeats: ByteTrack EF01 has N/H/R=0/19/1. No persistent SAM failure qualifies, so its post-failure recovery is not confirmed here."),
+        evidence="evaluation-results/manifest.json",
+    ),
+    Stage(
         "runs",
-        ("正式评估待办", "Formal evaluation still pending"),
+        ("评估范围与待办", "Evaluation scope and remaining work"),
         (
-            "明确开发结果的适用范围，以及正式评估还缺什么。",
-            "State the scope of the development results and what formal evaluation still needs.",
+            "区分开发、验证和保留结果，核对尚缺的评估项目。",
+            "Separate development, validation and held-out evidence, then check remaining evaluation items.",
         ),
         (
-            "保留集评分、正式 AP 与预热同步的端到端计时尚未完成。",
-            "Held-out scores, formal AP and warmed, synchronized end-to-end timing remain unfinished.",
+            "保留集系统与H/R结果见独立页面；正式AP、端到端计时及自动策略证据仍需分别核对。",
+            "See separate held-out system and H/R pages; formal AP, end-to-end timing and automatic-policy evidence require separate checks.",
         ),
         "pending",
     ),
@@ -150,7 +164,7 @@ BY_PAGE = {stage.page: stage for stage in STAGES}
 GROUPS = (
     (("起点与基线", "Question to baselines"), ("index", *(s.page for s in STAGES[:4]))),
     (("H/R 实验", "H/R studies"), tuple(s.page for s in STAGES[4:9])),
-    (("评估与查证", "Evaluation & records"), ("runs",)),
+    (("验证、评估与查证", "Validation, evaluation & records"), ("validation", "evaluation", "runs")),
 )
 SPLIT_MANIFEST = (
     Path(__file__).resolve().parents[1]
@@ -224,7 +238,7 @@ def status(stage, output, language):
         return "pending", tr(language, ("尚未完成", "Pending"))
     if stage.evidence:
         return (
-            ("done", tr(language, ("开发证据已导入", "Development evidence available")))
+            ("done", tr(language, (("保留证据已导入", "Held-out evidence available") if stage.page=="evaluation" else ("验证证据已导入", "Validation evidence available") if stage.page=="validation" else ("开发证据已导入", "Development evidence available"))))
             if has_evidence(stage, output)
             else (
                 "unavailable",
@@ -276,17 +290,23 @@ def split_status(language):
     )
 
 
-def assessment(language):
+def evaluation_note(output, language):
+    if has_evidence(BY_PAGE["evaluation"], output):
+        return tr(language, ("40段保留集基线与六事件H/R已完成；AP和正式计时尚未完成。", "40 held-out baselines and six-event H/R are complete; AP and formal timing remain pending."))
+    return tr(language, ("此副本未导入保留集测量；正式AP和计时仍需单独核对。", "Held-out measurements are not attached to this copy; check formal AP and timing separately."))
+
+
+def assessment(language, output=None):
     return (
         "<p>"
-        + escape(split_status(language) + " " + tr(language, BY_PAGE["runs"].takeaway))
+        + escape(split_status(language) + " " + evaluation_note(output,language))
         + "</p><p>"
         + escape(
             tr(
                 language,
                 (
-                    "前面的案例与队列都属于开发研究。复跑分支和同一轨迹的多个读数不能增加独立样本量。",
-                    "Earlier cases and cohorts are development studies. Repeat branches and multiple readouts of one trajectory do not increase the independent sample count.",
+                    "开发、验证和保留证据分别报告；同一事件的框来源、复跑分支与多个窗口读数不能增加独立样本量。",
+                    "Report development, validation and held-out evidence separately. Box sources, repeats and multiple windows of one event do not add independent samples.",
                 ),
             )
         )

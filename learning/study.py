@@ -57,7 +57,7 @@ def write_study_pages(output):
         suffix = ".en" if language == "en" else ""
         home = f"handbook{suffix}.html"
         for slug, builder in (("math", mathematics), ("research", history), ("experiments", experiments)):
-            title, intro, sections = builder(language, home)
+            title, intro, sections = builder(language, home, output) if slug == "experiments" else builder(language, home)
             if slug == "experiments":
                 measured = recovery_link(output, language)
                 if measured:
@@ -80,7 +80,7 @@ def write_study_pages(output):
                 "THEME": pick(language, "切换主题", "Theme"),
                 "SKIP": pick(language, "跳到正文", "Skip to content"),
                 "TRAIL": pick(language, "研究与实验" if slug == "experiments" else "深入阅读", "Research and experiments" if slug == "experiments" else "Further study"),
-                "FOOT": pick(language, "内容更新：2026-10-15。正式实验以锁定版本、配置和统一评估器为准。", "Updated 2026-10-15. Formal experiments must pin versions, configurations and the evaluator."),
+                "FOOT": pick(language, "讲解更新 2026-11-28。正式实验以各批冻结版本、配置和统一评估器为准。", "Explanation updated 2026-11-28. Each scientific batch uses its frozen versions, configuration and evaluator."),
             }
             rendered = re.sub(r"@@([A-Z_]+)@@", lambda m: values[m[1]], template)
             (output / f"{slug}{suffix}.html").write_text(decorate_page(rendered, language, slug, output), encoding="utf-8")

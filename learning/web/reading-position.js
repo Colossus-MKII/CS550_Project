@@ -52,7 +52,7 @@
   function capture() {
     const y = line();
     const section = sections.reduce((active, item) => item.getBoundingClientRect().top <= y ? item : active, sections[0]);
-    const blocks = [...main.querySelectorAll('h1,h2,h3,h4,h5,p,li,pre,figure,table,tr,video,.lab,.equation,summary')]
+    const blocks = [...main.querySelectorAll('h1,h2,h3,h4,h5,p,li,pre,figure,table,tr,video,img,canvas,.baseline-stage,.hr-stage,.lab,.equation,summary')]
       .filter(visible);
     let block = null;
     for (const item of blocks) {
@@ -103,6 +103,7 @@
     clearTimeout(timer);
     main.removeEventListener('load', schedule, true);
     main.removeEventListener('loadedmetadata', schedule, true);
+    main.removeEventListener('cs550-frame-ready', schedule, true);
     window.removeEventListener('load', schedule);
     document.removeEventListener('DOMContentLoaded', start);
     for (const name of ['wheel', 'touchstart', 'pointerdown', 'keydown']) window.removeEventListener(name, stop, true);
@@ -138,6 +139,7 @@
     observer.observe(main);
     main.addEventListener('load', schedule, true);
     main.addEventListener('loadedmetadata', schedule, true);
+    main.addEventListener('cs550-frame-ready', schedule, true);
     window.addEventListener('load', schedule, { once: true });
     timer = setTimeout(stop, 5000);
   }

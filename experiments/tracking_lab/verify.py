@@ -30,6 +30,14 @@ def verify(output, data_root=None, trackeval_root=None, write_record=False):
             raise AssertionError("Input changed: " + row["file"])
     for name, expected in summary["source_files"].items():
         assert digest(output / "code" / (name + ".txt")) == expected
+    if summary.get("resumed_from"):
+        approval_path = output / "resume-approval.json"
+        approval = json.loads(approval_path.read_text(encoding="utf-8"))
+        assert digest(approval_path) == summary["resume_approval_sha256"]
+        assert (approval["video_id"], approval["method"], approval["target_budget"]) == (2981, "B0", 64)
+        assert digest(output / "initial-failed-summary.json") == approval["failed_summary_sha256"]
+        for name, expected in approval["source_sha256"].items():
+            assert digest(output / "resume-code" / (name + ".txt")) == expected
     videos, records, _ = read_manifest(samples, summary["selection"]["video_ids"])
     evaluation = {"A0": {}, "B0": {}}
     frames = 0
@@ -37,11 +45,17 @@ def verify(output, data_root=None, trackeval_root=None, write_record=False):
     images = 0
     for video, record in zip(videos, records):
         folder = output / str(video.video_id)
+        detector = summary["videos"][str(video.video_id)]["detector"]
+        for name, expected in detector.get("files_sha256", {}).items():
+            assert digest(folder / "YOLO" / name) == expected, "YOLO cache changed: " + name
         observations = load_predictions(folder / "YOLO")
         a = load_predictions(folder / "A0")
         b = load_predictions(folder / "B0")
-        replay, _ = run_bytetrack(observations, (video.height, video.width), config)
+        replay, replay_trace = run_bytetrack(observations, (video.height, video.width), config)
         assert len(a) == len(b) == len(observations) == len(video.rgb_paths)
+        if config.get("expire_before_association"):
+            recorded = json.loads((folder / "A0/state-trace.json").read_text(encoding="utf-8"))
+            assert replay_trace == recorded, "A lifecycle replay differs"
         for expected, actual in zip(a, replay):
             assert len(expected) == len(actual)
             for x, y in zip(expected, actual):
@@ -54,12 +68,23 @@ def verify(output, data_root=None, trackeval_root=None, write_record=False):
                 np.testing.assert_array_equal(x.box, y.box)
         events = json.loads((folder / "B0/event-log.json").read_text(encoding="utf-8"))
         assert len(events) == len(b)
+        last = {}
         for t, event in enumerate(events):
             assert event["frame"] == t
             assert event["detector_called"] == (t % config["discovery_interval"] == 0)
             calls_b += event["detector_called"]
             assert set(event["output_ids"]) == {o.identity for o in b[t]}
             assert set(event["output_ids"]) <= set(event["active_ids"])
+            if config.get("expire_before_association"):
+                expired = {key for key, step in last.items() if t - step > config["sam_retention_steps"]}
+                retired = {a["id"] for a in event["actions"] if a["action"] == "retire"}
+                assert expired == retired, "B retirement differs from last accepted prompt"
+                for key in expired:
+                    del last[key]
+                for action in event["actions"]:
+                    if action["action"] in {"discover", "refresh"}:
+                        last[action["id"]] = t
+                assert set(last) == set(event["active_ids"])
             for action in event["actions"]:
                 if action["action"] in ("discover", "refresh"):
                     assert event["detector_called"]
@@ -105,6 +130,7 @@ def verify(output, data_root=None, trackeval_root=None, write_record=False):
         "B0_detector_calls_used": calls_b,
         "visualized_frames": images,
         "videos": len(videos),
+        "single_video_resumption": bool(summary.get("resumed_from")),
     }
     if write_record:
         write_json(output / "verification.json", result)

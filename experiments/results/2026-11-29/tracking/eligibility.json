@@ -1,0 +1,2656 @@
+[
+  {
+    "stage": "development",
+    "cohort": "rider_cat",
+    "job": "development-01",
+    "event": "equestrian-person-poor-mask",
+    "video": 2718,
+    "gt_id": 1,
+    "t0": 14,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.5623471882640587
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 3,
+        "anchor_iou": 0.5169712793733682
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          221.5845184326172,
+          152.24632263183594,
+          235.25172424316406,
+          188.89602661132812
+        ],
+        "score": 0.5114998817443848,
+        "detector_index": 1
+      },
+      "reference": {
+        "box": [
+          221.0,
+          150.0,
+          235.0,
+          195.0
+        ],
+        "score": 1.0,
+        "detector_index": 1
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "transient_failure"
+    },
+    "labels_before_t0": {
+      "A0": "recently_unstable",
+      "B0": "transient_failure"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 14,
+        "last_observation_step": 13,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 3,
+        "anchor_to_correction_steps": 11,
+        "last_observation_step": 10,
+        "last_observation_to_correction_steps": 4
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 1
+  },
+  {
+    "stage": "development",
+    "cohort": "rider_cat",
+    "job": "development-02",
+    "event": "cat-stable-control",
+    "video": 2689,
+    "gt_id": 2,
+    "t0": 20,
+    "category": "cat",
+    "anchors": {
+      "A0": {
+        "prediction_id": 2,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8712994149973409
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.9000949667616335
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          320.21734619140625,
+          141.18394470214844,
+          503.5684509277344,
+          217.46507263183594
+        ],
+        "score": 0.8166845440864563,
+        "detector_index": 0
+      },
+      "reference": {
+        "box": [
+          330.0,
+          144.0,
+          501.0,
+          217.0
+        ],
+        "score": 1.0,
+        "detector_index": 0
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 20,
+        "last_observation_step": 19,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 20,
+        "last_observation_step": 15,
+        "last_observation_to_correction_steps": 5
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 5
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-03",
+    "event": "E01",
+    "video": 2719,
+    "gt_id": 1,
+    "t0": 10,
+    "category": "car",
+    "anchors": {
+      "A0": {
+        "prediction_id": 2,
+        "anchor_frame": 0,
+        "anchor_iou": 0.9573428961748633
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.940752242926156
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          149.7334442138672,
+          107.09033203125,
+          309.8409729003906,
+          252.16917419433594
+        ],
+        "score": 0.7458046674728394,
+        "detector_index": 1
+      },
+      "reference": {
+        "box": [
+          145.0,
+          108.0,
+          321.0,
+          253.0
+        ],
+        "score": 1.0,
+        "detector_index": 1
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 10,
+        "last_observation_step": 9,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 10,
+        "last_observation_step": 5,
+        "last_observation_to_correction_steps": 5
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 5
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-04",
+    "event": "E02",
+    "video": 2845,
+    "gt_id": 1,
+    "t0": 10,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.9082551939694797
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8753231829933927
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          255.68617248535156,
+          74.35970306396484,
+          304.9512023925781,
+          238.0924530029297
+        ],
+        "score": 0.8542121648788452,
+        "detector_index": 0
+      },
+      "reference": {
+        "box": [
+          256.0,
+          75.0,
+          311.0,
+          236.0
+        ],
+        "score": 1.0,
+        "detector_index": 0
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 10,
+        "last_observation_step": 9,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 10,
+        "last_observation_step": 5,
+        "last_observation_to_correction_steps": 5
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 5
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-05",
+    "event": "E03",
+    "video": 2859,
+    "gt_id": 1,
+    "t0": 10,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8519072550486163
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8691247974068071
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          327.013427734375,
+          117.88206481933594,
+          402.57379150390625,
+          269.04150390625
+        ],
+        "score": 0.8936512470245361,
+        "detector_index": 0
+      },
+      "reference": {
+        "box": [
+          332.0,
+          119.0,
+          403.0,
+          270.0
+        ],
+        "score": 1.0,
+        "detector_index": 0
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 10,
+        "last_observation_step": 9,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 10,
+        "last_observation_step": 5,
+        "last_observation_to_correction_steps": 5
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 5
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-06",
+    "event": "E04",
+    "video": 2965,
+    "gt_id": 1,
+    "t0": 10,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.854292343387471
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.9005389514943655
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          243.7915496826172,
+          62.65377426147461,
+          291.9012451171875,
+          173.97012329101562
+        ],
+        "score": 0.8649116158485413,
+        "detector_index": 0
+      },
+      "reference": {
+        "box": [
+          245.0,
+          64.0,
+          292.0,
+          178.0
+        ],
+        "score": 1.0,
+        "detector_index": 0
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 10,
+        "last_observation_step": 9,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 10,
+        "last_observation_step": 5,
+        "last_observation_to_correction_steps": 5
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 5
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-07",
+    "event": "E05",
+    "video": 2705,
+    "gt_id": 1,
+    "t0": 16,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8660995222002098
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.9195347163928529
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          180.25607299804688,
+          102.18497467041016,
+          259.28790283203125,
+          317.4233093261719
+        ],
+        "score": 0.9080852270126343,
+        "detector_index": 1
+      },
+      "reference": {
+        "box": [
+          181.0,
+          103.0,
+          258.0,
+          320.0
+        ],
+        "score": 1.0,
+        "detector_index": 1
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 16,
+        "last_observation_step": 15,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 16,
+        "last_observation_step": 15,
+        "last_observation_to_correction_steps": 1
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 4
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-08",
+    "event": "E06",
+    "video": 2944,
+    "gt_id": 1,
+    "t0": 15,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8733969986357435
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.9271285350890319
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          159.56883239746094,
+          93.4536361694336,
+          284.1529846191406,
+          186.16319274902344
+        ],
+        "score": 0.886970043182373,
+        "detector_index": 0
+      },
+      "reference": {
+        "box": [
+          162.0,
+          95.0,
+          284.0,
+          182.0
+        ],
+        "score": 1.0,
+        "detector_index": 0
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 15,
+        "last_observation_step": 14,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 15,
+        "last_observation_step": 10,
+        "last_observation_to_correction_steps": 5
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 5
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-09",
+    "event": "E07",
+    "video": 2924,
+    "gt_id": 1,
+    "t0": 17,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.851030767637004
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.9274550968042921
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          258.21026611328125,
+          107.0985107421875,
+          318.6584167480469,
+          258.1065368652344
+        ],
+        "score": 0.8811796307563782,
+        "detector_index": 0
+      },
+      "reference": {
+        "box": [
+          260.0,
+          106.0,
+          323.0,
+          254.0
+        ],
+        "score": 1.0,
+        "detector_index": 0
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 17,
+        "last_observation_step": 16,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 17,
+        "last_observation_step": 15,
+        "last_observation_to_correction_steps": 2
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 3
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-10",
+    "event": "E08",
+    "video": 2922,
+    "gt_id": 1,
+    "t0": 10,
+    "category": "car",
+    "anchors": {
+      "A0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8433734939759037
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.9391304347826087
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          300.0801696777344,
+          120.12264251708984,
+          410.54638671875,
+          164.45089721679688
+        ],
+        "score": 0.6675556302070618,
+        "detector_index": 1
+      },
+      "reference": {
+        "box": [
+          300.0,
+          121.0,
+          412.0,
+          165.0
+        ],
+        "score": 1.0,
+        "detector_index": 1
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 10,
+        "last_observation_step": 9,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 10,
+        "last_observation_step": 5,
+        "last_observation_to_correction_steps": 5
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 5
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-11",
+    "event": "E09",
+    "video": 2694,
+    "gt_id": 7,
+    "t0": 12,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 4,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8936170212765957
+      },
+      "B0": {
+        "prediction_id": 4,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8619718309859155
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          132.25709533691406,
+          99.81813049316406,
+          148.8114776611328,
+          144.2322998046875
+        ],
+        "score": 0.4525691270828247,
+        "detector_index": 3
+      },
+      "reference": {
+        "box": [
+          134.0,
+          97.0,
+          143.0,
+          144.0
+        ],
+        "score": 1.0,
+        "detector_index": 3
+      }
+    },
+    "labels_at_t0": {
+      "A0": "persistent_failure",
+      "B0": "transient_failure"
+    },
+    "labels_before_t0": {
+      "A0": "persistent_failure",
+      "B0": "recently_unstable"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 12,
+        "last_observation_step": 10,
+        "last_observation_to_correction_steps": 2
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 12,
+        "last_observation_step": 5,
+        "last_observation_to_correction_steps": 7
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 27,
+    "scheduled_refresh_offset": 3
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-12",
+    "event": "E10",
+    "video": 2920,
+    "gt_id": 5,
+    "t0": 15,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 7,
+        "anchor_frame": 0,
+        "anchor_iou": 0.7873831775700935
+      },
+      "B0": {
+        "prediction_id": 7,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8045977011494253
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          261.5631408691406,
+          108.7912826538086,
+          349.4556884765625,
+          227.33468627929688
+        ],
+        "score": 0.6917389631271362,
+        "detector_index": 1
+      },
+      "reference": {
+        "box": [
+          272.0,
+          108.0,
+          351.0,
+          212.0
+        ],
+        "score": 1.0,
+        "detector_index": 1
+      }
+    },
+    "labels_at_t0": {
+      "A0": "persistent_failure",
+      "B0": "transient_failure"
+    },
+    "labels_before_t0": {
+      "A0": "persistent_failure",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 15,
+        "last_observation_step": 14,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 15,
+        "last_observation_step": 10,
+        "last_observation_to_correction_steps": 5
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 5
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-13",
+    "event": "E11",
+    "video": 2750,
+    "gt_id": 2,
+    "t0": 29,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 2,
+        "anchor_frame": 0,
+        "anchor_iou": 0.771395568623333
+      },
+      "B0": {
+        "prediction_id": 2,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8458665338645418
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          249.46826171875,
+          76.00286102294922,
+          374.2872619628906,
+          292.4978942871094
+        ],
+        "score": 0.900611400604248,
+        "detector_index": 1
+      },
+      "reference": {
+        "box": [
+          249.0,
+          80.0,
+          372.0,
+          292.0
+        ],
+        "score": 1.0,
+        "detector_index": 1
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 29,
+        "last_observation_step": 28,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 29,
+        "last_observation_step": 25,
+        "last_observation_to_correction_steps": 4
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 1
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-14",
+    "event": "E12",
+    "video": 2856,
+    "gt_id": 3,
+    "t0": 11,
+    "category": "car",
+    "anchors": {
+      "A0": {
+        "prediction_id": 3,
+        "anchor_frame": 0,
+        "anchor_iou": 0.942382432957637
+      },
+      "B0": {
+        "prediction_id": 2,
+        "anchor_frame": 0,
+        "anchor_iou": 0.9542313470205308
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          127.38909912109375,
+          64.9864501953125,
+          249.9982452392578,
+          163.83761596679688
+        ],
+        "score": 0.7234320044517517,
+        "detector_index": 2
+      },
+      "reference": {
+        "box": [
+          127.0,
+          57.0,
+          252.0,
+          164.0
+        ],
+        "score": 1.0,
+        "detector_index": 2
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 11,
+        "last_observation_step": 10,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 11,
+        "last_observation_step": 10,
+        "last_observation_to_correction_steps": 1
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 4
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-15",
+    "event": "E13",
+    "video": 2822,
+    "gt_id": 3,
+    "t0": 18,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 3,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8275051425213047
+      },
+      "B0": {
+        "prediction_id": 4,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8487318840579711
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          230.5465545654297,
+          155.0212860107422,
+          262.10101318359375,
+          280.37725830078125
+        ],
+        "score": 0.5813776850700378,
+        "detector_index": 2
+      },
+      "reference": {
+        "box": [
+          225.0,
+          158.0,
+          261.0,
+          279.0
+        ],
+        "score": 1.0,
+        "detector_index": 2
+      }
+    },
+    "labels_at_t0": {
+      "A0": "recently_unstable",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "persistent_failure",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 18,
+        "last_observation_step": 14,
+        "last_observation_to_correction_steps": 4
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 18,
+        "last_observation_step": 10,
+        "last_observation_to_correction_steps": 8
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 29,
+    "scheduled_refresh_offset": 2
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-16",
+    "event": "E14",
+    "video": 2807,
+    "gt_id": 2,
+    "t0": 13,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8814098641537144
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.9258506167818896
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          251.18463134765625,
+          29.295408248901367,
+          386.70843505859375,
+          259.2415466308594
+        ],
+        "score": 0.8601416349411011,
+        "detector_index": 0
+      },
+      "reference": {
+        "box": [
+          251.0,
+          27.0,
+          382.0,
+          260.0
+        ],
+        "score": 1.0,
+        "detector_index": 0
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 13,
+        "last_observation_step": 12,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 13,
+        "last_observation_step": 10,
+        "last_observation_to_correction_steps": 3
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 2
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-17",
+    "event": "E15",
+    "video": 2895,
+    "gt_id": 2,
+    "t0": 11,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 2,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8092105263157895
+      },
+      "B0": {
+        "prediction_id": 2,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8770190895741556
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          283.1922912597656,
+          122.22425079345703,
+          321.20123291015625,
+          220.49212646484375
+        ],
+        "score": 0.8458913564682007,
+        "detector_index": 2
+      },
+      "reference": {
+        "box": [
+          279.0,
+          124.0,
+          321.0,
+          222.0
+        ],
+        "score": 1.0,
+        "detector_index": 2
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 11,
+        "last_observation_step": 10,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 11,
+        "last_observation_step": 10,
+        "last_observation_to_correction_steps": 1
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 4
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-18",
+    "event": "E16",
+    "video": 2909,
+    "gt_id": 1,
+    "t0": 20,
+    "category": "dog",
+    "anchors": {
+      "A0": {
+        "prediction_id": 2,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8284407167365612
+      },
+      "B0": {
+        "prediction_id": 2,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8296146044624746
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          295.91015625,
+          99.23621368408203,
+          324.25408935546875,
+          148.4215545654297
+        ],
+        "score": 0.5469813346862793,
+        "detector_index": 1
+      },
+      "reference": {
+        "box": [
+          296.0,
+          98.0,
+          320.0,
+          149.0
+        ],
+        "score": 1.0,
+        "detector_index": 1
+      }
+    },
+    "labels_at_t0": {
+      "A0": "persistent_failure",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "transient_failure",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 20,
+        "last_observation_step": 18,
+        "last_observation_to_correction_steps": 2
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 20,
+        "last_observation_step": 10,
+        "last_observation_to_correction_steps": 10
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 5
+  },
+  {
+    "stage": "development",
+    "cohort": "natural",
+    "job": "development-19",
+    "event": "N01-natural-2844-GT1-t20",
+    "video": 2844,
+    "gt_id": 1,
+    "t0": 20,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 3,
+        "anchor_frame": 9,
+        "anchor_iou": 0.8639751923191603
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 5,
+        "anchor_iou": 0.8541708882134414
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          31.020463943481445,
+          106.40409088134766,
+          401.83868408203125,
+          275.154296875
+        ],
+        "score": 0.40606996417045593,
+        "detector_index": 0
+      },
+      "reference": {
+        "box": [
+          37.0,
+          99.0,
+          418.0,
+          282.0
+        ],
+        "score": 1.0,
+        "detector_index": 0
+      }
+    },
+    "labels_at_t0": {
+      "A0": "persistent_failure",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "persistent_failure",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 9,
+        "anchor_to_correction_steps": 11,
+        "last_observation_step": 11,
+        "last_observation_to_correction_steps": 9
+      },
+      "B0": {
+        "anchor_step": 5,
+        "anchor_to_correction_steps": 15,
+        "last_observation_step": 10,
+        "last_observation_to_correction_steps": 10
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 5
+  },
+  {
+    "stage": "development",
+    "cohort": "natural",
+    "job": "development-20",
+    "event": "N02-natural-2890-GT1-t9",
+    "video": 2890,
+    "gt_id": 1,
+    "t0": 9,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8721343235389086
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8233333333333334
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          31.836406707763672,
+          68.7337646484375,
+          68.37985229492188,
+          183.74746704101562
+        ],
+        "score": 0.8948614001274109,
+        "detector_index": 1
+      },
+      "reference": {
+        "box": [
+          32.0,
+          68.0,
+          67.0,
+          186.0
+        ],
+        "score": 1.0,
+        "detector_index": 1
+      }
+    },
+    "labels_at_t0": {
+      "A0": "persistent_failure",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "transient_failure",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 9,
+        "last_observation_step": 6,
+        "last_observation_to_correction_steps": 3
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 9,
+        "last_observation_step": 5,
+        "last_observation_to_correction_steps": 4
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 1
+  },
+  {
+    "stage": "development",
+    "cohort": "natural",
+    "job": "development-21",
+    "event": "N03-natural-2694-GT4-t14",
+    "video": 2694,
+    "gt_id": 4,
+    "t0": 14,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 5,
+        "anchor_frame": 0,
+        "anchor_iou": 0.7482678983833718
+      },
+      "B0": {
+        "prediction_id": 5,
+        "anchor_frame": 0,
+        "anchor_iou": 0.7317708333333334
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          138.6352081298828,
+          101.6339111328125,
+          156.2442169189453,
+          138.87820434570312
+        ],
+        "score": 0.6925227642059326,
+        "detector_index": 3
+      },
+      "reference": {
+        "box": [
+          138.0,
+          108.0,
+          158.0,
+          140.0
+        ],
+        "score": 1.0,
+        "detector_index": 3
+      }
+    },
+    "labels_at_t0": {
+      "A0": "persistent_failure",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "transient_failure",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 14,
+        "last_observation_step": 12,
+        "last_observation_to_correction_steps": 2
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 14,
+        "last_observation_step": 10,
+        "last_observation_to_correction_steps": 4
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 1
+  },
+  {
+    "stage": "development",
+    "cohort": "natural",
+    "job": "development-22",
+    "event": "N04-natural-2822-GT4-t19",
+    "video": 2822,
+    "gt_id": 4,
+    "t0": 19,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.856957735247209
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8830169317598768
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          0.06586067378520966,
+          190.8466796875,
+          83.42049407958984,
+          266.8172912597656
+        ],
+        "score": 0.6132266521453857,
+        "detector_index": 1
+      },
+      "reference": {
+        "box": [
+          0.0,
+          190.0,
+          86.0,
+          241.0
+        ],
+        "score": 1.0,
+        "detector_index": 1
+      }
+    },
+    "labels_at_t0": {
+      "A0": "persistent_failure",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "transient_failure",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 19,
+        "last_observation_step": 16,
+        "last_observation_to_correction_steps": 3
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 19,
+        "last_observation_step": 15,
+        "last_observation_to_correction_steps": 4
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 1
+  },
+  {
+    "stage": "development",
+    "cohort": "reserve",
+    "job": "development-23",
+    "event": "N01-natural-2816-GT5-t7",
+    "video": 2816,
+    "gt_id": 5,
+    "t0": 7,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 3,
+        "anchor_frame": 0,
+        "anchor_iou": 0.7629310344827587
+      },
+      "B0": {
+        "prediction_id": 3,
+        "anchor_frame": 0,
+        "anchor_iou": 0.838655462184874
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          450.6472473144531,
+          112.35997009277344,
+          478.2899475097656,
+          154.496826171875
+        ],
+        "score": 0.2658914625644684,
+        "detector_index": 4
+      },
+      "reference": {
+        "box": [
+          451.0,
+          110.0,
+          482.0,
+          156.0
+        ],
+        "score": 1.0,
+        "detector_index": 4
+      }
+    },
+    "labels_at_t0": {
+      "A0": "persistent_failure",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "persistent_failure",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 7,
+        "last_observation_step": 3,
+        "last_observation_to_correction_steps": 4
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 7,
+        "last_observation_step": 5,
+        "last_observation_to_correction_steps": 2
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 3
+  },
+  {
+    "stage": "development",
+    "cohort": "reserve",
+    "job": "development-24",
+    "event": "N02-natural-2893-GT2-t13",
+    "video": 2893,
+    "gt_id": 2,
+    "t0": 13,
+    "category": "dog",
+    "anchors": {
+      "A0": {
+        "prediction_id": 3,
+        "anchor_frame": 3,
+        "anchor_iou": 0.5060391978122152
+      },
+      "B0": {
+        "prediction_id": 2,
+        "anchor_frame": 5,
+        "anchor_iou": 0.6779590952933997
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          129.70750427246094,
+          154.48695373535156,
+          504.05548095703125,
+          315.44427490234375
+        ],
+        "score": 0.25189805030822754,
+        "detector_index": 1
+      },
+      "reference": {
+        "box": [
+          130.0,
+          150.0,
+          510.0,
+          320.0
+        ],
+        "score": 1.0,
+        "detector_index": 1
+      }
+    },
+    "labels_at_t0": {
+      "A0": "persistent_failure",
+      "B0": "recently_unstable"
+    },
+    "labels_before_t0": {
+      "A0": "transient_failure",
+      "B0": "transient_failure"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 3,
+        "anchor_to_correction_steps": 10,
+        "last_observation_step": 12,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 5,
+        "anchor_to_correction_steps": 8,
+        "last_observation_step": 5,
+        "last_observation_to_correction_steps": 8
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 2
+  },
+  {
+    "stage": "development",
+    "cohort": "reference",
+    "job": "development-25",
+    "event": "S01-reference-only-2920-GT1-t16",
+    "video": 2920,
+    "gt_id": 1,
+    "t0": 16,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 6,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8888126286890872
+      },
+      "B0": {
+        "prediction_id": 6,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8313850513637974
+      }
+    },
+    "corrections": {
+      "yolo": null,
+      "reference": {
+        "box": [
+          152.0,
+          112.0,
+          197.0,
+          214.0
+        ],
+        "score": 1.0,
+        "detector_index": null
+      }
+    },
+    "labels_at_t0": {
+      "A0": "persistent_failure",
+      "B0": "persistent_failure"
+    },
+    "labels_before_t0": {
+      "A0": "transient_failure",
+      "B0": "transient_failure"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 16,
+        "last_observation_step": 13,
+        "last_observation_to_correction_steps": 3
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 16,
+        "last_observation_step": 10,
+        "last_observation_to_correction_steps": 6
+      }
+    },
+    "eligible": {
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 4
+  },
+  {
+    "stage": "validation",
+    "cohort": "validation",
+    "job": "validation-01",
+    "event": "VH01-validation-2783-GT1-t21",
+    "video": 2783,
+    "gt_id": 1,
+    "t0": 21,
+    "category": "cat",
+    "anchors": {
+      "A0": {
+        "prediction_id": 3,
+        "anchor_frame": 9,
+        "anchor_iou": 0.8283052351375333
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 10,
+        "anchor_iou": 0.8910256410256411
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          68.242431640625,
+          163.8909454345703,
+          127.86231994628906,
+          215.92784118652344
+        ],
+        "score": 0.2827087640762329,
+        "detector_index": 0
+      },
+      "reference": {
+        "box": [
+          73.0,
+          166.0,
+          129.0,
+          214.0
+        ],
+        "score": 1.0,
+        "detector_index": 0
+      }
+    },
+    "labels_at_t0": {
+      "A0": "persistent_failure",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "persistent_failure",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 9,
+        "anchor_to_correction_steps": 12,
+        "last_observation_step": 13,
+        "last_observation_to_correction_steps": 8
+      },
+      "B0": {
+        "anchor_step": 10,
+        "anchor_to_correction_steps": 11,
+        "last_observation_step": 10,
+        "last_observation_to_correction_steps": 11
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 4
+  },
+  {
+    "stage": "validation",
+    "cohort": "validation",
+    "job": "validation-02",
+    "event": "VH02-validation-2806-GT2-t14",
+    "video": 2806,
+    "gt_id": 2,
+    "t0": 14,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 4,
+        "anchor_frame": 0,
+        "anchor_iou": 0.6708727655099895
+      },
+      "B0": {
+        "prediction_id": 4,
+        "anchor_frame": 0,
+        "anchor_iou": 0.7620841180163214
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          359.6142883300781,
+          115.10552978515625,
+          407.4886779785156,
+          229.3330535888672
+        ],
+        "score": 0.6502410769462585,
+        "detector_index": 2
+      },
+      "reference": {
+        "box": [
+          367.0,
+          116.0,
+          412.0,
+          177.0
+        ],
+        "score": 1.0,
+        "detector_index": 2
+      }
+    },
+    "labels_at_t0": {
+      "A0": "persistent_failure",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "transient_failure",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 14,
+        "last_observation_step": 11,
+        "last_observation_to_correction_steps": 3
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 14,
+        "last_observation_step": 5,
+        "last_observation_to_correction_steps": 9
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 1
+  },
+  {
+    "stage": "validation",
+    "cohort": "validation",
+    "job": "validation-03",
+    "event": "VH03-validation-2939-GT2-t20",
+    "video": 2939,
+    "gt_id": 2,
+    "t0": 20,
+    "category": "dog",
+    "anchors": {
+      "A0": {
+        "prediction_id": 1,
+        "anchor_frame": 3,
+        "anchor_iou": 0.7972842452133402
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 15,
+        "anchor_iou": 0.5060267610306314
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          135.8200225830078,
+          118.17552947998047,
+          328.0658874511719,
+          263.497314453125
+        ],
+        "score": 0.40099284052848816,
+        "detector_index": 1
+      },
+      "reference": {
+        "box": [
+          72.0,
+          117.0,
+          329.0,
+          259.0
+        ],
+        "score": 1.0,
+        "detector_index": 1
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "persistent_failure"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "transient_failure"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 3,
+        "anchor_to_correction_steps": 17,
+        "last_observation_step": 19,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 15,
+        "anchor_to_correction_steps": 5,
+        "last_observation_step": 15,
+        "last_observation_to_correction_steps": 5
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 5
+  },
+  {
+    "stage": "validation",
+    "cohort": "validation",
+    "job": "validation-04",
+    "event": "VH04-validation-2959-GT3-t11",
+    "video": 2959,
+    "gt_id": 3,
+    "t0": 11,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 2,
+        "anchor_frame": 0,
+        "anchor_iou": 0.7744755244755245
+      },
+      "B0": {
+        "prediction_id": 2,
+        "anchor_frame": 0,
+        "anchor_iou": 0.7658517193400914
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          227.46157836914062,
+          187.95115661621094,
+          348.1478576660156,
+          317.7002258300781
+        ],
+        "score": 0.8368468284606934,
+        "detector_index": 0
+      },
+      "reference": {
+        "box": [
+          229.0,
+          153.0,
+          358.0,
+          281.0
+        ],
+        "score": 1.0,
+        "detector_index": 0
+      }
+    },
+    "labels_at_t0": {
+      "A0": "persistent_failure",
+      "B0": "recently_unstable"
+    },
+    "labels_before_t0": {
+      "A0": "transient_failure",
+      "B0": "recently_unstable"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 11,
+        "last_observation_step": 8,
+        "last_observation_to_correction_steps": 3
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 11,
+        "last_observation_step": 10,
+        "last_observation_to_correction_steps": 1
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 4
+  },
+  {
+    "stage": "validation",
+    "cohort": "validation",
+    "job": "validation-05",
+    "event": "VC01-validation-2704-GT1-t5",
+    "video": 2704,
+    "gt_id": 1,
+    "t0": 5,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8503683963003605
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8896017330444926
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          80.06755828857422,
+          57.01334762573242,
+          141.18714904785156,
+          278.558837890625
+        ],
+        "score": 0.877511203289032,
+        "detector_index": 1
+      },
+      "reference": {
+        "box": [
+          82.0,
+          56.0,
+          141.0,
+          285.0
+        ],
+        "score": 1.0,
+        "detector_index": 1
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 5,
+        "last_observation_step": 4,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 5,
+        "last_observation_step": 0,
+        "last_observation_to_correction_steps": 5
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 5
+  },
+  {
+    "stage": "validation",
+    "cohort": "validation",
+    "job": "validation-06",
+    "event": "VC02-validation-2733-GT1-t5",
+    "video": 2733,
+    "gt_id": 1,
+    "t0": 5,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.7720913107511046
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.873734533183352
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          244.3693084716797,
+          106.94385528564453,
+          375.7620849609375,
+          291.82733154296875
+        ],
+        "score": 0.9284595847129822,
+        "detector_index": 0
+      },
+      "reference": {
+        "box": [
+          252.0,
+          108.0,
+          376.0,
+          288.0
+        ],
+        "score": 1.0,
+        "detector_index": 0
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 5,
+        "last_observation_step": 4,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 5,
+        "last_observation_step": 0,
+        "last_observation_to_correction_steps": 5
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 5
+  },
+  {
+    "stage": "evaluation",
+    "cohort": "evaluation",
+    "job": "evaluation-01",
+    "event": "EF01-evaluation-2896-GT1-t22",
+    "video": 2896,
+    "gt_id": 1,
+    "t0": 22,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8026315789473685
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8112359550561797
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          255.20254516601562,
+          120.48074340820312,
+          272.20721435546875,
+          167.15374755859375
+        ],
+        "score": 0.7670587301254272,
+        "detector_index": 0
+      },
+      "reference": {
+        "box": [
+          255.0,
+          120.0,
+          272.0,
+          167.0
+        ],
+        "score": 1.0,
+        "detector_index": 0
+      }
+    },
+    "labels_at_t0": {
+      "A0": "persistent_failure",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "transient_failure",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 22,
+        "last_observation_step": 19,
+        "last_observation_to_correction_steps": 3
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 22,
+        "last_observation_step": 20,
+        "last_observation_to_correction_steps": 2
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 3
+  },
+  {
+    "stage": "evaluation",
+    "cohort": "evaluation",
+    "job": "evaluation-02",
+    "event": "EC02-evaluation-2695-GT1-t5",
+    "video": 2695,
+    "gt_id": 1,
+    "t0": 5,
+    "category": "person",
+    "anchors": {
+      "A0": {
+        "prediction_id": 2,
+        "anchor_frame": 0,
+        "anchor_iou": 0.6855045871559633
+      },
+      "B0": {
+        "prediction_id": 2,
+        "anchor_frame": 0,
+        "anchor_iou": 0.7773213455278252
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          194.4069061279297,
+          141.34002685546875,
+          482.96759033203125,
+          316.9530029296875
+        ],
+        "score": 0.7432630658149719,
+        "detector_index": 1
+      },
+      "reference": {
+        "box": [
+          172.0,
+          142.0,
+          401.0,
+          320.0
+        ],
+        "score": 1.0,
+        "detector_index": 1
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 5,
+        "last_observation_step": 4,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 5,
+        "last_observation_step": 0,
+        "last_observation_to_correction_steps": 5
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 5
+  },
+  {
+    "stage": "evaluation",
+    "cohort": "evaluation",
+    "job": "evaluation-03",
+    "event": "EC03-evaluation-2838-GT3-t5",
+    "video": 2838,
+    "gt_id": 3,
+    "t0": 5,
+    "category": "dog",
+    "anchors": {
+      "A0": {
+        "prediction_id": 2,
+        "anchor_frame": 0,
+        "anchor_iou": 0.8441886580572712
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.9294003868471954
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          280.99896240234375,
+          186.16763305664062,
+          376.2535400390625,
+          271.69415283203125
+        ],
+        "score": 0.9078057408332825,
+        "detector_index": 1
+      },
+      "reference": {
+        "box": [
+          280.0,
+          186.0,
+          377.0,
+          272.0
+        ],
+        "score": 1.0,
+        "detector_index": 1
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 5,
+        "last_observation_step": 4,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 5,
+        "last_observation_step": 0,
+        "last_observation_to_correction_steps": 5
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 5
+  },
+  {
+    "stage": "evaluation",
+    "cohort": "evaluation",
+    "job": "evaluation-04",
+    "event": "EC04-evaluation-2934-GT1-t6",
+    "video": 2934,
+    "gt_id": 1,
+    "t0": 6,
+    "category": "cat",
+    "anchors": {
+      "A0": {
+        "prediction_id": 2,
+        "anchor_frame": 0,
+        "anchor_iou": 0.9391506444115783
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.9581803233762675
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          372.9359436035156,
+          0.0,
+          567.5432739257812,
+          120.46815490722656
+        ],
+        "score": 0.5221012830734253,
+        "detector_index": 0
+      },
+      "reference": {
+        "box": [
+          372.0,
+          0.0,
+          568.0,
+          115.0
+        ],
+        "score": 1.0,
+        "detector_index": 0
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "recently_unstable",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 6,
+        "last_observation_step": 5,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 6,
+        "last_observation_step": 5,
+        "last_observation_to_correction_steps": 1
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 4
+  },
+  {
+    "stage": "evaluation",
+    "cohort": "evaluation",
+    "job": "evaluation-05",
+    "event": "EC05-evaluation-2927-GT2-t5",
+    "video": 2927,
+    "gt_id": 2,
+    "t0": 5,
+    "category": "horse",
+    "anchors": {
+      "A0": {
+        "prediction_id": 7,
+        "anchor_frame": 0,
+        "anchor_iou": 0.842937456078707
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.6282996894409938
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          118.90364074707031,
+          94.23736572265625,
+          353.623291015625,
+          259.9580383300781
+        ],
+        "score": 0.913832426071167,
+        "detector_index": 0
+      },
+      "reference": {
+        "box": [
+          118.0,
+          97.0,
+          357.0,
+          261.0
+        ],
+        "score": 1.0,
+        "detector_index": 0
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 5,
+        "last_observation_step": 4,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 5,
+        "last_observation_step": 0,
+        "last_observation_to_correction_steps": 5
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 5
+  },
+  {
+    "stage": "evaluation",
+    "cohort": "evaluation",
+    "job": "evaluation-06",
+    "event": "EC06-evaluation-2979-GT1-t5",
+    "video": 2979,
+    "gt_id": 1,
+    "t0": 5,
+    "category": "car",
+    "anchors": {
+      "A0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.9336905559276625
+      },
+      "B0": {
+        "prediction_id": 1,
+        "anchor_frame": 0,
+        "anchor_iou": 0.9025885558583107
+      }
+    },
+    "corrections": {
+      "yolo": {
+        "box": [
+          199.38275146484375,
+          200.66790771484375,
+          245.8590545654297,
+          237.46827697753906
+        ],
+        "score": 0.8783121109008789,
+        "detector_index": 0
+      },
+      "reference": {
+        "box": [
+          198.0,
+          200.0,
+          247.0,
+          237.0
+        ],
+        "score": 1.0,
+        "detector_index": 0
+      }
+    },
+    "labels_at_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "labels_before_t0": {
+      "A0": "maintenance",
+      "B0": "maintenance"
+    },
+    "history": {
+      "A0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 5,
+        "last_observation_step": 4,
+        "last_observation_to_correction_steps": 1
+      },
+      "B0": {
+        "anchor_step": 0,
+        "anchor_to_correction_steps": 5,
+        "last_observation_step": 0,
+        "last_observation_to_correction_steps": 5
+      }
+    },
+    "eligible": {
+      "yolo": true,
+      "reference": true
+    },
+    "visible_followup": 30,
+    "scheduled_refresh_offset": 5
+  }
+]

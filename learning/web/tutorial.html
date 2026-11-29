@@ -80,7 +80,7 @@
     frame, persist=True, tracker="bytetrack.yaml", **options
 )[0]</code></pre><p><code>tracker</code> 是一个 YOLO 对象；<code>track()</code> 内部先运行 YOLO，再运行关联器。<code>persist=True</code> 保留前面帧的状态。读取 <code>box.id</code> 获取编号。我们为教学对比独立调用一次 <code>predict()</code>、一次 <code>track()</code>，不是把前者返回值直接传给后者。</p>
   <details><summary>为什么不能把 YOLO 置信度门槛随便调高？</summary><p>如果 YOLO 已在前面丢弃置信度 0.18 的框，ByteTrack 的低分匹配阶段就再也看不到它。教程默认较低的检测阈值，是为了保留这类候选，但也会引入更多背景候选。阈值应在验证集上选择。</p></details>
-  <details open><summary>实际案例：狗从 ID 2 变成 ID 6</summary><p>我们讨论的原始狗视频运行中，狗先对应 ID 2，离开画面后跟踪中断，回来时成为 ID 6；人保持 ID 1。中断超过了约 30 帧的保留长度，与当前轨迹管理配置相符。数字跳到 6 不代表出现了六只狗。</p><p>这段话是对那次视频的案例分析。下方「逐帧证据」直接读取<strong>当前运行</strong>的日志，换视频后不要照搬原来的 ID 或帧号。</p></details>
+  <details open><summary>实际案例：狗从 ID 2 变成 ID 6</summary><p>2026-10-11 教学狗案例使用从0开始的帧号。旧 ID2 最后输出于70；71无狗检测；72有分数0.1229的低分狗框，却没有接回旧 ID；73—104没有狗检测。105重新出现最高0.5392的狗框，106开始输出新 ID6。人与狗的数量不能由编号6推断。</p><p>本次 <code>track_buffer=30</code>，最后输出到重新检测间隔35帧，在29.97 fps下约1.17秒，返回前已经超过保留期限。约101帧删除是按规则推算，逐帧日志没有记录内部 removed 事件。本例首先说明生命周期超时，现有日志不足以把返回时换号直接归因为卡尔曼预测偏离。</p><p>旧状态在返回前已结束，不能在该返回时刻虚构 H 保留分支。下方<a href="#evidence">逐帧日志</a>可检查70、72、105、106；这些是本次狗视频的案例数值。教学视频的连续帧秒数不套用到 YouTube-VIS 的导出步骤。</p></details>
   <h3>ReID 与事件推理</h3><p>当前 ByteTrack 实现主要利用位置、运动与检测分数，没有外观重识别（ReID）网络，也没有“扔球—追球—叼球返回”的事件理解模块。</p><details><summary>如果人扔球，狗跑出画面又叼球回来，能作为同一只狗的证据吗？</summary><p>扔球、追球、叼球返回的行为链，加上外观、方向和时间间隔，可以支持同一身份的推断，但不能替代逐帧身份标注。ReID 补充外观线索；动作与事件推理需要额外模块，当前两套流程均未实现。</p></details>
   <p class="small">数学展开：<a href="math.html#kalman">卡尔曼公式与两阶段匹配</a>。</p>
   <button class="complete" data-complete="chapter-3" aria-pressed="false">标记已读</button>
@@ -90,7 +90,7 @@
   <h2>4. SAM 2.1：提示式视频分割</h2>
   <p>本项目使用预训练的 SAM 2.1 Hiera Tiny。YOLO 检测预定义类别的目标；SAM 根据指定目标的空间提示生成并传播 mask，不直接输出类别名。</p>
   @@VIDEO_SAM@@
-  <h3>第一帧的提示从哪里来？</h3><p>本教程自动模式中，YOLO 提供第一帧目标框，程序为选中的目标分配编号，然后把框交给 SAM。手动模式也可以自行选框。此后向前传播时，没有每帧用 YOLO 重新提示。</p>@@PROMPT@@
+  <h3>第一帧的提示从哪里来？</h3><p>本教程自动模式中，YOLO 提供第一帧目标框，程序为选中的目标分配编号，然后把框交给 SAM。手动模式也可以自行选框。此后向前传播时，没有每帧用 YOLO 重新提示。教学模式只在首帧给框；正式 B0 每5个导出步发现／刷新目标。两者从首帧起的最终 mask 都由 SAM 生成，YOLO 只提供框及类别。</p>@@PROMPT@@
   <p>提示可以是点、框或 mask；这里不是发送“dog”这个文字指令。视频上显示的 <code>dog</code> 标签由程序从初始化来源保存，<strong>不是 SAM 接口自己输出的类别名</strong>。</p>
   <h3>视觉记忆怎样工作？</h3><ol class="steps"><li><strong>读取当前画面。</strong>图像编码器提取空间、形状和纹理等视觉特征。</li><li><strong>参考历史记忆。</strong>记忆注意力将当前特征与提示帧、部分历史帧的目标相关信息联系起来。</li><li><strong>预测当前 mask。</strong>掩码解码器结合当前图像、提示与记忆，输出此刻的目标区域。</li><li><strong>更新记忆。</strong>把预测与视觉特征编码，供后续帧使用。</li></ol>
   <p>传播结合当前画面与历史视觉特征，不是简单平移上一帧 mask。记忆更新改变推理状态，不更新模型权重。</p>
@@ -120,7 +120,8 @@
   <p>分别比较 A-H/A-R 与 B-H/B-R，观察恢复是否发生、持续多久、后续观察是否消除差异。共同看指定目标的定位与持续正确跟随；A 另外看运动预测和关联，B 另外看掩码与漂移。不把两个不同系统的原始分数直接解释成记忆形式的净影响。</p>
   <p>覆盖稳定跟随、遮挡、返回、突然运动变化及相似目标。主要四组事件要求双方仍有可保留状态；轨迹已删除等不适用事件另报数量与比例。窗口排除被直接纠正的当帧，固定外部 ID，缺失和空输出不忽略。</p>
   <p>有可复核证据时，最多选择一项简单自动策略放回对应流程验证；无明显收益同样是结果。核心实验不进行 YOLO 或 SAM 权重微调。</p>
-  <details><summary>尚待实现与验证的部分</summary><ul class="checklist"><li>A 的按类别跟踪封装，B 的周期发现、匹配、提示刷新及轨迹管理。</li><li>隔离四个分支的状态；验证目标级重置、单次纠正与后续输入安排。</li><li>核验标签、坐标与标注时间间隔；用合成样例验证评分器。</li><li>锁定事件清单、恢复标准及观察窗口，再进行保留评估。</li></ul></details>
+  <p>完整 N 先运行并保存；GT 离线判断错误、选定 τ、筛选 YOLO 候选或构造参考框，并固定原 ID 路由。再从视频开头重放至 τ 前，核对基线前史后分出 H/R。GT 不进入自动基线；在受控干预中，YOLO 框的选择也有 GT 帮助。H−N 读纠正后的变化，R−H 读同框重置增量，正确步数正差表示重置更好。</p>
+<details><summary>当前已完成与仍待完成</summary><ul class="checklist"><li>A/B 封装、分支隔离、目标级重置和评分器已实现并核验；数据划分与正式事件规则已冻结。</li><li>开发五段、骑手／猫、16段对照及7个自然失败事件保留独立证据。<a href="validation.html">验证40段</a>与<a href="evaluation.html">保留40段</a>各完成六事件48主分支＋8复跑。</li><li>恢复使用固定原 ID mask IoU≥0.5连续3步确认，纠正步排除。稳定对照称维持，8/20/30是同一轨迹读数。</li><li>独立YOLO box/mask AP50:95、三次预热同步端到端FPS、完整峰值显存和纠正／重初始化开销仍未完成，补充方案待审。自动纠正策略尚未实现。</li></ul></details>
   <div id="dataset">
   <h3>数据集与下载</h3>
   <p>数据集仍为 YouTube-VIS 2021，当前获取渠道改为 SlotCurri 提供的 Google Drive 预处理版本。SlotCurri 是该版本的分发来源；原始数据集来自 YouTube-VIS。</p>
@@ -128,12 +129,12 @@
   <p class="small">@@DATASET_AUDIT_SUMMARY@@</p>
   <p><a id="dataset-viewer-link" href="dataset.html#samples">逐帧查看五类真实样本：原图、实例通道与标注 mask →</a></p>
   <div class="resource-columns" id="dataset-exports"><div><h4>训练导出</h4><p><code>--only-videos</code>：仅含 <code>video.npy</code>。可检查推理；缺少 mask 标注，不能直接用于准确率评估。</p></div><div><h4>带标注导出（validation）</h4><p>包含 <code>segmentations.npy</code>；实例通道保存跨帧对应，mask 非零值编码类别。核验标注后用于系统评分与恢复实验。</p></div></div>
-  <p>这里的 validation 是分发脚本从原始带标注训练数据中划出的内部部分，不等同于官方挑战验证集。使用带标注部分后，仍须按本项目的开发／验证／保留评估划分重新分组。</p>
-  <ol><li>分片与标注结构已核验；<a href="dataset.html#coverage">查看五类数量、类别失衡和划分约束</a>。</li><li>转换为帧和评估标注，保留视频 ID 与实例通道。实际短边为 320 像素；原始时间戳、FPS 和帧文件名未附带，不能将导出步数当成秒数。</li><li>目标为 200 段，按整段视频划分 120 开发、40 验证、40 保留评估。种子 550 的初始结果缺少保留集的马类，需覆盖约束调整后锁定清单；先划分再抽帧。</li></ol>
+  <p>这里的 validation 是分发脚本从原始带标注训练数据中划出的内部部分，不等同于官方挑战验证集。本项目已将带标注部分按开发／验证／保留评估划分冻结。</p>
+  <ol><li>分片与标注结构已核验；<a href="dataset.html#coverage">查看五类数量、类别失衡和划分约束</a>。</li><li>转换为帧和评估标注，保留视频 ID 与实例通道。实际短边为 320 像素；原始时间戳、FPS 和帧文件名未附带，不能将导出步数当成秒数。</li><li>200段已按完整视频冻结为120开发、40验证、40保留评估，种子550并作记录在案的类别覆盖调整，各划分均含五类。初始保留集缺马属于冻结前的历史问题。</li></ol>
   </div>
   <h3>评估</h3>
-  <p>完整系统报告 mask HOTA、DetA、AssA、mask IoU 0.5 下的 IDF1、误检、漏检和身份切换；独立 YOLO 报告 box/mask AP50:95。局部实验另报恢复比例、时间、持续时长、复发与不可见期间错误输出。按视频汇总事件，时间使用实际标注时刻，不把稀疏标注点当连续视频帧。</p>
-  <p>同 GPU 预热并同步，报告三次运行的 FPS 中位数、显存、检测调用次数及纠正／重初始化开销。<a href="experiments.html#readouts">查看各指标的作用及结果解释</a>。</p>
+  <p>完整系统报告 mask HOTA、DetA、AssA、mask IoU 0.5 下的 IDF1、误检、漏检和身份切换；独立YOLO box/mask AP50:95仍待完成。局部实验另报恢复比例、时间、持续时长、复发与不可见期间错误输出。按视频汇总事件，时间使用实际标注时刻，不把稀疏标注点当连续视频帧。</p>
+  <p>正式成本测量仍待完成，计划同GPU预热并同步，报告三次端到端FPS中位数、完整峰值显存和纠正／重初始化开销。<a href="experiments.html#readouts">查看各指标的作用及结果解释</a>。</p>
   <p class="small"><a href="https://youtube-vos.org/dataset/vis/" target="_blank" rel="noopener noreferrer">YouTube-VIS 原始数据与版本说明 ↗</a></p>
   <h3>本地运行示例</h3><p>在本机终端运行。每次推理生成独立目录。</p><pre><code># 在 CS550_Project 目录运行：提高置信度，看低分目标是否更易丢失
 .venv/Scripts/python.exe -m learning.run --lesson yolo --conf 0.5 --max-frames 120 --open
@@ -190,12 +191,12 @@
     <div class="controls"><a id="short-latex-download" href="proposal/proposal-short-latex.zip" download>下载英文精简 LaTeX 源码包</a><a id="short-tex-download" href="proposal/proposal_short.tex" download>单独下载 proposal_short.tex</a></div>
     <p class="small">中文精简 PDF：@@SHORT_PDF_BYTES@@ 字节。英文精简源码包：@@SHORT_LATEX_BYTES@@ 字节，仅含 <code>proposal_short.tex</code>、<code>references.bib</code>、<code>neurips_2026.sty</code>。主 .tex：@@SHORT_TEX_BYTES@@ 字节，仍需配套文件。所有版本均记录于<a href="proposal/manifest.json">文件校验清单</a>。</p>
   </div>
-  <article id="proposal-content" class="proposal-document">@@PROPOSAL_BODY@@</article>
+  <p class="notice">以下为历史方案原文，保留当时计划。<a href="index.html#evidence-summary">当前完成状态与结果</a>另行更新。</p><article id="proposal-content" class="proposal-document">@@PROPOSAL_BODY@@</article>
 </section>
 
 <section id="evidence" class="chapter evidence" data-title="逐帧证据 实际日志 JSONL frame mask_pixels">
   <h2>逐帧预测与日志</h2><p>对照原始帧、类别、ID、检测分数和掩码面积。帧索引从 0 开始；数值为模型预测，不是标注。</p>@@WARNINGS@@@@EXPLORER_MISSING@@
-  <div id="frame-explorer" @@EXPLORER_HIDDEN@@><div class="controls"><label for="frame-range">帧索引 <output id="frame-value">0</output></label><button id="frame-prev">上一帧</button><button id="frame-next">下一帧</button><button id="seek-videos">所有视频定位到此帧</button></div><input id="frame-range" type="range" min="0" max="0" value="0"><div id="frame-presets" class="controls"></div><figure class="source-frame"><img id="source-frame" alt="当前帧的原始图像"><figcaption id="frame-caption"></figcaption></figure><div class="table-wrap"><table><thead><tr><th>输出</th><th>类别 / 标签来源</th><th>ID</th><th>检测置信度</th><th>mask 像素数</th></tr></thead><tbody id="frame-records"></tbody></table></div><p id="frame-evidence-status" class="small" aria-live="polite"></p></div>
+  <div id="frame-explorer" @@EXPLORER_HIDDEN@@><div class="controls"><label for="frame-range">帧索引 <output id="frame-value">0</output></label><button id="frame-prev">上一帧</button><button id="frame-next">下一帧</button><button id="seek-videos">所有视频定位到此帧</button></div><input id="frame-range" type="range" min="0" max="0" value="0"><div id="frame-presets" class="controls"></div><figure class="source-frame"><img id="source-frame" width="@@FRAME_WIDTH@@" height="@@FRAME_HEIGHT@@" alt="当前帧的原始图像"><figcaption id="frame-caption"></figcaption></figure><div class="table-wrap"><table><thead><tr><th>输出</th><th>类别 / 标签来源</th><th>ID</th><th>检测置信度</th><th>mask 像素数</th></tr></thead><tbody id="frame-records"></tbody></table></div><p id="frame-evidence-status" class="small" aria-live="polite"></p></div>
 </section>
 
 <section id="chapter-5" class="chapter" data-title="SAM-Track DeAOT AOT 第一代 SAM 解耦 背景知识 非项目范围">

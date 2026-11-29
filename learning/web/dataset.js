@@ -10,7 +10,8 @@
   const el = id => document.getElementById(id);
   const sampleSelect=el('sample-select'), objectSelect=el('object-select'), modeSelect=el('view-select');
   const range=el('dataset-frame'), speed=el('browse-speed'), play=el('frame-play');
-  const panel=el('dataset-panels'), rgb=el('dataset-rgb'), canvas=el('dataset-mask');
+  const panel=el('dataset-panels'), canvas=el('dataset-mask');
+  let rgb=el('dataset-rgb');
   const ctx=canvas.getContext('2d'), status=el('dataset-status');
   let sample=data.samples[0], frame=0, channel='all', mode='overlay', token=0, timer=null, playing=false;
   const params=new URLSearchParams(location.search);
@@ -23,7 +24,17 @@
   const imageCache=new Map();
   function load(path) {
     if(imageCache.has(path)) return imageCache.get(path);
-    const promise=new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error(path));img.src=path;});
+    const promise=new Promise((resolve,reject)=>{
+      const img=new Image();
+      img.onload=async()=>{
+        try {
+          if (img.decode) await img.decode();
+          resolve(img);
+        } catch (error) { reject(error); }
+      };
+      img.onerror=()=>reject(new Error(path));
+      img.src=path;
+    });
     imageCache.set(path,promise);
     promise.catch(()=>imageCache.delete(path));
     if(imageCache.size>100) imageCache.delete(imageCache.keys().next().value);
@@ -53,25 +64,34 @@
     sampleSelect.value=String(sample.id);range.max=String(sample.frames-1);range.value=String(frame);modeSelect.value=mode;
     el('frame-position').value=`${frame} / ${sample.frames-1} (${sample.frames} ${t('帧','frames')})`;
     el('frame-prev').disabled=frame===0;el('frame-next').disabled=frame===sample.frames-1;
-    panel.setAttribute('aria-busy','true');panel.classList.remove('failed');
-    el('instance-details').hidden=true;el('dataset-shapes').textContent='';
-    status.textContent=t('正在读取当前帧…','Loading current frame…');
+    panel.setAttribute('aria-busy','true');
     syncUrl();
     const file=String(frame).padStart(5,'0')+'.png', base=`dataset-samples/${sample.id}/`;
     try {
       const [source,...masks]=await Promise.all([load(base+'rgb/'+file),...selected.map(c=>load(base+`mask-${c.index}/`+file))]);
       if(request!==token) return;
-      rgb.src=source.src;rgb.width=sample.width;rgb.height=sample.height;
-      canvas.width=sample.width;canvas.height=sample.height;
-      if(currentMode==='overlay') ctx.drawImage(source,0,0);else {ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);}
+      // Compose out of view. The previous complete frame stays visible while assets decode.
+      const buffer=document.createElement('canvas');
+      buffer.width=currentSample.width;buffer.height=currentSample.height;
+      const draw=buffer.getContext('2d');
+      if(currentMode==='overlay') draw.drawImage(source,0,0);else {draw.fillStyle='#000';draw.fillRect(0,0,buffer.width,buffer.height);}
       selected.forEach((c,i)=>{
-        if(currentMode==='binary') {ctx.drawImage(masks[i],0,0);return;}
-        const layer=document.createElement('canvas');layer.width=canvas.width;layer.height=canvas.height;
+        if(currentMode==='binary') {draw.drawImage(masks[i],0,0);return;}
+        const layer=document.createElement('canvas');layer.width=buffer.width;layer.height=buffer.height;
         const lc=layer.getContext('2d');lc.drawImage(masks[i],0,0);lc.globalCompositeOperation='source-in';
         lc.fillStyle=`rgb(${c.color.join(',')})`;lc.fillRect(0,0,layer.width,layer.height);
-        ctx.globalAlpha=.53;ctx.drawImage(layer,0,0);ctx.globalAlpha=1;
+        draw.globalAlpha=.53;draw.drawImage(layer,0,0);draw.globalAlpha=1;
       });
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      if(request!==token) return;
+      if(canvas.width!==currentSample.width) canvas.width=currentSample.width;
+      if(canvas.height!==currentSample.height) canvas.height=currentSample.height;
+      ctx.globalCompositeOperation='copy';ctx.drawImage(buffer,0,0);ctx.globalCompositeOperation='source-over';
+      // Reuse the decoded image node instead of starting another visible-image decode.
+      source.width=currentSample.width;source.height=currentSample.height;
+      if(source!==rgb) {source.id=rgb.id;source.alt=rgb.alt;rgb.replaceWith(source);rgb=source;}
       el('dataset-poster').hidden=true;canvas.hidden=false;
+      panel.classList.remove('failed');
       el('mask-caption').textContent=t('真实标注','Ground truth')+' · '+(currentMode==='binary'?t('二值 mask','binary mask'):t('彩色叠加','color overlay'));
       canvas.setAttribute('aria-label',`${t('视频','Video')} ${sample.id}, ${t('帧','frame')} ${frame}, ${channel==='all'?t('所有通道','all channels'):t('通道','channel')+' '+channel}, ${mode}`);
       el('dataset-shapes').textContent=`video: (${sample.video_shape.join(', ')}) · segmentations: (${sample.mask_shape.join(', ')}) · uint8`;
@@ -90,6 +110,7 @@
     } catch (error) {
       if(request!==token) return;
       stop();panel.setAttribute('aria-busy','false');panel.classList.add('failed');
+      el('instance-details').hidden=true;el('dataset-shapes').textContent='';
       status.textContent=t('此帧读取失败，请切换帧或重新加载；未显示旧帧以免混淆。','This frame could not load. Change frame or reload; stale images are hidden to avoid confusion.');
     }
   }

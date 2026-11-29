@@ -46,7 +46,7 @@ class DetectionBatch:
         return result
 
 
-def run_bytetrack(detections, shape, config):
+def make_trackers(config):
     from . import configure_runtime
 
     configure_runtime()
@@ -66,12 +66,60 @@ def run_bytetrack(detections, shape, config):
     # shared ID counter. Our external map additionally guarantees video-wide IDs.
     # 30 is upstream's buffer normalization constant, NOT assumed source FPS:
     # max_time_lost = int(frame_rate/30 * track_buffer), hence 30 exported steps.
-    trackers = {
+    if config.get("expire_before_association") and (
+        config["bytetrack"]["track_buffer"] != 30 or config["sam_retention_steps"] != 30
+    ):
+        raise ValueError(
+            "Aligned retention requires both lifetimes to be 30 exported steps"
+        )
+    return {
         category: IndexedBYTETracker(
             SimpleNamespace(**config["bytetrack"]), frame_rate=30
         )
         for category in CLASSES
     }
+
+
+def expire_tracks(trackers, step, config, public_id):
+    """Expire before correction, prediction or native assignment. Ultralytics counts from 1."""
+    retired = []
+    if config.get("expire_before_association"):
+        for category, tracker in trackers.items():
+            for pool in (tracker.tracked_stracks, tracker.lost_stracks):
+                for track in pool.copy():
+                    last = track.end_frame - 1
+                    if step - last > tracker.max_time_lost:
+                        pool.remove(track)
+                        track.mark_removed()
+                        tracker.removed_stracks.append(track)
+                        retired.append(
+                            {
+                                "id": public_id(category, track.track_id),
+                                "reason": "timeout",
+                                "last_observation_step": last,
+                            }
+                        )
+    return retired
+
+
+def native_exits(previous, tracker, category, public_id):
+    """Classify disappearance of previously live IDs during the upstream update."""
+    from ultralytics.trackers.basetrack import TrackState
+
+    live = {tr.track_id for tr in tracker.tracked_stracks + tracker.lost_stracks}
+    return [
+        {
+            "id": public_id(category, tr.track_id),
+            "reason": "unconfirmed" if tr.state == TrackState.Removed else "duplicate",
+            "last_observation_step": tr.end_frame - 1,
+        }
+        for tr in previous
+        if tr.track_id not in live
+    ]
+
+
+def run_bytetrack(detections, shape, config):
+    trackers = make_trackers(config)
     external = {}
     next_id = 1
     frames = []
@@ -88,14 +136,19 @@ def run_bytetrack(detections, shape, config):
     for t, observations in enumerate(detections):
         objects = []
         states = []
+        aligned = config.get("expire_before_association")
+        exits = expire_tracks(trackers, t, config, public_id)
         for category, tracker in trackers.items():
             selected = [o for o in observations if o.category == category]
             values = np.array(
                 [[*o.box, o.score, COCO[category]] for o in selected], dtype=np.float32
             ).reshape(-1, 6)
+            previous = tracker.tracked_stracks + tracker.lost_stracks if aligned else []
             tracked = tracker.update(
                 DetectionBatch(values)
             )  # Also advance empty frames.
+            if aligned:
+                exits.extend(native_exits(previous, tracker, category, public_id))
             for row in tracked:
                 index = int(row[-1])
                 source = selected[index]
@@ -116,11 +169,18 @@ def run_bytetrack(detections, shape, config):
                         "category": category,
                         "state": int(tr.state),
                         "activated": bool(tr.is_activated),
+                        **(
+                            {"last_observation_step": tr.end_frame - 1}
+                            if aligned
+                            else {}
+                        ),
                         "box_xyxy": tr.xyxy.tolist(),
                         "mean": tr.mean.tolist(),
                         "covariance_diagonal": np.diag(tr.covariance).tolist(),
                     }
                 )
         frames.append(objects)
-        trace.append({"frame": t, "states": states})
+        trace.append(
+            {"frame": t, "states": states, **({"exits": exits} if aligned else {})}
+        )
     return frames, trace

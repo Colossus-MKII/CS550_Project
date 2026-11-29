@@ -22,8 +22,8 @@ def homepage_summary(output, language):
         return pick(language, '当前页面尚未附带本地数据审计与样本。',
                     'This page does not yet include a local data audit and sample export.')
     return pick(language,
-        '本地完整审计：2,985 段视频，其中 300 段带标注，2,685 段仅有 RGB；五个目标类别共覆盖 226 段不同视频。数量足够选取 200 段，但类别明显不均衡，正式划分仍需锁定。',
-        'Complete local audit: 2,985 videos, including 300 with labels and 2,685 with RGB only. The five target classes cover 226 distinct labeled videos. A 200-video subset is feasible, but class imbalance and the final split still require attention.')
+        '本地审计有2,985段视频，其中300段带标注，2,685段仅有RGB；五类覆盖226段，分布不均衡。' + journey.split_status(language),
+        'The audit covers 2,985 videos, including 300 labeled and 2,685 RGB-only. The five classes cover 226 videos with uneven frequencies. ' + journey.split_status(language))
 
 
 def viewer(data, language):

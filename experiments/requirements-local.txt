@@ -12,6 +12,7 @@ iopath==0.1.10
 pytest==8.4.2
 Pillow==12.3.0
 matplotlib==3.11.2
+pycocotools==2.0.11
 # SAM-2 source: 2b90b9f5ceec907a1c18123530e92e794ad901a4 (already installed).
 # TrackEval checkout: 12c8791b303e0a0b50f753af204249e622d0281a.
 # Actual installed versions are also recorded in run/render metadata.

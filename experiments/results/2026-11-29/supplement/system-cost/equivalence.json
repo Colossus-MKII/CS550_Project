@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "videos": 40,
+  "model_trajectories": 80,
+  "A0_observation_steps": 1425,
+  "B0_observation_steps": 296,
+  "tests": "all used detector outputs, IDs, scores, boxes, binary masks, native traces exactly equal aligned baseline"
+}

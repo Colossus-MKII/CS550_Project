@@ -1,0 +1,1238 @@
+--- experiments/runs/recovery-evaluation-20261122-3080/events/EC02-evaluation-2695-GT1-t5/code/bytetrack.py.txt
++++ experiments/tracking_lab/bytetrack.py
+@@ -46,7 +46,7 @@
+         return result
+ 
+ 
+-def run_bytetrack(detections, shape, config):
++def make_trackers(config):
+     from . import configure_runtime
+ 
+     configure_runtime()
+@@ -66,12 +66,60 @@
+     # shared ID counter. Our external map additionally guarantees video-wide IDs.
+     # 30 is upstream's buffer normalization constant, NOT assumed source FPS:
+     # max_time_lost = int(frame_rate/30 * track_buffer), hence 30 exported steps.
+-    trackers = {
++    if config.get("expire_before_association") and (
++        config["bytetrack"]["track_buffer"] != 30 or config["sam_retention_steps"] != 30
++    ):
++        raise ValueError(
++            "Aligned retention requires both lifetimes to be 30 exported steps"
++        )
++    return {
+         category: IndexedBYTETracker(
+             SimpleNamespace(**config["bytetrack"]), frame_rate=30
+         )
+         for category in CLASSES
+     }
++
++
++def expire_tracks(trackers, step, config, public_id):
++    """Expire before correction, prediction or native assignment. Ultralytics counts from 1."""
++    retired = []
++    if config.get("expire_before_association"):
++        for category, tracker in trackers.items():
++            for pool in (tracker.tracked_stracks, tracker.lost_stracks):
++                for track in pool.copy():
++                    last = track.end_frame - 1
++                    if step - last > tracker.max_time_lost:
++                        pool.remove(track)
++                        track.mark_removed()
++                        tracker.removed_stracks.append(track)
++                        retired.append(
++                            {
++                                "id": public_id(category, track.track_id),
++                                "reason": "timeout",
++                                "last_observation_step": last,
++                            }
++                        )
++    return retired
++
++
++def native_exits(previous, tracker, category, public_id):
++    """Classify disappearance of previously live IDs during the upstream update."""
++    from ultralytics.trackers.basetrack import TrackState
++
++    live = {tr.track_id for tr in tracker.tracked_stracks + tracker.lost_stracks}
++    return [
++        {
++            "id": public_id(category, tr.track_id),
++            "reason": "unconfirmed" if tr.state == TrackState.Removed else "duplicate",
++            "last_observation_step": tr.end_frame - 1,
++        }
++        for tr in previous
++        if tr.track_id not in live
++    ]
++
++
++def run_bytetrack(detections, shape, config):
++    trackers = make_trackers(config)
+     external = {}
+     next_id = 1
+     frames = []
+@@ -88,14 +136,19 @@
+     for t, observations in enumerate(detections):
+         objects = []
+         states = []
++        aligned = config.get("expire_before_association")
++        exits = expire_tracks(trackers, t, config, public_id)
+         for category, tracker in trackers.items():
+             selected = [o for o in observations if o.category == category]
+             values = np.array(
+                 [[*o.box, o.score, COCO[category]] for o in selected], dtype=np.float32
+             ).reshape(-1, 6)
++            previous = tracker.tracked_stracks + tracker.lost_stracks if aligned else []
+             tracked = tracker.update(
+                 DetectionBatch(values)
+             )  # Also advance empty frames.
++            if aligned:
++                exits.extend(native_exits(previous, tracker, category, public_id))
+             for row in tracked:
+                 index = int(row[-1])
+                 source = selected[index]
+@@ -116,11 +169,18 @@
+                         "category": category,
+                         "state": int(tr.state),
+                         "activated": bool(tr.is_activated),
++                        **(
++                            {"last_observation_step": tr.end_frame - 1}
++                            if aligned
++                            else {}
++                        ),
+                         "box_xyxy": tr.xyxy.tolist(),
+                         "mean": tr.mean.tolist(),
+                         "covariance_diagonal": np.diag(tr.covariance).tolist(),
+                     }
+                 )
+         frames.append(objects)
+-        trace.append({"frame": t, "states": states})
++        trace.append(
++            {"frame": t, "states": states, **({"exits": exits} if aligned else {})}
++        )
+     return frames, trace
+--- experiments/runs/recovery-evaluation-20261122-3080/events/EC02-evaluation-2695-GT1-t5/code/recovery_engines.py.txt
++++ experiments/tracking_lab/recovery_engines.py
+@@ -8,12 +8,11 @@
+ import copy
+ from contextlib import nullcontext
+ from dataclasses import dataclass
+-from types import SimpleNamespace
+ 
+ import numpy as np
+ 
+ from .common import CLASSES, COCO, Instance, associate, box_iou, mask_box
+-from .bytetrack import DetectionBatch
++from .bytetrack import DetectionBatch, expire_tracks, make_trackers, native_exits
+ from .sam_baseline import Target, init_png_state, propagate_one
+ from .recovery_state import clone_tree, reset_sam_target, sam_history_summary
+ 
+@@ -30,23 +29,8 @@
+ 
+ class ByteEngine:
+     def __init__(self, config, association_diagnostics=False):
+-        from . import configure_runtime
+-
+-        configure_runtime()
+-        from ultralytics.trackers.byte_tracker import BYTETracker, STrack
+-
+-        class IndexedTracker(BYTETracker):
+-            def init_track(self, results, img=None):
+-                boxes = np.concatenate([results.xywh, results.indices[:, None]], axis=1)
+-                return [
+-                    STrack(box, score, category)
+-                    for box, score, category in zip(boxes, results.conf, results.cls)
+-                ]
+-
+-        self.trackers = {
+-            c: IndexedTracker(SimpleNamespace(**config["bytetrack"]), frame_rate=30)
+-            for c in CLASSES
+-        }
++        self.trackers = make_trackers(config)
++        self.config = config
+         self.external = {}
+         self.next_id = 1
+         self.counter = 0
+@@ -69,7 +53,10 @@
+ 
+     def eligible(self, identity):
+         try:
+-            _, track = self.find(identity)
++            tracker, track = self.find(identity)
++            if self.config.get("expire_before_association"):
++                if self.frame + 1 - (track.end_frame - 1) > tracker.max_time_lost:
++                    return False
+             return bool(track.is_activated and track.mean is not None)
+         except ValueError:
+             return False
+@@ -105,6 +92,8 @@
+         BaseTrack._count = (
+             self.counter
+         )  # Branch-local copy of upstream's global ID counter.
++        aligned = self.config.get("expire_before_association")
++        exits = expire_tracks(self.trackers, t, self.config, self.public_id)
+         saved = audit = None
+         if correction:
+             tracker, saved = self.find(correction.identity)
+@@ -139,8 +128,11 @@
+                 if self.association_diagnostics
+                 else nullcontext([])
+             )
++            previous = tracker.tracked_stracks + tracker.lost_stracks if aligned else []
+             with probe as stages:
+                 tracked = tracker.update(DetectionBatch(values))
++            if aligned:
++                exits.extend(native_exits(previous, tracker, category, self.public_id))
+             if self.association_diagnostics:
+                 assignments.append({"category": category, "stages": stages})
+             for row in tracked:
+@@ -194,11 +186,18 @@
+                         "id": self.public_id(category, track.track_id),
+                         "category": category,
+                         **self.snapshot(track),
++                        **(
++                            {"last_observation_step": track.end_frame - 1}
++                            if aligned
++                            else {}
++                        ),
+                         "predicted_box": forecasts.get(int(track.track_id)),
+                     }
+                 )
+         self.frame, self.counter = t, BaseTrack._count
+         trace = {"frame": t, "states": states, "intervention": audit}
++        if aligned:
++            trace["exits"] = exits
+         if self.association_diagnostics:
+             trace["assignments"] = assignments
+         return objects, trace
+--- experiments/runs/recovery-evaluation-20261122-3080/events/EC02-evaluation-2695-GT1-t5/code/selection_preflight.py.txt
++++ experiments/tracking_lab/selection_preflight.py
+@@ -11,7 +11,7 @@
+ 
+ from .common import box_iou, digest, load_predictions, mask_iou, write_json
+ from .dataset import load_ground_truth, read_manifest
+-from .recovery_events import anchor_identity
++from .recovery_events import anchor_identity, byte_state_available
+ 
+ 
+ def inspect_event(gt, predictions, trace, log, config, row):
+@@ -43,7 +43,7 @@
+         if method == "A0":
+             state = next((s for s in trace[t - 1]["states"] if s["id"] == pid), None)
+             states[method] = state
+-            if not state or not state["activated"]:
++            if not byte_state_available(state, t, config):
+                 reasons.append("A0: no initialized retained state")
+         else:
+             accepted = [
+--- experiments/runs/recovery-evaluation-20261122-3080/events/EC02-evaluation-2695-GT1-t5/code/recovery_events.py.txt
++++ experiments/tracking_lab/recovery_events.py
+@@ -30,7 +30,30 @@
+     return None
+ 
+ 
++def byte_state_available(state, step, config):
++    if not state or not state["activated"]:
++        return False
++    if config.get("expire_before_association"):
++        return (
++            step - state["last_observation_step"] <= config["bytetrack"]["track_buffer"]
++        )
++    return True
++
++
+ def resolve_events(config, videos, ground_truth, cache, source):
++    if config.get("role") == "aligned_lifecycle_reanalysis" or videos.get(
++        "expire_before_association"
++    ):
++        from .aligned_events import SOURCES, event_configs, qualify
++
++        if (
++            not videos.get("expire_before_association")
++            or config.get("cohort") not in SOURCES
++            or config not in event_configs(config["cohort"])
++        ):
++            raise ValueError(
++                "Aligned recovery requires a new baseline and an approved fixed event"
++            )
+     events = []
+     for spec in config["events"]:
+         key, t = str(spec["video_id"]), spec["frame"]
+@@ -71,7 +94,7 @@
+                 state = next(
+                     (s for s in trace[t - 1]["states"] if s["id"] == identity), None
+                 )
+-                if not state or not state["activated"]:
++                if not byte_state_available(state, t, videos):
+                     row["eligibility_reasons"].append(
+                         "A0: no initialized retained state"
+                     )
+@@ -127,6 +150,8 @@
+                 else None
+             ),
+         }
++        if videos.get("expire_before_association"):
++            qualify(row, config["cohort"], gt, cache[key])
+         row["eligible_common_state"] = not row["eligibility_reasons"]
+         row["condition_eligibility"] = {
+             condition: row["eligible_common_state"]
+--- experiments/runs/recovery-evaluation-20261122-3080/events/EC02-evaluation-2695-GT1-t5/code/run.py.txt
++++ experiments/tracking_lab/run.py
+@@ -6,20 +6,89 @@
+ """
+ 
+ import argparse
++from dataclasses import replace
+ from datetime import datetime, timezone
+ import json
+ import os
+ from pathlib import Path
+ import shutil
+ import time
++from tempfile import TemporaryDirectory
+ import traceback
+ import uuid
+ 
+ from . import ROOT, PACKAGE_ROOT, configure_runtime
+-from .common import CLASSES, digest, save_predictions, write_json
++from .common import CLASSES, digest, load_predictions, save_predictions, write_json
+ from .dataset import input_provenance, load_ground_truth, read_manifest
+ 
+-from .runtime import checked_weight, environment
++from .runtime import check_aligned_device, checked_weight, environment
++
++
++def checked_cache_source(folder, input_manifest, config, weights, env):
++    """Validate the cache-producing run against the current RGB/GT bytes and detector."""
++    previous = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
++    old_inputs = json.loads(
++        (folder / "input-manifest.json").read_text(encoding="utf-8")
++    )
++    hashes = {row["file"]: row["sha256"] for row in old_inputs["files"]}
++    if any(hashes.get(row["file"]) != row["sha256"] for row in input_manifest["files"]):
++        raise ValueError("Cache source input fingerprints differ")
++    expected = previous["configuration"]
++    keys = ("imgsz", "detector_conf", "detector_nms_iou", "seed")
++    if (
++        previous["status"] not in {"completed", "inference_and_scoring_completed"}
++        or previous["weights"]["YOLO"]["sha256"] != weights
++        or previous["classes"] != list(CLASSES)
++        or previous["environment"]["device"] != env["device"]
++        or previous["environment"]["versions"] != env["versions"]
++        or previous["source_files"]["detector.py"]
++        != digest(PACKAGE_ROOT / "detector.py")
++        or any(expected[k] != config[k] for k in keys)
++    ):
++        raise ValueError("Cache provenance differs from the reviewed YOLO setup")
++
++
++def reuse_observations(cached, target, video, detect):
++    """Copy verified shards; regenerate only missing frames when metadata survives."""
++    index = cached / "predictions.json"
++    shape = (video.height, video.width)
++    if not index.is_file():
++        observations, stats = detect(video)
++        save_predictions(target, observations, shape)
++        return observations, {**stats, "cache_index_missing": True}
++
++    rows = json.loads(index.read_text(encoding="utf-8"))
++    filenames = [f"{t:05d}.npz" for t in range(len(video.rgb_paths))]
++    if [row["mask_file"] for row in rows] != filenames:
++        raise ValueError("Cached detection metadata differs in frame order or count")
++    missing = [t for t, name in enumerate(filenames) if not (cached / name).is_file()]
++    target.mkdir(parents=True)
++    if missing:
++        subset = replace(video, rgb_paths=tuple(video.rgb_paths[t] for t in missing))
++        rebuilt, _ = detect(subset)
++        with TemporaryDirectory(dir=target) as temp:
++            scratch = Path(temp)
++            save_predictions(scratch, rebuilt, shape)
++            new_rows = json.loads((scratch / index.name).read_text(encoding="utf-8"))
++            for t, row in zip(missing, new_rows, strict=True):
++                if row["objects"] != rows[t]["objects"]:
++                    raise ValueError(f"Recomputed YOLO observations differ at step {t}")
++                shutil.copyfile(scratch / row["mask_file"], target / filenames[t])
++    for name in [index.name, *filenames]:
++        if (cached / name).is_file():
++            shutil.copyfile(cached / name, target / name)
++            if digest(target / name) != digest(cached / name):
++                raise ValueError(f"Cache copy fingerprint differs: {name}")
++    observations = load_predictions(target)
++    if any(obj.mask.shape != shape for frame in observations for obj in frame):
++        raise ValueError("Cached YOLO mask scale differs")
++    return observations, {
++        "actual_detector_calls": len(missing),
++        "recomputed_steps": missing,
++        "files_sha256": {
++            name: digest(target / name) for name in [index.name, *filenames]
++        },
++    }
+ 
+ 
+ def execute(args):
+@@ -35,8 +104,13 @@
+     config = json.loads(args.config.read_text(encoding="utf-8"))
+     if config["seed"] != 550:
+         raise ValueError("This reviewed pilot fixes seed 550")
++    if config.get("expire_before_association") and not args.yolo_cache_run:
++        raise ValueError(
++            "Aligned baselines require the original run for input and cache provenance"
++        )
+     configure_runtime()
+     env = environment(args.device, config["seed"])
++    check_aligned_device(config, env)
+     metrics = metric_objects(args.trackeval_root)
+     checks = self_checks(metrics)
+     yolo_path, yolo_sha = checked_weight(
+@@ -119,10 +193,8 @@
+     write_json(output / "summary.json", summary)
+     write_json(output / "config.json", config)
+     write_json(output / "evaluator-self-checks.json", checks)
+-    write_json(
+-        output / "input-manifest.json",
+-        input_provenance(videos, records, source, dataset_split),
+-    )
++    inputs = input_provenance(videos, records, source, dataset_split)
++    write_json(output / "input-manifest.json", inputs)
+     code = output / "code"
+     code.mkdir()
+     for name in summary["source_files"]:
+@@ -132,16 +204,36 @@
+         # 2. Freeze YOLO observations. Both systems use exactly this cache.
+         from ultralytics import YOLO
+ 
+-        detector = YOLO(str(yolo_path))
++        cache_source = args.yolo_cache_run
++        if cache_source:
++            checked_cache_source(cache_source, inputs, config, yolo_sha, env)
++        detector = None
++
++        def detect(video):
++            nonlocal detector
++            if detector is None:
++                detector = YOLO(str(yolo_path))
++            return detect_video(detector, video, config, device=args.device)
++
+         all_detections = {}
+         all_a = {}
+         torch.cuda.reset_peak_memory_stats()
+         for video in videos:
+             folder = output / str(video.video_id)
+-            observations, stats = detect_video(
+-                detector, video, config, device=args.device
+-            )
+-            save_predictions(folder / "YOLO", observations, (video.height, video.width))
++            if cache_source:
++                cached = cache_source / str(video.video_id) / "YOLO"
++                observations, stats = reuse_observations(
++                    cached, folder / "YOLO", video, detect
++                )
++                stats.update(
++                    source=str(cached),
++                    source_summary_sha256=digest(cache_source / "summary.json"),
++                )
++            else:
++                observations, stats = detect(video)
++                save_predictions(
++                    folder / "YOLO", observations, (video.height, video.width)
++                )
+             all_detections[video.video_id] = observations
+             # 3. ByteTrack has no GPU model or pixel decoder of its own.
+             a, trace = run_bytetrack(observations, (video.height, video.width), config)
+@@ -179,9 +271,13 @@
+             for video in videos:
+                 torch.cuda.synchronize()
+                 start = time.perf_counter()
++                budget = 64 if (config.get("expire_before_association")
++                                and dataset_split == "evaluation" and video.video_id == 2981) else 32
+                 b, events, stats = run_sam(
+-                    predictor, video, all_detections[video.video_id], config
+-                )
++                    predictor, video, all_detections[video.video_id], config, target_budget=budget
++                )
++                if config.get("expire_before_association"):
++                    stats["target_budget"] = budget
+                 torch.cuda.synchronize()
+                 stats["diagnostic_seconds"] = time.perf_counter() - start
+                 all_b[video.video_id] = b
+@@ -252,6 +348,7 @@
+         type=Path,
+         default=ROOT / "data/stage1",
+     )
++    parser.add_argument("--yolo-cache-run", type=Path, help="Reuse a verified native run with matching input fingerprints")
+     parser.add_argument("--weights-dir", type=Path, default=ROOT / "checkpoints")
+     parser.add_argument(
+         "--weight-manifest",
+--- experiments/runs/recovery-evaluation-20261122-3080/events/EC02-evaluation-2695-GT1-t5/code/runtime.py.txt
++++ experiments/tracking_lab/runtime.py
+@@ -108,6 +108,11 @@
+     }
+ 
+ 
++def check_aligned_device(config, env):
++    if config.get("expire_before_association") and env["device"] != "NVIDIA GeForce RTX 3080":
++        raise ValueError("The aligned lifecycle study requires the local RTX 3080")
++
++
+ def resolve_data_root(output, summary, override=None):
+     """A moved run uses an explicit override or a portable run-relative data path."""
+     candidates = []
+--- experiments/runs/recovery-evaluation-20261122-3080/events/EC02-evaluation-2695-GT1-t5/code/recovery.py.txt
++++ experiments/tracking_lab/recovery.py
+@@ -18,7 +18,7 @@
+ from . import ROOT, PACKAGE_ROOT, configure_runtime
+ from .common import digest, load_predictions, save_predictions, write_json
+ from .dataset import read_manifest, load_ground_truth
+-from .runtime import checked_weight, environment
++from .runtime import check_aligned_device, checked_weight, environment
+ from .recovery_events import resolve_events
+ from .recovery_metrics import evaluate_recovery
+ 
+@@ -76,6 +76,7 @@
+     events = resolve_events(config, base_config, gt, cache, source)
+     configure_runtime()
+     env = environment(args.device, config["seed"])
++    check_aligned_device(base_config, env)
+     sam_path, sam_sha = checked_weight("sam2.1_hiera_tiny.pt", args.weights_dir)
+     if sam_sha != previous["weights"]["SAM"]["sha256"]:
+         raise ValueError("SAM weight differs from baseline")
+@@ -119,7 +120,8 @@
+         "branches": [],
+         "limitations": [
+             (
+-                {
++                "Paired reanalysis of previously inspected data under aligned retention."
++                if base_config.get("expire_before_association") else {
+                     "validation": "Validation-set paired recovery; report separately from development and held-out evidence.",
+                     "evaluation": "Held-out paired recovery under frozen rules; distinguish failure recovery from stable maintenance controls.",
+                 }.get(previous["selection"].get("dataset_split"),
+--- experiments/runs/recovery-evaluation-20261122-3080/events/EC02-evaluation-2695-GT1-t5/code/verify.py.txt
++++ experiments/tracking_lab/verify.py
+@@ -45,11 +45,17 @@
+     images = 0
+     for video, record in zip(videos, records):
+         folder = output / str(video.video_id)
++        detector = summary["videos"][str(video.video_id)]["detector"]
++        for name, expected in detector.get("files_sha256", {}).items():
++            assert digest(folder / "YOLO" / name) == expected, "YOLO cache changed: " + name
+         observations = load_predictions(folder / "YOLO")
+         a = load_predictions(folder / "A0")
+         b = load_predictions(folder / "B0")
+-        replay, _ = run_bytetrack(observations, (video.height, video.width), config)
++        replay, replay_trace = run_bytetrack(observations, (video.height, video.width), config)
+         assert len(a) == len(b) == len(observations) == len(video.rgb_paths)
++        if config.get("expire_before_association"):
++            recorded = json.loads((folder / "A0/state-trace.json").read_text(encoding="utf-8"))
++            assert replay_trace == recorded, "A lifecycle replay differs"
+         for expected, actual in zip(a, replay):
+             assert len(expected) == len(actual)
+             for x, y in zip(expected, actual):
+@@ -62,12 +68,23 @@
+                 np.testing.assert_array_equal(x.box, y.box)
+         events = json.loads((folder / "B0/event-log.json").read_text(encoding="utf-8"))
+         assert len(events) == len(b)
++        last = {}
+         for t, event in enumerate(events):
+             assert event["frame"] == t
+             assert event["detector_called"] == (t % config["discovery_interval"] == 0)
+             calls_b += event["detector_called"]
+             assert set(event["output_ids"]) == {o.identity for o in b[t]}
+             assert set(event["output_ids"]) <= set(event["active_ids"])
++            if config.get("expire_before_association"):
++                expired = {key for key, step in last.items() if t - step > config["sam_retention_steps"]}
++                retired = {a["id"] for a in event["actions"] if a["action"] == "retire"}
++                assert expired == retired, "B retirement differs from last accepted prompt"
++                for key in expired:
++                    del last[key]
++                for action in event["actions"]:
++                    if action["action"] in {"discover", "refresh"}:
++                        last[action["id"]] = t
++                assert set(last) == set(event["active_ids"])
+             for action in event["actions"]:
+                 if action["action"] in ("discover", "refresh"):
+                     assert event["detector_called"]
+--- experiments/runs/recovery-evaluation-20261122-3080/events/EC02-evaluation-2695-GT1-t5/code/recovery_repeat.py.txt
++++ experiments/tracking_lab/recovery_repeat.py
+@@ -31,6 +31,11 @@
+         assert json.loads((p / "recovery.json").read_text()) == json.loads(
+             (q / "recovery.json").read_text()
+         )
++        if left.get("baseline_configuration", {}).get("expire_before_association"):
++            assert x["prefix_target_sha256"] == y["prefix_target_sha256"]
++            assert json.loads((p / "state-trace.json").read_text()) == json.loads(
++                (q / "state-trace.json").read_text()
++            ), f"Repeated state, prompt or lifecycle trace differs: {key}"
+         aa, bb = load_predictions(p), load_predictions(q)
+         assert len(aa) == len(bb)
+         for expected, actual in zip(aa, bb):
+--- experiments/runs/recovery-evaluation-20261122-3080/events/EC02-evaluation-2695-GT1-t5/code/recovery_report.py.txt
++++ experiments/tracking_lab/recovery_report.py
+@@ -220,7 +220,7 @@
+     )
+ 
+ 
+-def plot_curves(path, scores, baseline, title, threshold):
++def plot_curves(path, scores, baseline, title, threshold, aligned=False):
+     image = Image.new("RGB", (1100, 470), "white")
+     draw = ImageDraw.Draw(image)
+     font = ImageFont.load_default(size=17)
+@@ -285,17 +285,75 @@
+             )
+     draw.text(
+         (35, 400),
+-        "Mask IoU; invisible steps are gaps. Corrected frame excluded. Threshold line is provisional.",
++        (
++            "Visible-mask IoU. Gaps mark invisible steps. The correction frame is excluded."
++            if aligned
++            else "Mask IoU; invisible steps are gaps. Corrected frame excluded. Threshold line is provisional."
++        ),
+         fill="black",
+         font=font,
+     )
+     draw.text(
+         (35, 430),
+-        "Short development pilot, not a final ranking or a causal comparison between memory types.",
++        (
++            "Paired reanalysis of previously inspected data. Shared 30-step retention."
++            if aligned
++            else "Short development pilot, not a final ranking or a causal comparison between memory types."
++        ),
+         fill="black",
+         font=font,
+     )
+     image.save(path)
++
++
++def aligned_checkpoints(
++    output, truth, event, records, predictions, native, detector_cache, config
++):
++    """Score N/H/R prefixes and locate the first difference in actual SAM target prompts."""
++    from .recovery_long_report import checkpoint_score
++    from .recovery_cohort_report import audit_prompts, prompt_api_schedule
++
++    t = event["frame"]
++    stop = t + config["window"] + 1
++    checkpoints = {}
++    schedules = {}
++    for letter in ("A", "B"):
++        for suffix in ("N", "H", "R"):
++            group = f"{letter}-{suffix}"
++            record = records[letter + "-H"] if suffix == "N" else records[group]
++            frames = native[letter] if suffix == "N" else predictions[group]
++            trace = None
++            if suffix != "N":
++                path = output / record["folder"] / "state-trace.json"
++                trace = json.loads(path.read_text(encoding="utf-8"))
++                if letter == "B":
++                    audit_prompts(trace, record, detector_cache)
++                    schedules[group] = prompt_api_schedule(
++                        trace, t, record["prediction_id"]
++                    )
++            checkpoints[group] = {
++                window: checkpoint_score(
++                    truth, frames, trace, event, record, window, config
++                )["summary"]
++                for window in config["report_windows"]
++            }
++    by_frame = {
++        group: {p["frame"]: p for p in schedule}
++        for group, schedule in schedules.items()
++    }
++    first = next(
++        (
++            step
++            for step in range(t + 1, stop)
++            if by_frame["B-H"].get(step) != by_frame["B-R"].get(step)
++        ),
++        None,
++    )
++    return {
++        "checkpoints": checkpoints,
++        "SAM_target_prompt_inputs": schedules,
++        "first_different_target_prompt_offset": None if first is None else first - t,
++    }
+ 
+ 
+ def build(output, data_root=None):
+@@ -305,6 +363,9 @@
+     output = Path(output).resolve()
+     summary, videos, gt, source, verification = verify_recovery(output, data_root)
+     config = summary["configuration"]
++    aligned = summary.get("baseline_configuration", {}).get(
++        "expire_before_association", False
++    )
+     artifacts = output / "visuals"
+     artifacts.mkdir(exist_ok=True)
+     all_curves, paired, associations = [], [], []
+@@ -349,6 +410,11 @@
+                 for letter, frames in native.items()
+             }
+             detector_cache = load_predictions(source / str(video.video_id) / "YOLO")
++            if aligned:
++                checkpoints = aligned_checkpoints(
++                    output, gt[video.video_id], event, records, predictions, native, detector_cache, config
++                )
++                write_json(artifacts / f'{event["name"]}-{condition}-checkpoints.json', checkpoints)
+             for group in ("A-H", "A-R"):
+                 for frame in range(t + 1, stop):
+                     truth = next(
+@@ -392,6 +458,7 @@
+                 baseline,
+                 event["name"] + " / " + condition,
+                 config["mask_iou_threshold"],
++                aligned=aligned,
+             )
+             for group, result in scores.items():
+                 all_curves += [
+@@ -517,13 +584,14 @@
+         },
+     )
+     lines = [
+-        "LOCAL FOUR-GROUP RECOVERY PILOT",
++        "ALIGNED RETENTION H/R REANALYSIS" if aligned else "LOCAL FOUR-GROUP RECOVERY PILOT",
+         "",
+         f'{sum(e["eligible_common_state"] for e in summary["events"])} eligible events; {len(summary["branches"])} branches; {sum(not e["eligible_common_state"] for e in summary["events"])} ineligible candidates retained in events.json.',
+         "Read paired-differences.csv first; then visuals/*-curves.png and *-four-groups.mp4.",
+         "H=retain; R=reset. Compare H/R WITHIN A and WITHIN B. No pooled memory ranking.",
+         "A = ByteTrack state; B = SAM target history. Weights frozen; fixed target IDs.",
+         f'Only one box correction; exclude its frame; {config["window"]} following exported steps; IoU>={config["mask_iou_threshold"]} for {config["streak_required"]} consecutive visible steps.',
++        "Shared 30-step retention. Report the development, validation and evaluation partitions separately." if aligned else
+         "These are provisional development settings, not the final protocol. 5 fps is video BROWSING speed.",
+         "A's correction frame has no designated mask output: state-only correction, no fabricated GT mask.",
+         "Important: historical B0 prompt-frame displays were not reproducible with upstream asynchronous CPU offload.",
+--- /dev/null
++++ experiments/tracking_lab/aligned_events.py
+@@ -0,0 +1,178 @@
++"""Reuse only the approved old event coordinates. No inference or search for replacements."""
++
++import argparse
++import json
++from pathlib import Path
++
++from . import ROOT, PACKAGE_ROOT
++from .common import digest, load_predictions, write_json
++from .dataset import load_ground_truth, read_manifest
++from .runtime import resolve_data_root
++from .natural_events import failure_label, fixed_id_curve, has_correct_run
++
++
++SOURCES = {
++    "rider_cat": PACKAGE_ROOT / "defaults/recovery_long_normal.json",
++    "independent": ROOT / "manifests/independent-events-review-20261020-v3.json",
++    "natural": ROOT / "runs/recovery-natural-20261021-3080/frozen-events.json",
++    "reserve": ROOT / "runs/recovery-natural-reserves-20261021-3080/frozen-events.json",
++    "reference": ROOT
++    / "runs/recovery-natural-reference-20261021-3080/frozen-events.json",
++    "validation": ROOT / "manifests/validation-hr-20261121-v1.json",
++    "evaluation": ROOT / "manifests/evaluation-hr-20261122-v1.json",
++}
++
++
++def event_configs(cohort):
++    """One paired run per original coordinate, in the historical file order."""
++    source = SOURCES[cohort]
++    base = json.loads(SOURCES["rider_cat"].read_text(encoding="utf-8"))
++    events = json.loads(source.read_text(encoding="utf-8"))["events"]
++    for event in events:
++        spec = {k: event[k] for k in ("video_id", "gt_id", "category", "frame")}
++        spec["name"] = event.get("name") or event["event_id"]
++        spec["old_labels"] = event.get("labels")
++        spec["old_scene"] = event.get("scene")
++        spec["old_visible_followup"] = event.get("visible_followup")
++        yield {
++            **base,
++            "role": "aligned_lifecycle_reanalysis",
++            "cohort": cohort,
++            "event_source_sha256": digest(source),
++            "events": [spec],
++            "conditions": (
++                ["reference"] if cohort == "reference" else ["yolo", "reference"]
++            ),
++        }
++
++
++def qualify(row, cohort, gt, cache):
++    """Apply native-history/visibility gates to one fixed location, before outcomes."""
++    t = row["frame"]
++    # Only GT visibility after t enters eligibility. The historical stable-control
++    # stratum remains identifiable by its original scene and the new native scores.
++    curves = {
++        method: fixed_id_curve(
++            gt[: t + 1], cache[method][: t + 1], row["gt_id"], row["category"]
++        )[0]
++        for method in ("A0", "B0")
++    }
++    labels = {method: failure_label(curve, t) for method, curve in curves.items()}
++    row["new_labels"] = labels
++    row["recent_three_iou"] = {m: c[max(0, t - 2) : t + 1] for m, c in curves.items()}
++    visible = sum(
++        any(o.identity == row["gt_id"] for o in frame) for frame in gt[t + 1 : t + 31]
++    )
++    row["visible_followup"] = visible
++    reasons = row["eligibility_reasons"]
++    if (row["corrections"]["yolo"] is None) != (cohort == "reference"):
++        reasons.append("original correction-source stratum unavailable")
++    if cohort == "rider_cat":
++        return
++    if cohort == "independent":
++        if any(
++            sum(x is not None and x >= 0.5 for x in c[:t]) < 3 for c in curves.values()
++        ):
++            reasons.append("fewer than three qualified prefix observations")
++        if visible != row["old_visible_followup"]:
++            reasons.append("GT follow-up differs from reviewed coordinate")
++        return
++    if visible != 30:
++        reasons.append("requires all 30 post-correction GT steps visible")
++    if not all(has_correct_run(c[: max(0, t - 2)]) for c in curves.values()):
++        reasons.append("missing earlier three-step correct prefix")
++    if cohort == "reference":
++        accepted = labels["B0"] == "persistent_failure"
++    else:
++        accepted = "persistent_failure" in labels.values()
++        if cohort in {"validation", "evaluation"}:
++            accepted = accepted or all(v == "maintenance" for v in labels.values())
++    if not accepted:
++        reasons.append("new prefix does not qualify for this cohort")
++
++
++STAGES = {
++    "development": ("rider_cat", "independent", "natural", "reserve", "reference"),
++    "validation": ("validation",),
++    "evaluation": ("evaluation",),
++}
++
++
++def review_stage(stage, baselines, output):
++    """Review every fixed location in the stage using verified new N, before any H/R."""
++    from .recovery_events import resolve_events
++
++    expected_config = json.loads(
++        (PACKAGE_ROOT / "defaults/hr_lifecycle_30.json").read_text()
++    )
++    sources = {}
++    for source in baselines:
++        summary = json.loads((source / "summary.json").read_text(encoding="utf-8"))
++        proof = json.loads((source / "verification.json").read_text(encoding="utf-8"))
++        if (
++            summary["configuration"] != expected_config
++            or proof["status"] != "passed"
++            or summary["selection"].get("dataset_split", "development") != stage
++        ):
++            raise ValueError("Require verified aligned baselines from the same split")
++        data = resolve_data_root(source, summary)
++        for vid in summary["selection"]["video_ids"]:
++            if vid in sources:
++                raise ValueError(f"Ambiguous new baseline for video {vid}")
++            sources[vid] = (source, data)
++    rows = []
++    for cohort in STAGES[stage]:
++        for config in event_configs(cohort):
++            spec = config["events"][0]
++            vid = spec["video_id"]
++            source, data = sources[vid]
++            _, records, _ = read_manifest(data, [vid])
++            key = str(vid)
++            gt = {key: load_ground_truth(data, records[0])}
++            cache = {
++                key: {
++                    m: load_predictions(source / key / m) for m in ("YOLO", "A0", "B0")
++                }
++            }
++            event = resolve_events(config, expected_config, gt, cache, source)[0]
++            rows.append(
++                {
++                    "cohort": cohort,
++                    "event": event,
++                    "config": config,
++                    "baseline": str(source.resolve()),
++                    "data_root": str(data),
++                    "baseline_summary_sha256": digest(source / "summary.json"),
++                }
++            )
++    output.mkdir(parents=True, exist_ok=False)
++    repeat = None
++    for row in rows:
++        event = row["event"]
++        cfg = row.pop("config")
++        if not event["eligible_common_state"]:
++            continue
++        path = output / row["cohort"] / (event["name"] + ".json")
++        write_json(path, cfg)
++        row["config_path"] = str(path.resolve())
++        row["config_sha256"] = digest(path)
++        if repeat is None and len(cfg["conditions"]) == 2:
++            repeat = row["config_path"]
++    write_json(
++        output / "review.json",
++        {"stage": stage, "events": rows, "repeat_config": repeat},
++    )
++    return rows
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("stage", choices=STAGES)
++    parser.add_argument("--baselines", type=Path, required=True, nargs="+")
++    parser.add_argument("--output", type=Path, required=True)
++    args = parser.parse_args()
++    review_stage(args.stage, args.baselines, args.output)
++
++
++if __name__ == "__main__":
++    main()
+--- experiments/tracking_lab/defaults/stage1.json
++++ experiments/tracking_lab/defaults/hr_lifecycle_30.json
+@@ -8,7 +8,7 @@
+   "sam_prompt_conf": 0.25,
+   "sam_match_iou": 0.3,
+   "sam_duplicate_iou": 0.7,
+-  "sam_retention_steps": 15,
++  "sam_retention_steps": 30,
+   "browse_fps": 5,
+   "bytetrack": {
+     "track_high_thresh": 0.25,
+@@ -17,5 +17,6 @@
+     "track_buffer": 30,
+     "match_thresh": 0.8,
+     "fuse_score": true
+-  }
++  },
++  "expire_before_association": true
+ }
+--- experiments/manifests/validation-baselines-20261121-v1.json
++++ experiments/manifests/validation-baselines-lifecycle30.json
+@@ -1,6 +1,6 @@
+ {
+   "schema": 1,
+-  "purpose": "complete_frozen_validation_A0_B0_baselines",
++  "purpose": "aligned_retention_baseline_reanalysis",
+   "dataset_split": "validation",
+   "video_ids": [
+     2701,
+@@ -46,7 +46,7 @@
+   ],
+   "split_manifest": "D:\\0.Rutgers\\CS550\\Project\\CS550_Project\\experiments\\manifests\\ytvis2021-200-seed550-v1.json",
+   "split_sha256": "60b0eb20a1f98e049f132dcb0b33808fddb94d288326a3c0466e52b4171616a9",
+-  "configuration_sha256": "69f06fb8c947a9bfbdefb313af3435d1e7f3bcf66359447b112e2f1174875c51",
++  "configuration_sha256": "e4ee6364f5db23d5e483742a770aba6826852b99c06a72bcbe76f3f27e80c4b1",
+   "data_root": "D:\\0.Rutgers\\CS550\\Project\\CS550_Project\\experiments\\data\\validation-20261121",
+   "models": [
+     "YOLO11s-seg + ByteTrack",
+@@ -54,5 +54,6 @@
+   ],
+   "H_R_runs": 0,
+   "training_runs": 0,
+-  "resource": "local RTX 3080; sequential baseline pipelines"
++  "resource": "local RTX 3080; sequential baseline pipelines",
++  "source_selection_sha256": "6f30251809479e6139bcd3b0d688f1eb218a98012064be7979071a4d9ecc0857"
+ }
+--- experiments/manifests/evaluation-baselines-20261122-v1.json
++++ experiments/manifests/evaluation-baselines-lifecycle30.json
+@@ -44,13 +44,12 @@
+   ],
+   "split_manifest": "D:\\0.Rutgers\\CS550\\Project\\CS550_Project\\experiments\\manifests\\ytvis2021-200-seed550-v1.json",
+   "split_sha256": "60b0eb20a1f98e049f132dcb0b33808fddb94d288326a3c0466e52b4171616a9",
+-  "configuration_sha256": "69f06fb8c947a9bfbdefb313af3435d1e7f3bcf66359447b112e2f1174875c51",
++  "configuration_sha256": "e4ee6364f5db23d5e483742a770aba6826852b99c06a72bcbe76f3f27e80c4b1",
+   "data_root": "D:\\0.Rutgers\\CS550\\Project\\CS550_Project\\experiments\\data\\evaluation-20261122",
+   "schema": 1,
+-  "purpose": "complete_frozen_evaluation_A0_B0_baselines",
+-  "protocol_path": "D:\\0.Rutgers\\CS550\\Project\\CS550_Project\\experiments\\manifests\\evaluation-protocol-20261122-v1.json",
+-  "protocol_sha256": "5e3da0a0394b64f765856c7d1018600d6b68e3d014c0c22670ef06e4547b6052",
++  "purpose": "aligned_retention_baseline_reanalysis",
+   "H_R_runs": 0,
+   "training_runs": 0,
+-  "resource": "local RTX 3080; serial; shared GPU elapsed time is not formal FPS"
++  "resource": "local RTX 3080; serial; shared GPU elapsed time is not formal FPS",
++  "source_selection_sha256": "7aa5932ce64386b306f700fdf4aa80202687b8f5dff14ca3200453a7c733cdb6"
+ }
+--- /dev/null
++++ experiments/tests/test_aligned_lifecycle.py
+@@ -0,0 +1,286 @@
++"""CPU fixtures only. No scientific video input, checkpoints, or model inference."""
++
++import json
++
++import pytest
++
++from tracking_lab import PACKAGE_ROOT
++from tracking_lab.aligned_events import SOURCES, event_configs, qualify
++from tracking_lab.bytetrack import run_bytetrack
++from tracking_lab.common import digest
++from tracking_lab.dataset import VideoInput
++from tracking_lab.recovery import assert_same_predictions
++from tracking_lab.recovery_engines import ByteEngine, Correction, SamEngine
++from tracking_lab.recovery_events import byte_state_available
++from tracking_lab.runtime import check_aligned_device
++from tracking_lab.sam_baseline import run_sam
++from .test_pilot import CONFIG, FakeSAM, obj
++
++
++PROFILE = PACKAGE_ROOT / "defaults/hr_lifecycle_30.json"
++ALIGNED = json.loads(PROFILE.read_text())
++
++
++def test_only_requested_settings_change_and_old_batches_are_preserved():
++    assert ALIGNED == {
++        **CONFIG,
++        "sam_retention_steps": 30,
++        "expire_before_association": True,
++    }
++    for split, date in (("evaluation", "20261122"), ("validation", "20261121")):
++        folder = PACKAGE_ROOT.parent / "manifests"
++        old = folder / f"{split}-baselines-{date}-v1.json"
++        revised = json.loads(
++            (folder / f"{split}-baselines-lifecycle30.json").read_text()
++        )
++        assert revised["video_ids"] == json.loads(old.read_text())["video_ids"]
++        assert revised["source_selection_sha256"] == digest(old)
++        assert revised["configuration_sha256"] == digest(PROFILE)
++    with pytest.raises(ValueError, match="3080"):
++        check_aligned_device(ALIGNED, {"device": "NVIDIA RTX A4000"})
++
++
++@pytest.mark.parametrize("gap", [30, 31])
++def test_association_at_boundary_after_a_low_score_observation(gap):
++    frames = [[obj()], [obj(score=0.15)]] + [[] for _ in range(gap - 1)] + [[obj()]]
++    baseline, traces = run_bytetrack(frames, (20, 20), ALIGNED)
++    engine = ByteEngine(ALIGNED)
++    for t, detections in enumerate(frames):
++        if t == len(frames) - 1:
++            assert engine.eligible(1) == (gap == 30)
++            assert byte_state_available(traces[t - 1]["states"][0], t, ALIGNED) == (
++                gap == 30
++            )
++        outputs, trace = engine.step(t, detections)
++        assert_same_predictions(baseline[t], outputs)
++        assert trace["exits"] == traces[t]["exits"]
++    assert baseline[1][0].score == 0.15
++    if gap == 30:
++        assert baseline[-1][0].identity == 1
++    else:
++        assert baseline[-1] == []  # native new track still requires confirmation
++        assert trace["exits"] == [
++            {"id": 1, "reason": "timeout", "last_observation_step": 1}
++        ]
++        assert trace["states"][0]["id"] != 1
++
++
++@pytest.mark.parametrize("reset", [False, True])
++def test_one_correction_at_step_30_renews_and_expired_id_cannot_be_corrected(reset):
++    engine = ByteEngine(ALIGNED)
++    engine.step(0, [obj()])
++    for t in range(1, 30):
++        engine.step(t, [])
++    expired = engine.fork()
++    correction = Correction(1, "person", obj().box, 1.0, None, reset)
++    _, trace = engine.step(30, [], correction)
++    assert trace["intervention"]["correction_updates"] == 1
++    assert trace["states"][0]["last_observation_step"] == 30
++    for t in range(31, 61):
++        engine.step(t, [])
++    assert not engine.eligible(1)
++    expired.step(30, [])
++    with pytest.raises(ValueError):
++        expired.step(31, [], correction)
++
++
++def test_no_timeout_preserves_native_masks_ids_and_native_unconfirmed_exit():
++    frames = [[obj()], [obj(score=0.15), obj(2, x=12)], [], [obj()]]
++    original, _ = run_bytetrack(frames, (20, 20), CONFIG)
++    aligned, traces = run_bytetrack(frames, (20, 20), ALIGNED)
++    for orig, new in zip(original, aligned):
++        assert_same_predictions(orig, new)
++    assert [r["reason"] for r in traces[2]["exits"]] == ["unconfirmed"]
++
++
++@pytest.mark.parametrize("refresh", [False, True])
++def test_sam_keeps_five_step_refresh_and_expires_before_propagating(tmp_path, refresh):
++    frames = [[obj()]] + [[] for _ in range(31)]
++    frames[1] = [obj()]  # ignored between refresh slots
++    if refresh:
++        frames[30] = [obj()]
++    video = VideoInput(1, tuple(tmp_path / f"{t}.png" for t in range(32)), 20, 20)
++    baseline, logs, _ = run_sam(FakeSAM(), video, frames, ALIGNED)
++    engine = SamEngine(FakeSAM(), video, ALIGNED)
++    for t, dets in enumerate(frames):
++        outputs, trace = engine.step(t, dets)
++        assert_same_predictions(baseline[t], outputs)
++        assert trace["active_ids"] == logs[t]["active_ids"]
++        assert logs[t]["detector_called"] == (t % 5 == 0)
++    assert len(baseline[30]) == 1
++    assert bool(baseline[31]) == refresh
++
++
++def test_frozen_locations_and_branch_ceiling():
++    groups = {name: list(event_configs(name)) for name in SOURCES}
++    assert [len(rows) for rows in groups.values()] == [2, 16, 4, 2, 1, 6, 6]
++    assert (
++        sum(4 * len(c["conditions"]) for rows in groups.values() for c in rows) == 292
++    )
++    assert all(
++        c["window"] == 30 and not c["sam_skip_next_refresh"]
++        for rows in groups.values()
++        for c in rows
++    )
++
++
++def test_fixed_location_can_change_label_but_cannot_fill_a_failure_only_stratum():
++    row = dict(
++        frame=8,
++        gt_id=1,
++        category="person",
++        corrections={"yolo": {}},
++        eligibility_reasons=[],
++    )
++    truth = [[obj()]] * 39
++    cache = {"A0": truth, "B0": truth}
++    qualify(row, "validation", truth, cache)
++    assert set(row["new_labels"].values()) == {"maintenance"}
++    assert not row["eligibility_reasons"]
++    qualify(row, "natural", truth, cache)
++    assert row["eligibility_reasons"]
++
++
++def test_sam_paired_correction_renews_once_and_native_routing_can_diverge(tmp_path):
++    from .test_recovery import fake_sam_state
++    from tracking_lab.sam_baseline import Target
++
++    video = VideoInput(1, tuple(tmp_path / f"{t}.png" for t in range(36)), 20, 20)
++    shared = SamEngine(FakeSAM(), video, ALIGNED)
++    shared.frame = 29
++    shared.state.update(fake_sam_state())
++    shared.state["images"] = shared.loader
++    shared.state["boxes"] = {7: obj().box, 8: obj(x=14).box}
++    shared.targets = {
++        i: Target(i, "person", box, 0, 0.9) for i, box in shared.state["boxes"].items()
++    }
++    shared.next_id = 9
++    received = []
++    for reset in (False, True):
++        branch = shared.fork()
++        _, correction = branch.step(
++            30, [obj(identity=21)], Correction(7, "person", obj().box, 0.9, 21, reset)
++        )
++        assert correction["intervention"]["correction_updates"] == 1
++        assert branch.targets[7].last_detection == 30
++        # Inject different *synthetic* propagated boxes into this CPU routing fixture.
++        # Real inference supplies these from each branch's own SAM prediction.
++        branch.state["boxes"][7] = obj(x=10 if reset else 2).box
++        for t in range(31, 35):
++            branch.step(t, [])
++        _, trace = branch.step(35, [obj(identity=21), obj(identity=22, x=10)])
++        received.append(
++            [p["detector_index"] for p in trace["prompt_inputs"] if p["id"] == 7]
++        )
++    assert received == [[21], [22]]
++    assert shared.targets[7].last_detection == 0
++
++
++def test_cache_provenance_checks_inputs_weights_and_device(tmp_path):
++    from tracking_lab.run import checked_cache_source
++    from tracking_lab.common import CLASSES, write_json
++
++    inputs = {"files": [{"file": "1/rgb/00000.png", "sha256": "fixture"}]}
++    env = {"device": "NVIDIA GeForce RTX 3080", "versions": {"ultralytics": "8.3.221"}}
++    write_json(tmp_path / "input-manifest.json", inputs)
++    write_json(
++        tmp_path / "summary.json",
++        {
++            "status": "completed",
++            "environment": env,
++            "classes": list(CLASSES),
++            "configuration": CONFIG,
++            "weights": {"YOLO": {"sha256": "weights"}},
++            "source_files": {"detector.py": digest(PACKAGE_ROOT / "detector.py")},
++        },
++    )
++    checked_cache_source(tmp_path, inputs, ALIGNED, "weights", env)
++    with pytest.raises(ValueError, match="fingerprints"):
++        checked_cache_source(
++            tmp_path,
++            {"files": [{"file": "1/rgb/00000.png", "sha256": "edited"}]},
++            ALIGNED,
++            "weights",
++            env,
++        )
++    with pytest.raises(ValueError, match="provenance"):
++        checked_cache_source(tmp_path, inputs, ALIGNED, "wrong", env)
++    with pytest.raises(ValueError, match="provenance"):
++        checked_cache_source(
++            tmp_path, inputs, ALIGNED, "weights", {**env, "device": "other"}
++        )
++
++
++@pytest.mark.parametrize("missing", [[], [1]])
++def test_cache_reuses_complete_frames_and_regenerates_only_missing_shards(
++    tmp_path, missing
++):
++    from tracking_lab.common import save_predictions
++    from tracking_lab.run import reuse_observations
++
++    source = tmp_path / "source"
++    frames = [[obj(x=2 + t)] for t in range(3)]
++    save_predictions(source, frames, (20, 20))
++    video = VideoInput(1, tuple(tmp_path / f"{i}.png" for i in range(3)), 20, 20)
++    for t in missing:
++        (source / f"{t:05d}.npz").unlink()
++    calls = []
++
++    def detect(subset):
++        indices = [int(p.stem) for p in subset.rgb_paths]
++        calls.extend(indices)
++        return [frames[t] for t in indices], {}
++
++    result, stats = reuse_observations(source, tmp_path / "copy", video, detect)
++    assert calls == missing == stats["recomputed_steps"]
++    for left, right in zip(frames, result):
++        assert_same_predictions(left, right)
++
++
++def test_paired_report_scores_one_prediction_at_three_windows_and_flags_actual_prompts(
++    tmp_path,
++):
++    from tracking_lab.common import write_json
++    from tracking_lab.recovery_report import aligned_checkpoints
++
++    frames = [[obj()]] * 32
++    det = obj(identity=6)
++    records, predictions = {}, {}
++    event = {"frame": 1, "gt_id": 1}
++    config = {
++        "window": 30,
++        "report_windows": [8, 20, 30],
++        "mask_iou_threshold": 0.5,
++        "streak_required": 3,
++    }
++    for group in ("A-H", "A-R", "B-H", "B-R"):
++        predictions[group] = frames
++        records[group] = {"folder": group, "prediction_id": 1}
++        trace = [
++            {"frame": t, "states": [], "prompt_inputs": []} for t in range(len(frames))
++        ]
++        if group == "B-H":
++            trace[5]["prompt_inputs"].append(
++                {
++                    "id": 1,
++                    "source": "native_refresh",
++                    "score": det.score,
++                    "box_xyxy": det.box.tolist(),
++                    "detector_index": 6,
++                }
++            )
++        write_json(tmp_path / group / "state-trace.json", trace)
++    result = aligned_checkpoints(
++        tmp_path,
++        frames,
++        event,
++        records,
++        predictions,
++        {"A": frames, "B": frames},
++        [[det]] * len(frames),
++        config,
++    )
++    assert len(result["checkpoints"]) == 6
++    for windows in result["checkpoints"].values():
++        assert [s["correct_visible_steps"] for s in windows.values()] == [8, 20, 30]
++    assert result["first_different_target_prompt_offset"] == 4

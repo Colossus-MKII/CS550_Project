@@ -1,0 +1,742 @@
+[
+  {
+    "stage": "development",
+    "cohort": "rider_cat",
+    "job": "development-01",
+    "event": "equestrian-person-poor-mask",
+    "video": 2718,
+    "gt_id": 1,
+    "t0": 14,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "rider_cat",
+    "job": "development-02",
+    "event": "cat-stable-control",
+    "video": 2689,
+    "gt_id": 2,
+    "t0": 20,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-03",
+    "event": "E01",
+    "video": 2719,
+    "gt_id": 1,
+    "t0": 10,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-04",
+    "event": "E02",
+    "video": 2845,
+    "gt_id": 1,
+    "t0": 10,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-05",
+    "event": "E03",
+    "video": 2859,
+    "gt_id": 1,
+    "t0": 10,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-06",
+    "event": "E04",
+    "video": 2965,
+    "gt_id": 1,
+    "t0": 10,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-07",
+    "event": "E05",
+    "video": 2705,
+    "gt_id": 1,
+    "t0": 16,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-08",
+    "event": "E06",
+    "video": 2944,
+    "gt_id": 1,
+    "t0": 15,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-09",
+    "event": "E07",
+    "video": 2924,
+    "gt_id": 1,
+    "t0": 17,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-10",
+    "event": "E08",
+    "video": 2922,
+    "gt_id": 1,
+    "t0": 10,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-11",
+    "event": "E09",
+    "video": 2694,
+    "gt_id": 7,
+    "t0": 12,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-12",
+    "event": "E10",
+    "video": 2920,
+    "gt_id": 5,
+    "t0": 15,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-13",
+    "event": "E11",
+    "video": 2750,
+    "gt_id": 2,
+    "t0": 29,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-14",
+    "event": "E12",
+    "video": 2856,
+    "gt_id": 3,
+    "t0": 11,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-15",
+    "event": "E13",
+    "video": 2822,
+    "gt_id": 3,
+    "t0": 18,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-16",
+    "event": "E14",
+    "video": 2807,
+    "gt_id": 2,
+    "t0": 13,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-17",
+    "event": "E15",
+    "video": 2895,
+    "gt_id": 2,
+    "t0": 11,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "independent",
+    "job": "development-18",
+    "event": "E16",
+    "video": 2909,
+    "gt_id": 1,
+    "t0": 20,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "natural",
+    "job": "development-19",
+    "event": "N01-natural-2844-GT1-t20",
+    "video": 2844,
+    "gt_id": 1,
+    "t0": 20,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "natural",
+    "job": "development-20",
+    "event": "N02-natural-2890-GT1-t9",
+    "video": 2890,
+    "gt_id": 1,
+    "t0": 9,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "natural",
+    "job": "development-21",
+    "event": "N03-natural-2694-GT4-t14",
+    "video": 2694,
+    "gt_id": 4,
+    "t0": 14,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "natural",
+    "job": "development-22",
+    "event": "N04-natural-2822-GT4-t19",
+    "video": 2822,
+    "gt_id": 4,
+    "t0": 19,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "reserve",
+    "job": "development-23",
+    "event": "N01-natural-2816-GT5-t7",
+    "video": 2816,
+    "gt_id": 5,
+    "t0": 7,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "reserve",
+    "job": "development-24",
+    "event": "N02-natural-2893-GT2-t13",
+    "video": 2893,
+    "gt_id": 2,
+    "t0": 13,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "development",
+    "cohort": "reference",
+    "job": "development-25",
+    "event": "S01-reference-only-2920-GT1-t16",
+    "video": 2920,
+    "gt_id": 1,
+    "t0": 16,
+    "verification": {
+      "status": "passed",
+      "branches": 4,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 1,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "validation",
+    "cohort": "validation",
+    "job": "validation-01",
+    "event": "VH01-validation-2783-GT1-t21",
+    "video": 2783,
+    "gt_id": 1,
+    "t0": 21,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "validation",
+    "cohort": "validation",
+    "job": "validation-02",
+    "event": "VH02-validation-2806-GT2-t14",
+    "video": 2806,
+    "gt_id": 2,
+    "t0": 14,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "validation",
+    "cohort": "validation",
+    "job": "validation-03",
+    "event": "VH03-validation-2939-GT2-t20",
+    "video": 2939,
+    "gt_id": 2,
+    "t0": 20,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "validation",
+    "cohort": "validation",
+    "job": "validation-04",
+    "event": "VH04-validation-2959-GT3-t11",
+    "video": 2959,
+    "gt_id": 3,
+    "t0": 11,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "validation",
+    "cohort": "validation",
+    "job": "validation-05",
+    "event": "VC01-validation-2704-GT1-t5",
+    "video": 2704,
+    "gt_id": 1,
+    "t0": 5,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "validation",
+    "cohort": "validation",
+    "job": "validation-06",
+    "event": "VC02-validation-2733-GT1-t5",
+    "video": 2733,
+    "gt_id": 1,
+    "t0": 5,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "evaluation",
+    "cohort": "evaluation",
+    "job": "evaluation-01",
+    "event": "EF01-evaluation-2896-GT1-t22",
+    "video": 2896,
+    "gt_id": 1,
+    "t0": 22,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "evaluation",
+    "cohort": "evaluation",
+    "job": "evaluation-02",
+    "event": "EC02-evaluation-2695-GT1-t5",
+    "video": 2695,
+    "gt_id": 1,
+    "t0": 5,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "evaluation",
+    "cohort": "evaluation",
+    "job": "evaluation-03",
+    "event": "EC03-evaluation-2838-GT3-t5",
+    "video": 2838,
+    "gt_id": 3,
+    "t0": 5,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "evaluation",
+    "cohort": "evaluation",
+    "job": "evaluation-04",
+    "event": "EC04-evaluation-2934-GT1-t6",
+    "video": 2934,
+    "gt_id": 1,
+    "t0": 6,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "evaluation",
+    "cohort": "evaluation",
+    "job": "evaluation-05",
+    "event": "EC05-evaluation-2927-GT2-t5",
+    "video": 2927,
+    "gt_id": 2,
+    "t0": 5,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  },
+  {
+    "stage": "evaluation",
+    "cohort": "evaluation",
+    "job": "evaluation-06",
+    "event": "EC06-evaluation-2979-GT1-t5",
+    "video": 2979,
+    "gt_id": 1,
+    "t0": 5,
+    "verification": {
+      "status": "passed",
+      "branches": 8,
+      "prefixes": "exact against synchronized native B0 and historical A0",
+      "independent_rescoring": true,
+      "one_correction_per_branch": true,
+      "fixed_ids": true,
+      "reset_audits": true,
+      "videos_rendered": 2,
+      "report_source_sha256": "8f2c8ba36418832067bba2bb48bfb996c9b216e1ba9dfe5c8ba17ccdda740846"
+    }
+  }
+]

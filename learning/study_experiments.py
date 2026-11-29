@@ -1,8 +1,9 @@
 """Bilingual experiment walkthrough: protocol diagrams, never measured results."""
 from .study import link, pick, section, source
+from . import journey, protocol
 
 
-def content(language, home):
+def content(language, home, output=None):
     t = lambda zh, en: pick(language, zh, en)
     suffix = ".en" if language == "en" else ""
     pages = []
@@ -17,13 +18,18 @@ def content(language, home):
     def table(headers, rows, key):
         return f'<div class="table-wrap"><table id="{key}"><thead><tr>' + ''.join(f'<th>{x}</th>' for x in headers) + '</tr></thead><tbody>' + ''.join('<tr>' + ''.join(f'<td>{x}</td>' for x in row) + '</tr>' for row in rows) + '</tbody></table></div>'
 
-    add("logic", ("一条研究主线，三个层次", "One research question, three levels"),
+    add("terms", ("先认识图像、目标与历史", "Images, objects and history"), protocol.glossary(language))
+    add("logic", ("先有完整基线，再做一次外部纠正", "Complete baselines before one external correction"),
+        '<p>' + t('本实验模拟一次明确送达指定目标的外部纠正，研究保留或重置历史对后续跟踪的影响。自动判错和自动纠正策略尚未实现。', 'This experiment simulates one external correction explicitly delivered to a designated target, studying how retention or reset affects subsequent tracking. Automatic error detection and correction policies have not been implemented.') + '</p>' +
         '<p>' + t('新的目标观察到来时，过去的状态是在帮助恢复，还是延续错误？先测完整系统，再在系统内部控制历史处理，最后分析局部发现能否改善自动流程。', 'When a new object observation arrives, does past state help recovery or carry errors forward? Measure complete systems, control history handling within each system, then test whether a supported finding can improve the automatic pipeline.') + '</p><p>' + link('program'+suffix+'.html', t('先看实验步骤对应的文件、函数与真实结果 →', 'See experiment steps, files/functions and real evidence first →')) + '</p>' +
         '<ol class="protocol-flow" aria-label="' + t('研究流程', 'Research flow') + '">' +
         '<li>' + card('01', t('A0 / B0 自动基线', 'A0 / B0 automatic baselines'), t('比较完整质量与成本；定位观察、关联及状态更新问题。', 'Compare complete-system quality and cost; locate observation, association and state-update failures.')) + '</li>' +
         '<li>' + card('02', t('四组受控恢复', 'Four controlled recovery groups'), t('同一事件、同一纠正框；分别比较 A-H / A-R 与 B-H / B-R。', 'One event and correction box; compare A-H / A-R and B-H / B-R separately.')) + '</li>' +
         '<li>' + card('03', t('解释规律与验证', 'Explain patterns and validate'), t('观察差异出现与消失的过程。有证据时，最多验证一项自动策略。', 'Study when differences arise and disappear. If evidence supports it, validate at most one automatic policy.')) + '</li></ol>' +
-        '<p class="status-note">' + t('本页解释同框 H/R 对照。先核对固定前史、目标 ID 与纠正框，再读骑手／猫和后续开发证据。按钮仅切换说明步骤。', 'This page explains the same-box H/R comparison. Check the fixed prior state, target ID and corrective box before reading rider/cat and subsequent development evidence. Controls only navigate the explanation.') + '</p><p>' + link('program'+suffix+'.html#recovery', t('查原始案例与程序逻辑', 'Inspect the original cases and code')) + '</p>')
+        protocol.overview(language) + '<p>' + link('program'+suffix+'.html#recovery', t('查原始案例与程序逻辑', 'Inspect the original cases and code')) + '</p>')
+
+    add("gt-role", ("GT 在哪里参与", "Where GT participates"), protocol.gt_roles(language))
+    add("selection", ("怎样选中纠正时刻 τ", "How correction step τ is selected"), protocol.eligibility(language))
 
     add("baselines", ("A / B 保留各自的自动流程", "A / B retain their automatic pipelines"),
         '<div class="protocol-grid">' +
@@ -38,7 +44,7 @@ def content(language, home):
 
     steps = [
         (t('共享前史', 'Shared prefix'),
-         '<p>' + t('选定同一视频、目标和纠正时刻 τ。先分别运行 A0 与 B0 到 τ 之前，再复制各自的状态。A 的两条分支来自同一个 A 状态；B 的两条分支来自同一个 B 状态，A 与 B 不共享内部状态。', 'Fix the video, target and correction time τ. Run A0 and B0 independently to just before τ, then copy each state. Both A branches start from the same A state, and both B branches from the same B state; A and B do not share internal state.') + '</p>' +
+         '<p>' + t('此时完整自动基线 N 已保存，GT 离线筛选也已冻结视频、目标和 τ。现在从视频开头重放 A0 与 B0 到 τ 之前，并与保存基线的预测和状态核对，再复制各自的状态。A 的两条分支来自同一个 A 状态；B 的两条分支来自同一个 B 状态，A 与 B 不共享内部状态。', 'Complete native baselines N are already saved, and offline GT selection has frozen the video, target and τ. Replay A0 and B0 from the video start to just before τ, check predictions/state against the saved prefix, and then copy each state. Both A branches start from the same A state, and both B branches from the same B state; A and B do not share internal state.') + '</p>' +
          '<div class="state-fork"><div class="fork-source system-a">A0 · τ−</div><div class="fork-targets"><span>A-H</span><span>A-R</span></div><div class="fork-source system-b">B0 · τ−</div><div class="fork-targets"><span>B-H</span><span>B-R</span></div></div>' +
          '<p>' + t('主要四组比较要求双方仍有可操作的目标状态。若轨迹已删除，不虚构“保留”分支；另报无法进入实验的事件数量及比例。', 'The primary four-group comparison requires retained, operable target state in both systems. Do not fabricate a retained branch for deleted tracks; report the count and proportion of ineligible events separately.') + '</p>'),
         (t('同一纠正', 'Same correction'),
@@ -60,9 +66,9 @@ def content(language, home):
          '<p>' + t('配对一致指同一系统内 H/R 的输入安排相同。A 与 B 保留各自的正常检测频率；跨系统比较必须考虑这种差异。只向前处理，不用未来提示改写过去预测。', 'Paired consistency means identical input schedules within each H/R pair. A and B keep their native detector frequencies, which must be considered in cross-system interpretation. Process forward only; future prompts must not rewrite scored past outputs.') + '</p>'),
         (t('分析恢复过程', 'Analyze recovery'),
          '<div class="paired-comparisons"><div><strong>A-H ↔ A-R</strong><span>' + t('运动预测、正确关联、持续跟随', 'Motion prediction, correct association, sustained following') + '</span></div><div><strong>B-H ↔ B-R</strong><span>' + t('mask 质量、漂移、持续跟随', 'Mask quality, drift, sustained following') + '</span></div></div>' +
-         '<p>' + t('先看各自的保留−重置差值与逐时曲线，再比较收益出现的条件和持续时间。共同跟随指标中，正差表示保留更好；负差表示重置更好。不同系统专属指标不能直接相减排名。', 'First inspect within-system retain-minus-reset differences and time curves, then compare their conditions and duration. For shared following-quality measures, positive differences favor retention and negative ones favor reset. System-specific measures cannot be directly subtracted into a ranking.') + '</p>' +
+         protocol.comparisons(language) +
          '<p>' + t('固定指定目标的外部 ID；不逐帧改挑最像标注的输出。排除被直接纠正的 τ 帧；目标可见时，丢失或空输出计失败。按真实时间与标注时刻报告，不把稀疏标注点叫作连续视频帧。', 'Keep the designated external target ID fixed; never choose whichever output best matches ground truth anew each frame. Exclude the directly corrected frame τ. Visible-target misses or empty outputs count as failures. Report real time and annotated instants, not sparse labels as consecutive video frames.') + '</p>' +
-         '<p class="status-note">' + t('恢复曲线需要真实实验生成；这里不给预设胜者或虚构曲线。一次实验无明显收益，也可以排除不成立的解释。', 'Recovery curves require actual experiments; no winner or curve is fabricated here. A lack of benefit can still rule out an unsupported explanation.') + '</p>'),
+         '<p class="status-note">' + t('恢复曲线来自已保存的实际实验；开发、验证与保留结果分别阅读。一次实验无明显收益，也可以排除不成立的解释。', 'Recovery curves come from saved actual experiments; read development, validation and held-out evidence separately. A lack of benefit can still rule out an unsupported explanation.') + '</p>'),
     ]
     controls = '<div id="event-controls" hidden><div class="protocol-step-buttons" role="group" aria-label="' + t('选择说明步骤', 'Choose a protocol step') + '">' + ''.join(f'<button type="button" data-event-step="{i}" aria-controls="event-panel-{i}">{i + 1}. {label}</button>' for i, (label, _) in enumerate(steps)) + '</div><div class="controls"><button type="button" id="event-prev">' + t('上一步', 'Previous') + '</button><output id="event-progress" aria-live="polite"></output><button type="button" id="event-next">' + t('下一步', 'Next') + '</button></div></div>'
     panels = ''.join(f'<article id="event-panel-{i}" class="event-panel" data-event-panel="{i}" aria-labelledby="event-heading-{i}"><h3 id="event-heading-{i}">{i + 1}. {label}</h3>{body}</article>' for i, (label, body) in enumerate(steps))
@@ -79,7 +85,11 @@ def content(language, home):
         '<details><summary>' + t('实现时最容易混淆的操作', 'Operations that are easy to confuse') + '</summary><ul><li>' + t('ByteTrack 的 <code>re_activate()</code> 仍进行卡尔曼更新，继承历史；名字中的“重新激活”不代表重新初始化。A-R 需要显式执行目标级初始状态构造。', 'ByteTrack <code>re_activate()</code> performs a Kalman update and inherits history. Reactivation is not reinitialization; A-R needs explicit target-level initial-state construction.') + '</li><li>' + t('SAM 的 <code>clear_old_points=True</code> 只控制该帧的提示点，不等于清除完整目标历史。全局 <code>reset_state()</code> 又可能影响所有目标，不能直接冒充目标级操作。', 'SAM <code>clear_old_points=True</code> controls that frame’s prompt points, not all target history. A global <code>reset_state()</code> can affect every object and is not a substitute for target-level resetting.') + '</li><li>' + t('纠正帧必须真正参与之后的传播；检查提示帧是否作为固定的 conditioning 输出保留，记录自动清理历史的配置。相同外部框不保证两组纠正帧 mask 相同。', 'The correction must actually affect subsequent propagation. Verify conditioning-frame retention and record automatic memory-clearing settings. Identical external boxes need not produce identical correction-frame masks.') + '</li></ul></details>' +
         '<p class="source-note">' + source('yolo', 'trackers/byte_tracker.py', 'ByteTrack v8.3.221') + ' · ' + source('yolo', 'trackers/utils/kalman_filter.py', 'Kalman initialization / update') + ' · ' + source('sam', 'sam2/sam2_video_predictor.py', 'SAM video predictor') + '</p>')
 
+    add("case-study", ("用 EF01 串起整个过程", "Follow the complete process with EF01"),
+        protocol.guided_case(language, journey.has_evidence(journey.BY_PAGE["evaluation"], output)))
+
     add("readouts", ("如何解释结果", "How to interpret the results"),
+        protocol.comparisons(language) +
         table([t('层次', 'Level'), t('观察量', 'Readouts'), t('能回答什么', 'What it answers')], [
             [t('完整 A0/B0', 'Complete A0/B0'), 'mask HOTA · DetA · AssA · IDF1 · FPS · VRAM', t('自动系统的整体质量与成本', 'Automatic-system quality and cost')],
             [t('共同恢复指标', 'Shared recovery measures'), t('定位、正确跟随比例、恢复时间、持续时长、复发', 'Localization, correct-following fraction, recovery time, duration, recurrence'), t('同一次纠正之后，谁继续跟对了指定目标', 'Whether each branch continues following the designated target')],
@@ -93,7 +103,7 @@ def content(language, home):
 
     add("scope", ("数据、范围与交付", "Data, scope and deliverables"),
         '<p>' + t('YouTube-VIS 2021 通过 SlotCurri 的 Google Drive 预处理版本获取。使用带标注的导出部分：其文档中的训练导出仅含视频，validation 导出含实例 mask，属于原始带标注训练数据的内部划分。目标为 person、dog、cat、horse、car 五类的 200 段视频，须先核验标注和类别覆盖。确认后，随机种子 550，按完整视频划分 120 开发、40 验证、40 保留评估。同源片段同组，先划分再抽帧。', 'Obtain YouTube-VIS 2021 through SlotCurri’s preprocessed Google Drive release. Use the annotated export: its documented training export is video-only, while the validation export contains instance masks and comes from an internal split of the original labeled training data. Target 200 videos covering person, dog, cat, horse and car, subject to label and category coverage. Once confirmed, use seed 550 for whole-video splits of 120 development, 40 validation and 40 held-out evaluation. Related clips stay together; split before frame sampling.') + '</p>' +
-        '<p>' + t('本地审计已确认 300 段带标注视频，其中 226 段包含五个目标类别。数量足够，但类别不均衡；正式 120/40/40 划分还需约束调整，不能直接使用 seed 550 初始结果。原始时间戳未附带，恢复时长应先按导出步数统计，不可直接换算成秒。', 'The local audit confirms 300 annotated videos, with 226 containing the five target classes. Counts are sufficient but imbalanced. The formal 120/40/40 split needs coverage adjustments rather than accepting the initial seed-550 output. Original timestamps are absent: report recovery duration in exported steps unless source timing is recovered.') + '</p>' +
+        '<p>' + journey.split_status(language) + ' ' + t('类别覆盖调整已记录在冻结清单中，验证与保留各 40 段基线及各六事件 H/R 已完成。原始时间戳未附带，恢复时长按导出步数统计。独立 YOLO AP 和正式成本测量仍待完成。', 'Coverage adjustments are recorded in the frozen manifest. Both validation and held-out partitions have 40 completed baselines and six H/R events. Original timestamps are absent, so recovery duration uses exported steps. Independent YOLO AP and formal cost measurements remain pending.') + '</p><p>' + link('validation'+suffix+'.html', t('40 段验证结果', '40-video validation results')) + ' · ' + link('evaluation'+suffix+'.html', t('40 段保留结果', '40-video held-out results')) + ' · ' + link('index'+suffix+'.html#evidence-summary', t('跨阶段证据总览', 'Evidence across stages')) + '</p>' +
         '<p>' + link(f'dataset{suffix}.html', t('数据说明、逐帧真实样本与准备约束', 'Data guide, real annotated frames and preparation constraints')) + '</p>' +
         '<ol><li>' + t('小规模预实验先验证干预代码、事件覆盖和标注时间间隔。', 'Use a small pilot to verify intervention code, event coverage and annotation timing.') + '</li><li>' + t('锁定事件选择、恢复标准及输入安排后，再查看保留评估结果。', 'Lock event selection, recovery definitions and input schedules before inspecting held-out results.') + '</li><li>' + t('交付基线、四组配对结果、恢复曲线、失败案例和条件解释。有证据时最多增加一项自动策略验证；没有明显收益同样报告。', 'Deliver baselines, four-group paired results, recovery curves, failures and conditional explanations. Add at most one automatic-policy validation if supported; report no-benefit outcomes too.') + '</li></ol>' +
         '<p>' + link(f'{home}#proposal', t('阅读与下载最新版中英文 proposal', 'Read and download the current bilingual proposal')) + ' · ' + link(f'math{suffix}.html#research', t('查看状态更新的数学定义', 'Mathematical definitions of state updates')) + '</p>')
@@ -108,4 +118,4 @@ def content(language, home):
         ]) + '</ul><p>' + t('这些是机制依据和相关工作，不是本项目必须新增复现的五套系统。', 'These are mechanistic references and related work, not five additional systems required for reproduction.') + '</p>')
 
     return (t('实验设计：历史状态与错误恢复', 'Experiment Design: Historical State and Error Recovery'),
-            '<p class="lead">' + t('先看 A/B 自动流程，再走一遍相同纠正条件下的四组实验，最后理解我们准备如何读结果。', 'Start with the automatic A/B pipelines, walk through four groups under the same correction, then see how the results will be interpreted.') + '</p>', pages)
+            '<p class="lead">' + t('从完整未纠正基线 N 出发，理解 GT 怎样离线确定纠正机会，再比较同一前史与同框下的 H/R，最后回到真实事件读结果。', 'Start from complete uncorrected baseline N, see how GT determines correction opportunities offline, compare H/R under the same prefix and box, and interpret a saved real event.') + '</p>', pages)

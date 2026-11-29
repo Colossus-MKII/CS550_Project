@@ -6,20 +6,89 @@ The output directory must be new; existing experiments are never overwritten.
 """
 
 import argparse
+from dataclasses import replace
 from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
 import shutil
 import time
+from tempfile import TemporaryDirectory
 import traceback
 import uuid
 
 from . import ROOT, PACKAGE_ROOT, configure_runtime
-from .common import CLASSES, digest, save_predictions, write_json
+from .common import CLASSES, digest, load_predictions, save_predictions, write_json
 from .dataset import input_provenance, load_ground_truth, read_manifest
 
-from .runtime import checked_weight, environment
+from .runtime import check_aligned_device, checked_weight, environment
+
+
+def checked_cache_source(folder, input_manifest, config, weights, env):
+    """Validate the cache-producing run against the current RGB/GT bytes and detector."""
+    previous = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
+    old_inputs = json.loads(
+        (folder / "input-manifest.json").read_text(encoding="utf-8")
+    )
+    hashes = {row["file"]: row["sha256"] for row in old_inputs["files"]}
+    if any(hashes.get(row["file"]) != row["sha256"] for row in input_manifest["files"]):
+        raise ValueError("Cache source input fingerprints differ")
+    expected = previous["configuration"]
+    keys = ("imgsz", "detector_conf", "detector_nms_iou", "seed")
+    if (
+        previous["status"] not in {"completed", "inference_and_scoring_completed"}
+        or previous["weights"]["YOLO"]["sha256"] != weights
+        or previous["classes"] != list(CLASSES)
+        or previous["environment"]["device"] != env["device"]
+        or previous["environment"]["versions"] != env["versions"]
+        or previous["source_files"]["detector.py"]
+        != digest(PACKAGE_ROOT / "detector.py")
+        or any(expected[k] != config[k] for k in keys)
+    ):
+        raise ValueError("Cache provenance differs from the reviewed YOLO setup")
+
+
+def reuse_observations(cached, target, video, detect):
+    """Copy verified shards; regenerate only missing frames when metadata survives."""
+    index = cached / "predictions.json"
+    shape = (video.height, video.width)
+    if not index.is_file():
+        observations, stats = detect(video)
+        save_predictions(target, observations, shape)
+        return observations, {**stats, "cache_index_missing": True}
+
+    rows = json.loads(index.read_text(encoding="utf-8"))
+    filenames = [f"{t:05d}.npz" for t in range(len(video.rgb_paths))]
+    if [row["mask_file"] for row in rows] != filenames:
+        raise ValueError("Cached detection metadata differs in frame order or count")
+    missing = [t for t, name in enumerate(filenames) if not (cached / name).is_file()]
+    target.mkdir(parents=True)
+    if missing:
+        subset = replace(video, rgb_paths=tuple(video.rgb_paths[t] for t in missing))
+        rebuilt, _ = detect(subset)
+        with TemporaryDirectory(dir=target) as temp:
+            scratch = Path(temp)
+            save_predictions(scratch, rebuilt, shape)
+            new_rows = json.loads((scratch / index.name).read_text(encoding="utf-8"))
+            for t, row in zip(missing, new_rows, strict=True):
+                if row["objects"] != rows[t]["objects"]:
+                    raise ValueError(f"Recomputed YOLO observations differ at step {t}")
+                shutil.copyfile(scratch / row["mask_file"], target / filenames[t])
+    for name in [index.name, *filenames]:
+        if (cached / name).is_file():
+            shutil.copyfile(cached / name, target / name)
+            if digest(target / name) != digest(cached / name):
+                raise ValueError(f"Cache copy fingerprint differs: {name}")
+    observations = load_predictions(target)
+    if any(obj.mask.shape != shape for frame in observations for obj in frame):
+        raise ValueError("Cached YOLO mask scale differs")
+    return observations, {
+        "actual_detector_calls": len(missing),
+        "recomputed_steps": missing,
+        "files_sha256": {
+            name: digest(target / name) for name in [index.name, *filenames]
+        },
+    }
 
 
 def execute(args):
@@ -35,8 +104,13 @@ def execute(args):
     config = json.loads(args.config.read_text(encoding="utf-8"))
     if config["seed"] != 550:
         raise ValueError("This reviewed pilot fixes seed 550")
+    if config.get("expire_before_association") and not args.yolo_cache_run:
+        raise ValueError(
+            "Aligned baselines require the original run for input and cache provenance"
+        )
     configure_runtime()
     env = environment(args.device, config["seed"])
+    check_aligned_device(config, env)
     metrics = metric_objects(args.trackeval_root)
     checks = self_checks(metrics)
     yolo_path, yolo_sha = checked_weight(
@@ -46,6 +120,19 @@ def execute(args):
         "sam2.1_hiera_tiny.pt", args.weights_dir, args.weight_manifest
     )
     selection = json.loads(args.selection.read_text(encoding="utf-8"))
+    dataset_split = selection.get("dataset_split", "development")
+    if dataset_split not in {"development", "validation", "evaluation"}:
+        raise ValueError("Unknown dataset split")
+    if dataset_split != "development":
+        if digest(args.config) != selection["configuration_sha256"]:
+            raise ValueError("Baseline configuration differs from the batch selection")
+        split_path = Path(selection["split_manifest"])
+        if digest(split_path) != selection["split_sha256"]:
+            raise ValueError("Frozen split fingerprint differs")
+        split = json.loads(split_path.read_text(encoding="utf-8"))
+        expected_ids = [row["video_id"] for row in split["splits"][dataset_split]]
+        if selection["video_ids"] != expected_ids:
+            raise ValueError("This batch must contain the complete named frozen split")
     videos, records, source = read_manifest(args.samples, selection["video_ids"])
     if args.check:
         print(
@@ -92,7 +179,11 @@ def execute(args):
             path.name: digest(path) for path in sorted(PACKAGE_ROOT.glob("*.py"))
         },
         "limitations": [
-            "Development pilot only, not held-out benchmark conclusions.",
+            (
+                "Development pilot only, not held-out benchmark conclusions."
+                if dataset_split == "development"
+                else f"Frozen {dataset_split} partition; report this split separately."
+            ),
             "Source FPS/timestamps unavailable; all temporal parameters are exported steps.",
             "Cached detector observations shared by both pipelines; no end-to-end FPS benchmark.",
             "No H/R interventions or standalone YOLO AP sweep in this first stage.",
@@ -102,9 +193,8 @@ def execute(args):
     write_json(output / "summary.json", summary)
     write_json(output / "config.json", config)
     write_json(output / "evaluator-self-checks.json", checks)
-    write_json(
-        output / "input-manifest.json", input_provenance(videos, records, source)
-    )
+    inputs = input_provenance(videos, records, source, dataset_split)
+    write_json(output / "input-manifest.json", inputs)
     code = output / "code"
     code.mkdir()
     for name in summary["source_files"]:
@@ -114,16 +204,36 @@ def execute(args):
         # 2. Freeze YOLO observations. Both systems use exactly this cache.
         from ultralytics import YOLO
 
-        detector = YOLO(str(yolo_path))
+        cache_source = args.yolo_cache_run
+        if cache_source:
+            checked_cache_source(cache_source, inputs, config, yolo_sha, env)
+        detector = None
+
+        def detect(video):
+            nonlocal detector
+            if detector is None:
+                detector = YOLO(str(yolo_path))
+            return detect_video(detector, video, config, device=args.device)
+
         all_detections = {}
         all_a = {}
         torch.cuda.reset_peak_memory_stats()
         for video in videos:
             folder = output / str(video.video_id)
-            observations, stats = detect_video(
-                detector, video, config, device=args.device
-            )
-            save_predictions(folder / "YOLO", observations, (video.height, video.width))
+            if cache_source:
+                cached = cache_source / str(video.video_id) / "YOLO"
+                observations, stats = reuse_observations(
+                    cached, folder / "YOLO", video, detect
+                )
+                stats.update(
+                    source=str(cached),
+                    source_summary_sha256=digest(cache_source / "summary.json"),
+                )
+            else:
+                observations, stats = detect(video)
+                save_predictions(
+                    folder / "YOLO", observations, (video.height, video.width)
+                )
             all_detections[video.video_id] = observations
             # 3. ByteTrack has no GPU model or pixel decoder of its own.
             a, trace = run_bytetrack(observations, (video.height, video.width), config)
@@ -136,6 +246,8 @@ def execute(args):
                 "detector": stats,
                 "A0_detector_calls_used": len(observations),
             }
+            write_json(output / "summary.json", summary)
+            print("Completed YOLO/A0 video", video.video_id, flush=True)
         summary["yolo_peak_allocated_mib"] = torch.cuda.max_memory_allocated() / 2**20
         del detector
         torch.cuda.empty_cache()
@@ -159,9 +271,13 @@ def execute(args):
             for video in videos:
                 torch.cuda.synchronize()
                 start = time.perf_counter()
+                budget = 64 if (config.get("expire_before_association")
+                                and dataset_split == "evaluation" and video.video_id == 2981) else 32
                 b, events, stats = run_sam(
-                    predictor, video, all_detections[video.video_id], config
+                    predictor, video, all_detections[video.video_id], config, target_budget=budget
                 )
+                if config.get("expire_before_association"):
+                    stats["target_budget"] = budget
                 torch.cuda.synchronize()
                 stats["diagnostic_seconds"] = time.perf_counter() - start
                 all_b[video.video_id] = b
@@ -232,6 +348,7 @@ def make_parser():
         type=Path,
         default=ROOT / "data/stage1",
     )
+    parser.add_argument("--yolo-cache-run", type=Path, help="Reuse a verified native run with matching input fingerprints")
     parser.add_argument("--weights-dir", type=Path, default=ROOT / "checkpoints")
     parser.add_argument(
         "--weight-manifest",

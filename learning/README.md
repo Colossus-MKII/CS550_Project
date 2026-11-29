@@ -1,5 +1,18 @@
 # CS550 experiment workbench and learning references
 
+## Validation and held-out evidence — 22 November 2026
+
+`validation.html` / `validation.en.html` and `evaluation.html` / `evaluation.en.html` now connect development → validation → held-out evaluation in the shared homepage route, sidebar and previous/next links. Each split keeps its 40 native videos and scores separate from six H/R events (48 main branches plus eight repeats). Findings link directly to the event videos; the full baseline archive is collapsed. Bilingual comparison tables distinguish retention benefits, conditional reset benefits, prompt-source effects and coverage limitations. Held-out SAM cases test maintenance; none qualifies as persistent-failure recovery.
+
+Import only saved verified evidence, then refresh the existing site:
+
+```powershell
+.venv/Scripts/python.exe -m learning.split_results --output outputs/learning/20261011-095748-9d89fd
+.venv/Scripts/python.exe -m learning.report --output outputs/learning/20261011-095748-9d89fd
+```
+
+This copies allowlisted media, measured values, hashes and curated source snapshots. It never imports the scientific runtime or starts models. Public JSON excludes machine paths. Curve figures are replotted from saved values to remove obsolete development-only template labels; immutable scientific figures and predictions remain untouched. Source-only previews include unavailable states for these pages and do not import private archives. Formal AP, end-to-end timing and automatic-policy validation remain separate outstanding work.
+
 ## Clone and preview the website source
 
 本目录现在纳入 Git：网站生成器、教学示例源码、HTML/CSS/JS、图标、预览服务器和测试。此前网站开发仅在本地进行，本次是首个网站源码快照；不会补造先前的提交历史。完整实验输出、数据、权重、视频、生成网页、浏览器截图和原始机器运维日志继续保留在本地。
@@ -287,7 +300,31 @@ Actual runtime code, data auditing/preparation and scientific tests now live in 
 
 Respect upstream software/checkpoint licenses and each dataset's terms. This learning code does not relicense downloaded models, source code, or videos. No credentials are required or stored by these lessons.
 
-### Long-window recovery follow-up
+## Current local release, 29 November 2026
+
+The current site uses only `experiments/runs/hr-aligned-20261129-3080` for empirical results. Import and rebuild locally with:
+
+```powershell
+.\.venv\Scripts\python.exe -m learning.current_release --source experiments/runs/hr-aligned-20261129-3080 --output outputs/learning/20261011-095748-9d89fd
+```
+
+`--render-only` rebuilds from the already imported `current-results/manifest.json`. Normal `learning.report` refreshes dispatch to this current renderer when that marker exists. This is a presentation-only path: it does not import `tracking_lab`, score predictions, start models, modify saved scientific runs or publish externally.
+
+The importer checks passed final/original-GT/branch/repeat verification, baseline frame coverage, frozen source fingerprints, 30-step saved curves/checkpoints and the requested spot checks. It copies an explicit allowlist under `pilot-results/hr-aligned-20261129-3080/`; current aggregate downloads retain only `new_` measurements plus their identifiers and windows. Exact-byte `.csv.txt` aliases work with the existing server allowlist. `scientific_sources` and `files` in the current manifest record input and copied-file SHA-256 separately. Raw NPZ predictions remain in the scientific runs.
+
+Current entry points are the five-clip `results`, 43-clip `development`, 25-coordinate `recovery`, 40-clip `validation`, and 40-clip `evaluation` reanalysis. Each baseline clip binds video, decoded frame, curve and diagnostics. The H/R selector binds an event and box source to its four-group video, N/H/R curves, current-frame IoU, 8/20/30 checkpoints and provenance. N is separately represented by its saved uncorrected trajectory; it is not a fifth prediction panel in the four-group video.
+
+The handbook retains synthetic metric labs and reading progress; its empirical examples now use the current baseline viewer and formal five-step-refresh B0. The old first-frame-only teaching run and previous result assets remain offline. Previous root HTML/source-reading views were copied unchanged to `history/pre-aligned-20261129/` before replacement; these are offline snapshots whose assets remain relative to the original output root. Old auxiliary result entry pages explain their retirement and link the current release.
+
+Evaluation coordinates were already inspected and must be described as reanalysis, not a new blind held-out confirmation. Autonomous ByteTrack low-score matching and SAM five-step refresh remain enabled. The external t0 correction gate is separately fixed at score ≥ 0.25 and box IoU ≥ 0.30.
+
+The subsequently approved `supplement-aligned-20261129-3080` measurements are now imported from `website-data.json`, after checking every artifact/source SHA-256 against its passed `verification.json`. A regular import or render-only refresh also imports this exact sibling supplement when present. Bilingual `costs.html` documents independent YOLO AP/PR curves, three-pass online system speed and allocated/reserved peaks, and the 48-condition/144-operation correction study. AP is framewise COCO box/mask AP, not video-level VIS AP. Formal system timing uses online YOLO; local correction timing uses caches and includes co-scheduled SAM prompts/preflight. Whole t0, specified correction and first following step have separate boundaries. Allocated/reserved peaks do not describe whole-device VRAM. Cached main-run job durations remain run records rather than formal speed measurements.
+
+The build writes `current-results/public-files.json`. For a current site, `learning.serve` serves only these files and fails closed on a missing/corrupt catalog. This blocks direct access to old root `summary.json`, JSONL logs, videos, old result manifests, historical HTML and obsolete downloads while retaining their local bytes. Current media still supports byte ranges. Restart the existing preview process after changing server code, keeping its existing host/port/run; no firewall or network-permission change is needed.
+
+Presentation tests: set `CS550_SITE_OUTPUT` to the local output, then run `python -m pytest learning/tests -q`. They use static fixtures, saved evidence and JavaScript media mocks; they do not launch experiments. Historical evidence tests read archived presentation HTML once a current marker exists.
+
+### Historical long-window recovery follow-up
 
 `recovery.html` / `recovery.en.html` retain the reviewed eight-step H/R pilot.
 `recovery-long.html` / `recovery-long.en.html` follow the same rider/cat events
@@ -307,3 +344,12 @@ agreement with saved curves. It validates before copying an allowlist into
 different archived evidence. CSVs use exact-byte `.csv.txt` aliases with CSV
 download names because the existing server does not serve `.csv`. No new server,
 model inference, cloud deployment or Git synchronization is involved.
+
+
+## Reading corrections and evidence synthesis, 28 November 2026
+
+The shared `protocol.py` explains complete native N, offline GT selection, replay and prefix verification, isolated H/R states, one correction, native follow-up and GT scoring. `experiments` leads with definitions and the separate roles of box coordinates, candidate choice and old-ID routing. `program` distinguishes automatic-baseline GT scoring from controlled GT-assisted intervention and links current source functions. Batch results retain inference-time source snapshots separately.
+
+The home evidence summary reads imported development, validation and held-out metrics independently and links claims to VH01, VH03, EF01 and EC02. Event tables display N/H/R, H−N and R−H computed from saved counts. For higher-is-better readouts, positive R−H favors reset. The math page uses the same direction. The teaching dog case distinguishes logged detections/output IDs from lifecycle deletion inferred from the buffer rule. Formal B0 periodic prompts and teaching first-frame prompts are identified separately.
+
+The local `evidence-review/` contains byte-identical copies of the 23 November baseline CSV, 30-step pair index, cache audit and provenance. CSV filenames end in `.txt` for the existing preview server. Its 138 rows are paired readouts, not independent events. All 106 referenced source hashes were checked before copying. A normal website refresh reads the imported resources; source-only previews advertise unavailable media. AP and formal compute-cost measurements remain pending. The 1660 SUPER 39-video report is identified separately from the 3080 complete 40-video results.

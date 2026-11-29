@@ -31,6 +31,11 @@ def compare(first, second):
         assert json.loads((p / "recovery.json").read_text()) == json.loads(
             (q / "recovery.json").read_text()
         )
+        if left.get("baseline_configuration", {}).get("expire_before_association"):
+            assert x["prefix_target_sha256"] == y["prefix_target_sha256"]
+            assert json.loads((p / "state-trace.json").read_text()) == json.loads(
+                (q / "state-trace.json").read_text()
+            ), f"Repeated state, prompt or lifecycle trace differs: {key}"
         aa, bb = load_predictions(p), load_predictions(q)
         assert len(aa) == len(bb)
         for expected, actual in zip(aa, bb):

@@ -180,3 +180,34 @@ def test_network_mode_only_serves_selected_run_and_no_backups(tmp_path):
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
+
+
+def test_current_catalog_blocks_old_json_media_and_downloads_without_deleting(tmp_path):
+    import json
+    run=tmp_path/'selected-run';run.mkdir()
+    (run/'current-results').mkdir()
+    (run/'current-results/manifest.json').write_text('{}')
+    catalog=run/'current-results/public-files.json'
+    catalog.write_text(json.dumps({'release':'hr-aligned-20261129-3080','files':['index.html','current.mp4']}))
+    (run/'index.html').write_text('current release')
+    (run/'current.mp4').write_bytes(b'0123456789')
+    for name in ('summary.json','comparison.mp4','old-download.zip'):
+        (run/name).write_bytes(b'preserved historical artifact')
+    server=create_server(tmp_path,0,allowed_run='selected-run')
+    thread=Thread(target=server.serve_forever,daemon=True);thread.start()
+    base=f'http://127.0.0.1:{server.server_address[1]}/{PUBLIC_SLUG}/'
+    try:
+        with urlopen(base+'index.html') as response:assert response.status==200
+        with urlopen(Request(base+'current.mp4',headers={'Range':'bytes=2-5'})) as response:
+            assert response.status==206 and response.read()==b'2345'
+        for name in ('summary.json','comparison.mp4','old-download.zip'):
+            for method in ('GET','HEAD'):
+                with pytest.raises(HTTPError) as error:urlopen(Request(base+name,method=method))
+                assert error.value.code==403
+            assert (run/name).read_bytes()==b'preserved historical artifact'
+        # Missing or corrupt catalog must not silently expose the old output root.
+        catalog.write_text('invalid json')
+        with pytest.raises(HTTPError) as error:urlopen(base+'index.html')
+        assert error.value.code==403
+    finally:
+        server.shutdown();server.server_close();thread.join(timeout=2)

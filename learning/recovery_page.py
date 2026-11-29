@@ -13,6 +13,7 @@ import re
 import shutil
 
 from .navigation import decorate_page
+from .video_player import player
 from .study import WEB, link, pick, section
 
 PAGES = ("recovery.html", "recovery.en.html")
@@ -337,7 +338,9 @@ def case_content(data, event, language, output=None):
                 "上排原图／指定 GT，中排 A-H／A-R，下排 B-H／B-R。只显示指定 ID，不是全画面误检清理结果。5 fps 仅为浏览速度。",
                 "Top: RGB/designated GT; middle: A-H/A-R; bottom: B-H/B-R. Only the designated ID is shown, not whole-frame FP cleanup. Five fps is browsing speed only.",
             )
-            + f'</p><video id="video-{tag}" controls preload="none" poster="{prefix}-step{base_frame+1}.png" src="{prefix}-four-groups.mp4"></video></details>'
+            + '</p>'
+            + player(f'<video id="video-{tag}" controls preload="none" poster="{prefix}-step{base_frame+1}.png" src="{prefix}-four-groups.mp4"></video>', language)
+            + '</details>'
         )
         text += f'<details id="last-{tag}"><summary>{t("查看观察窗口末帧", "Inspect the last observation step")}</summary><img loading="lazy" src="{prefix}-step{base_frame+data["configuration"]["window"]}.png" alt="{t("四组观察窗口末帧", "Last observation step for four groups")}"></details></details>'
     if rider:
