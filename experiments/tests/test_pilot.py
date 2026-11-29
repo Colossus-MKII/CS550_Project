@@ -228,3 +228,33 @@ def test_sam_matched_refresh_keeps_external_id(tmp_path):
     assert [f[0].identity for f in frames] == [1, 1, 1]
     assert events[2]["actions"][0]["action"] == "refresh"
     assert fake.commits == 2
+
+
+@pytest.mark.parametrize("paired", [False, True], ids=["automatic", "recovery"])
+def test_sam_pilot_capacity_and_uncapped_discovery(tmp_path, paired):
+    from tracking_lab.recovery_engines import SamEngine
+
+    video = VideoInput(1, (tmp_path / "0.png", tmp_path / "1.png"), 20, 20)
+    detections = []
+    for i in range(35):
+        mask = np.zeros((20, 20), dtype=bool)
+        row, column = divmod(i, 7)
+        y, x = 2 * row, 2 * column
+        mask[y : y + 2, x : x + 2] = True
+        detections.append(Instance(i, "person", mask_box(mask), mask, 0.9))
+    frames = [detections[:32], detections]
+    config = {**CONFIG, "discovery_interval": 1}
+
+    def predict(settings):
+        if paired:
+            engine = SamEngine(FakeSAM(), video, settings)
+            return [engine.step(t, frame)[0] for t, frame in enumerate(frames)]
+        return run_sam(FakeSAM(), video, frames, settings)[0]
+
+    with pytest.raises(RuntimeError, match="(?i)budget"):
+        predict(config)
+    results = predict({**config, "sam_max_active_targets": None})
+    for expected, actual in zip(frames, results):
+        assert [o.identity for o in actual] == list(range(1, len(expected) + 1))
+        for det, target in zip(expected, actual):
+            np.testing.assert_array_equal(target.mask, det.mask)

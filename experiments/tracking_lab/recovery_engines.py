@@ -330,6 +330,7 @@ class SamEngine:
                     }
                 )
                 actions.append({"action": "refresh", "id": target.identity})
+            target_limit = config.get("sam_max_active_targets", 32)
             for di in unmatched:
                 det = observations[di]
                 if any(
@@ -338,7 +339,7 @@ class SamEngine:
                     for target in self.targets.values()
                 ):
                     continue
-                if len(self.targets) >= 32:
+                if target_limit is not None and len(self.targets) >= target_limit:
                     raise RuntimeError("Target budget exceeded")
                 key = self.next_id
                 self.next_id += 1

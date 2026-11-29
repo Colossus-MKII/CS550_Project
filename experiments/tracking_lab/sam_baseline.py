@@ -101,6 +101,7 @@ def run_sam(predictor, video, detections, config):
 
 def _run_sam(predictor, video, detections, config):
     state, loader = init_png_state(predictor, video)
+    target_limit = config.get("sam_max_active_targets", 32)
     targets = {}
     next_id = 1
     frames = []
@@ -151,7 +152,7 @@ def _run_sam(predictor, video, detections, config):
                         {"action": "suppress_duplicate", "detector_index": det.identity}
                     )
                     continue
-                if len(targets) >= 32:
+                if target_limit is not None and len(targets) >= target_limit:
                     raise RuntimeError(
                         "Pilot target budget exceeded; fail rather than silently truncate"
                     )
