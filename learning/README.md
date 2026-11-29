@@ -12,7 +12,7 @@ bash learning/setup_mac.sh python3.12
 # YOLO boxes/masks and ByteTrack IDs from the same dog clip.
 .venv/bin/python -m learning.run --lesson yolo --device mps --max-frames 8 --max-side 320 --open
 
-# SAM 2.1 propagation, initialized by a first-frame detector box.
+# Short check of SAM 2.1 with automatic detector box prompts.
 .venv/bin/python -m learning.run --lesson sam2 --device mps --max-frames 3 --max-side 320 --max-objects 1 --open
 ```
 
@@ -20,7 +20,55 @@ The setup creates/reuses the project `.venv`, installs the pinned dependencies i
 
 The downloader fetches only YOLO11s-seg, SAM 2.1 Hiera Tiny, and `01_dog.mp4` by default (about 178 MB total). It checks the recorded byte counts and SHA-256 hashes, skips verified files, and publishes each verified download with an atomic rename. It never rewrites the manifest or silently replaces a corrupt existing file. Use `--check` for verification without network access, `--all-videos` for the other four demo clips, or explicitly `--replace-corrupt` to replace an invalid local asset.
 
-`--device auto` prefers CUDA, then Apple MPS, then CPU. For the Mac lessons, MPS uses FP32 without autocast, synchronous frame loading, and CPU video offload; SAM state stays on MPS. The pinned SAM implementation's cached memory requires macOS 14 or newer on MPS. Unsupported MPS operations may fall back to CPU; the runner enables `PYTORCH_ENABLE_MPS_FALLBACK=1` before importing Torch unless you explicitly override it. MPS support is preliminary and can produce different results from CUDA. For a CPU-only check, replace `--device mps` with `--device cpu` and keep SAM to a few frames. After both short runs succeed, try `--lesson all --max-frames 30 --max-objects 1 --open` for the combined comparison.
+`--device auto` prefers CUDA, then Apple MPS, then CPU. For the Mac lessons, MPS uses FP32 without autocast, synchronous frame loading, and CPU video offload; SAM state stays on MPS. The pinned SAM implementation's cached memory requires macOS 14 or newer on MPS. Unsupported MPS operations may fall back to CPU; the runner enables `PYTORCH_ENABLE_MPS_FALLBACK=1` before importing Torch unless you explicitly override it. MPS support is preliminary and can produce different results from CUDA. For a CPU-only check, replace `--device mps` with `--device cpu` and keep SAM to a few frames. After both short runs succeed, try `--lesson all --max-frames 30 --open` for the combined comparison.
+
+SAM now defaults to **`--sam-mode auto`**. It propagates existing masks and uses periodic YOLO boxes to refresh matched targets and discover new targets, including objects that enter after the first frame. Class labels and box overlap determine association; SAM assigns its own IDs. Same-class SAM masks with IoU at least 0.8 are treated as duplicate slots: the freshest detector-supported slot wins, with detector confidence breaking ties. YOLO segmentation masks and ByteTrack IDs are never sent to SAM. With `--lesson all`, the SAM branch reuses the current run's detector observations; a SAM-only run performs detection on the scheduled frames.
+
+| Automatic SAM option | Default | Meaning |
+| --- | --- | --- |
+| `--sam-interval` | `5` | Discover/refresh on prepared frames 0, 5, 10, and so on |
+| `--sam-prompt-conf` | `0.25` | Minimum detector confidence for a SAM box prompt; `--classes` and `--conf` also filter detector candidates |
+| `--sam-match-iou` | `0.3` | Minimum box IoU for one-to-one, same-class association with an active target |
+| `--sam-retention` | `30` | Retire a target after more than 30 prepared frames without a matched detection |
+| `--sam-memory-frames` | `4` | Maximum correction frames attended by automatic SAM (minimum 2), alongside its recent propagation memory |
+| `--max-objects` | `0` | No active-target budget: include all accepted targets; a positive value caps active targets |
+
+“All accepted targets” still depends on the selected classes, detector confidence and duplicate suppression. It does not guarantee detection or segmentation of every object. The wrapper has no appearance re-identification; missed boxes, incorrect masks, occlusion or long absences can still break identity continuity. Its lifecycle decisions are saved in `sam2_events.jsonl`.
+
+The correction-attention limit prevents periodic prompts from expanding the attention sequence indefinitely. It limits attended correction frames, not the number of targets. This local-demo setting is recorded in the run summary and does not change the formal experiment configuration.
+
+Use **`--sam-mode prompted`** for the original first-frame-only lesson. It initializes from first-frame detector boxes and then propagates without periodic discovery or refresh. `--box` and `--pick-box` always select this prompted mode, even when `--sam-mode auto` is specified. The short SAM check above explicitly caps its targets at one; the CLI default is `--max-objects 0`.
+
+To process the entire dog clip with YOLO, ByteTrack, and SAM 2.1:
+
+```bash
+.venv/bin/python -m learning.run --lesson all --device mps \
+  --video data/pilot/videos/01_dog.mp4 --classes dog \
+  --sam-mode auto --max-objects 0 --full-video --open
+```
+
+The source contains 289 frames at `30000/1001` FPS (about 29.97 FPS), so its playback duration is about **9.643 seconds**. The earlier 90-frame preview covered only `90 / 29.97 ≈ 3.003` seconds. `--max-frames` controls how many consecutive source frames are processed; the output keeps the source playback frame rate. Inference speed affects the time needed to generate the video, not its playback duration.
+
+Without either length option, the runner keeps the short 60-frame default. Use `--full-video` to read to the end, or a positive `--max-frames N` for an explicit limit, including values above 180; these options cannot be combined. With `--start-frame N`, full-video mode processes from that source frame through the end.
+
+For the dog clip, use `--classes dog`: a `--classes car` filter excludes dog detections and their automatic SAM box prompts. Use `--lesson all` for both YOLO and SAM; `--lesson yolo` runs the YOLO/ByteTrack lessons only. If the dog appears unsegmented, check which output you opened:
+
+| Output file | What it shows |
+| --- | --- |
+| `source.mp4` | Input clip without prediction overlays |
+| `01_boxes.mp4` | YOLO boxes; segmentation masks are hidden |
+| `02_masks.mp4` | YOLO segmentation masks |
+| `03_bytetrack.mp4` | YOLO masks with ByteTrack IDs |
+| `04_sam2.mp4` | SAM 2.1 segmentation masks |
+| `comparison.mp4` | Combined view of the four lessons |
+
+After the full `--lesson all` run completes, replace `YOUR_RUN_FOLDER` with its printed output-folder name and open the segmentation videos directly on macOS:
+
+```bash
+dog_demo_run="outputs/learning/YOUR_RUN_FOLDER"
+open "$dog_demo_run/02_masks.mp4"
+open "$dog_demo_run/04_sam2.mp4"
+```
 
 Every demo creates a new folder under `outputs/learning/`. Open the generated report directly and choose **Learn** to see the videos. To serve a run, replace `YOUR_RUN_FOLDER` with the folder name printed by the runner:
 
@@ -80,7 +128,7 @@ This is a **local-only teaching workflow**, not the project's final evaluation c
 | 1. Boxes | 目标在哪里、是什么类别？ | YOLO11s-seg detection output, with masks hidden |
 | 2. Masks | 哪些像素属于目标？ | The **same** YOLO prediction, with masks shown |
 | 3. IDs | 这一帧与上一帧是不是同一目标？ | YOLO masks + ByteTrack box association |
-| 4. Propagation | 给定目标后，能否持续描出它？ | SAM 2.1 Hiera Tiny with first-frame box prompts |
+| 4. Propagation | 自动发现目标后，能否持续描出并刷新它？ | SAM 2.1 Hiera Tiny with periodic detector box prompts; optional first-frame-only prompted mode |
 
 先看生成的 `handbook.html`，播放四格对比，暂停/逐帧检查，然后阅读各课代码。YOLO 不是“只识别运动”的算法：静止物体也可以被检测。ByteTrack 不生成掩码，也不需要新的分割权重。SAM 的类别标签来自初始化提示，不是它自己识别的类别。
 
@@ -110,7 +158,7 @@ To update an **existing** run's page without loading a model or modifying its vi
 .venv/Scripts/python.exe -m learning.report --output outputs/learning/20261011-095748-9d89fd
 ```
 
-Replace the final directory with the actual run to refresh. This command preserves previous pages as `index.before-refresh-<timestamp>.html` and, when present, `index.en.before-refresh-<timestamp>.html`. It regenerates both editions and copies only the four allowlisted learning source files into `code/*.py.txt`. These are report-generation-time snapshots, not a claim of immutable original-run provenance. Original `summary.json`, videos, prompts and JSONL measurements remain unchanged. `learning/web/tutorial.html`, `tutorial.en.html`, `tutorial.css` and `tutorial.js` are the editable report sources; keep chapter IDs, controls and template placeholders aligned between the two HTML templates. CSS, JS and prediction records are embedded in each generated page so it also works through `file://` without fetching an API.
+Replace the final directory with the actual run to refresh. This command preserves previous pages as `index.before-refresh-<timestamp>.html` and, when present, `index.en.before-refresh-<timestamp>.html`. It regenerates both editions and copies the five allowlisted learning source files (`yolo_lessons.py`, `sam2_lesson.py`, `sam_auto.py`, `common.py`, and `run.py`) into `code/*.py.txt`. These are report-generation-time snapshots, not a claim of immutable original-run provenance. Original `summary.json`, videos, prompts and JSONL measurements remain unchanged. `learning/web/tutorial.html`, `tutorial.en.html`, `tutorial.css` and `tutorial.js` are the editable report sources; keep chapter IDs, controls and template placeholders aligned between the two HTML templates. CSS, JS and prediction records are embedded in each generated page so it also works through `file://` without fetching an API.
 
 The synthetic metric calculations deliberately cover only one ground-truth object, perfect masks on present predictions and no extra detections. They are **not a replacement for TrackEval**. The actual-video inspector reports predictions, not accuracy scores; demo videos have no ground truth.
 
@@ -122,7 +170,7 @@ From the repository root (`CS550_Project`), after setup:
 powershell -ExecutionPolicy Bypass -File learning/start.ps1
 ```
 
-Default: dog video, first 60 consecutive frames, maximum source side 640, CUDA when available, and up to two SAM objects. Every run creates a **new** folder under `outputs/learning/`; existing results are not overwritten. The HTML report opens in your browser. `-NoOpen` keeps it closed.
+Default: dog video, first 60 consecutive frames, maximum source side 640, CUDA when available, and automatic SAM discovery/refresh with all accepted targets (`--max-objects 0`). Every run creates a **new** folder under `outputs/learning/`; existing results are not overwritten. The HTML report opens in your browser. `-NoOpen` keeps it closed.
 
 You may also preview in the in-app browser with `.venv/Scripts/python.exe -m learning.serve`, then open `http://127.0.0.1:8765/<run-folder>/index.html`. By default this server binds only to loopback, serves only learning outputs, supports MP4 seeking, and stops with Ctrl+C. A plain `python -m http.server` may play the video but fail to seek in some browsers because it lacks byte-range responses. No server is needed when opening `index.html` directly in a desktop browser.
 
@@ -165,7 +213,7 @@ Manually select an unfamiliar object for SAM (drag a box, then press Enter; Esc 
 .venv/Scripts/python.exe -m learning.run --lesson sam2 --video data/pilot/videos/03_blocks.mp4 --pick-box --open
 ```
 
-This is useful for showing that SAM can segment a prompted object outside the detector's target categories. It is **not** an automatic benchmark configuration. Manual coordinates are also supported with `--box X1 Y1 X2 Y2`, in pixels of the **resized** first frame. Labels become `selected object`, not an invented semantic category.
+This selects first-frame-only prompted mode and is useful for showing that SAM can segment a prompted object outside the detector's target categories. It is **not** an automatic benchmark configuration. Manual coordinates are also supported with `--box X1 Y1 X2 Y2`, in pixels of the **resized** first frame. Labels become `selected object`, not an invented semantic category.
 
 Explore one variable at a time:
 
@@ -176,6 +224,9 @@ Explore one variable at a time:
 # Compare a stricter detector threshold against the default 0.1.
 # This also changes which low-score candidates ByteTrack can recover.
 .venv/Scripts/python.exe -m learning.run --conf 0.5 --open
+
+# Reproduce the legacy lesson: first-frame detector boxes, then propagation only.
+.venv/Scripts/python.exe -m learning.run --lesson sam2 --sam-mode prompted --max-objects 1 --open
 
 # A later segment of the SAME video; local source frame 30 becomes lesson frame 0.
 .venv/Scripts/python.exe -m learning.run --start-frame 30 --max-frames 60 --open
@@ -206,9 +257,10 @@ If models or demo videos are missing, use the existing `tools/download_project_r
 ## Read the code in this order
 
 1. `yolo_lessons.py`: `detector.predict()` produces boxes and masks; `tracker.track(..., persist=True, tracker="bytetrack.yaml")` associates IDs. Two YOLO instances prevent tracker state contaminating the plain prediction lesson. This uses more memory than an optimized single-pipeline experiment.
-2. `sam2_lesson.py`: `init_state()` → `add_new_points_or_box()` → `propagate_in_video()`. The caller supplies object IDs; binary masks use `logits > 0`. Video/state CPU offload and BF16 on CUDA reduce VRAM demands but still consume system RAM.
-3. `run.py`: connects lessons and validates resources/arguments. It deliberately accepts only local video files.
-4. `common.py` and `report.py`: video decoding, mask overlays, H.264 output and the offline HTML study page. There is no network server or cloud inference requirement.
+2. `sam_auto.py`: the default detector-assisted SAM wrapper. It associates same-class boxes, adds or refreshes prompts, retires unmatched targets, and logs its own identities and lifecycle decisions. `collect_sam_observations()` in `yolo_lessons.py` supplies detector boxes without tracker IDs or YOLO masks.
+3. `sam2_lesson.py`: the optional first-frame-only prompted lesson: `init_state()` → `add_new_points_or_box()` → `propagate_in_video()`. The caller supplies object IDs; binary masks use `logits > 0`. Both SAM modes use CPU video offload; CUDA also uses state offload and BF16 autocast, while MPS keeps state on the accelerator and runs in FP32.
+4. `run.py`: connects lessons and validates resources/arguments. It deliberately accepts only local video files.
+5. `common.py`: video decoding, mask overlays and H.264 output. `report.py` builds the offline HTML study page. There is no network server or cloud inference requirement.
 
 ## What is saved?
 
@@ -249,20 +301,22 @@ Each run contains:
 - `comparison.mp4`: synchronized four-panel view (same frame in each panel).
 - `01_boxes.mp4`, `02_masks.mp4`, `03_bytetrack.mp4`, `04_sam2.mp4`: executed lesson videos. Missing lessons are clearly marked.
 - `source.mp4`, `frames/`: the exact resized/JPEG-decoded input shared across models; audio is omitted.
-- `sam2_prompt.jpg`, `sam2_prompts.json`: inspect exactly how objects entered SAM.
+- `sam2_prompt.jpg`, `sam2_prompts.json`: first-frame SAM box prompts, if any. Objects discovered later appear in the automatic-mode event log.
+- `sam_detector_observations.json`: automatic-mode detector boxes, confidence scores, frame schedule and observation source; excludes ByteTrack IDs and YOLO masks.
+- `sam2_events.jsonl`: automatic-mode per-frame discovery, refresh, retirement, duplicate suppression and target-budget decisions, with active/output IDs.
 - `yolo_records.jsonl`, `sam2_records.jsonl`: per-frame boxes/classes/IDs or mask areas. These are educational logs, **not complete benchmark mask submissions**.
-- Three sample binary masks per SAM object (first/middle/last frame), plus preview images.
+- Sample binary masks at the first/middle/last clip frames for SAM targets active at those frames, plus preview images.
 - `summary.json`: source, parameters, versions, hashes, diagnostic timing and allocated GPU memory. Failed runs keep their status and error.
 - `environment.txt`: installed-package snapshot.
 
-YOLO-only and SAM-only runs are supported. Automatic SAM initialization with no first-frame detection produces a **partial** report, not fabricated tracking output; select an object manually or choose a different clip/category. Real inference errors return a nonzero exit code.
+YOLO-only and SAM-only runs are supported. In automatic mode, an empty first frame does not prevent discovery on later scheduled frames. Frames without a segmented accepted target remain unsegmented; inspect detector observations and event logs if a target is missing. In prompted mode, no first-frame target produces a **partial** report; select an object manually or choose a different clip/category. Real inference errors return a nonzero exit code.
 
 ## Important scientific boundaries
 
 - No ground-truth annotations are available for these demo videos. Do not report HOTA, IDF1, segmentation accuracy, or a model ranking from them. Mask IoU helpers/tests use toy masks only.
-- The four-grid comparison is **pedagogical**, not a fair full-system benchmark: SAM gets at most the first-frame top-scoring objects, while YOLO/ByteTrack can discover later objects. IDs in the two methods are independent and are not expected to match numerically.
-- This SAM lesson has **no periodic discovery, detection-to-track association, prompt refresh, retirement, or long-term re-identification**. Those are implementation tasks for the proposal's automatic pipeline, not hidden built-in SAM features.
-- Frame loading is not future-prompt leakage: all prompts here are on frame 0 and propagation is forward-only. No future-frame prompts or annotations are supplied.
+- The four-grid comparison is **pedagogical**, not a fair full-system benchmark. Automatic SAM uses periodic detector boxes and its own association/lifecycle rules; prompted mode only uses first-frame boxes. IDs in SAM and ByteTrack are independent and are not expected to match numerically.
+- Periodic discovery, same-class IoU association, prompt refresh and retirement belong to the local `sam_auto.py` wrapper. They are not hidden built-in SAM features. The wrapper has no appearance re-identification and does not guarantee identity continuity or coverage of every object. It does not replace the scientific CUDA/BF16 protocol or its evaluation.
+- Frame loading is not future-prompt leakage: automatic mode supplies detector prompts only at the current scheduled frame; prompted mode supplies them only at frame 0. Propagation is forward-only. No future-frame prompts or ground-truth annotations are supplied.
 - The player uses the **source video frame rate**, not measured inference FPS. Per-model times include cold start and have different boundaries, so the report deliberately avoids a performance leaderboard. Peak PyTorch allocated memory is not total VRAM usage.
 - Frames are downscaled (never upscaled), dimensions rounded to even values, and encoded as JPEG quality 95 once for every method. YOLO then uses `--imgsz`; SAM keeps its configured 1024 internal encoder size. This is not a claim of equal internal resolution.
 - The small SAM 2.1 checkpoint is a model-size variant, not a separate lesson/model task. Tiny is the proposal's core version.

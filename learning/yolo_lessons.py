@@ -1,9 +1,11 @@
 """Lessons 1-3: one frame's boxes/masks, then cross-frame ByteTrack identities."""
 from contextlib import ExitStack
 import json
+import math
+from pathlib import Path
 import time
 
-from .common import VideoWriter, label_frame, read_frame
+from .common import VideoWriter, label_frame, read_frame, write_json
 
 
 def serialize_result(result, with_ids=False):
@@ -21,10 +23,114 @@ def serialize_result(result, with_ids=False):
 
 def select_prompts(detections, max_objects):
     """Top-scoring first-frame boxes only; class labels come from YOLO, never SAM."""
-    candidates = sorted(detections, key=lambda row: row["confidence"], reverse=True)[:max_objects]
+    if max_objects < 0:
+        raise ValueError("max_objects must be nonnegative; 0 includes all detected objects.")
+    candidates = sorted(detections, key=lambda row: row["confidence"], reverse=True)
+    if max_objects:
+        candidates = candidates[:max_objects]
     return [{"object_id": i + 1, "label": row["class_name"], "box_xyxy": row["box_xyxy"],
              "confidence": row["confidence"], "frame": 0, "source": "YOLO first-frame box"}
             for i, row in enumerate(candidates)]
+
+
+def _sam_detections(detections, confidence, requested_classes):
+    """Copy detector box observations; tracker IDs and masks never enter SAM."""
+    observations = []
+    for row in detections:
+        try:
+            class_id, class_name = row["class_id"], row["class_name"]
+            score = float(row["confidence"])
+            box = [float(value) for value in row["box_xyxy"]]
+            if (type(class_id) is not int or class_id < 0
+                    or not isinstance(class_name, str) or not class_name
+                    or not math.isfinite(score) or not 0 <= score <= 1
+                    or len(box) != 4 or not all(math.isfinite(value) for value in box)
+                    or not (box[0] < box[2] and box[1] < box[3])):
+                raise ValueError
+        except (KeyError, TypeError, ValueError, OverflowError) as error:
+            raise ValueError("Invalid YOLO box observation for SAM.") from error
+        if score >= confidence and (requested_classes is None or class_name in requested_classes):
+            observations.append({"class_id": class_id, "class_name": class_name,
+                                 "confidence": score, "box_xyxy": box})
+    return observations
+
+
+def collect_sam_observations(paths, output, args, device, checkpoint):
+    """Collect periodic detector boxes, reusing this run's complete YOLO log.
+
+    SAM owns its identities and masks. This function supplies only detector
+    classes, confidence scores and box prompts at prepared-clip frame indexes.
+    Heavy model imports are needed only when no current-run detector log exists.
+    """
+    interval = getattr(args, "sam_interval", 5)
+    confidence = getattr(args, "sam_prompt_conf", 0.25)
+    if type(interval) is not int or interval < 1:
+        raise ValueError("SAM detector interval must be a positive integer.")
+    if not math.isfinite(confidence) or not 0 <= confidence <= 1:
+        raise ValueError("SAM prompt confidence must be between 0 and 1.")
+    requested = None if args.classes == "all" else {
+        name.strip() for name in args.classes.split(",")
+    }
+    output = Path(output)
+    scheduled = range(0, len(paths), interval)
+    observations = {}
+    cached = output / "yolo_records.jsonl"
+    if cached.is_file():
+        frame_count = 0
+        with cached.open(encoding="utf-8") as handle:
+            for index, line in enumerate(handle):
+                try:
+                    record = json.loads(line)
+                    if (not isinstance(record, dict) or type(record.get("frame")) is not int
+                            or record["frame"] != index or index >= len(paths)
+                            or not isinstance(record.get("detections"), list)):
+                        raise ValueError
+                except (TypeError, ValueError) as error:
+                    raise ValueError(
+                        "The current run's YOLO log must cover every prepared frame once, in order."
+                    ) from error
+                if index % interval == 0:
+                    observations[index] = _sam_detections(record["detections"], confidence, requested)
+                frame_count += 1
+        if frame_count != len(paths):
+            raise ValueError("The current run's YOLO log does not cover every prepared frame.")
+        source = "current-run yolo_records.jsonl detections (ByteTrack identities excluded)"
+    else:
+        from ultralytics import YOLO
+        import torch
+
+        model = YOLO(str(checkpoint))
+        try:
+            names = {name: int(index) for index, name in model.names.items()}
+            if requested is not None and requested - names.keys():
+                raise ValueError(f"Unknown YOLO class names: {sorted(requested - names.keys())}")
+            classes = None if requested is None else [names[name] for name in sorted(requested)]
+            for index in scheduled:
+                result = model.predict(
+                    read_frame(paths[index]), device=device, imgsz=args.imgsz, conf=args.conf,
+                    classes=classes, half=False, verbose=False, retina_masks=True,
+                )[0]
+                boxes = [] if result.boxes is None else [
+                    {"class_id": int(box.cls.item()), "class_name": result.names[int(box.cls.item())],
+                     "confidence": float(box.conf.item()), "box_xyxy": box.xyxy[0].tolist()}
+                    for box in result.boxes
+                ]
+                observations[index] = _sam_detections(boxes, confidence, requested)
+                del result
+        finally:
+            del model
+            if device.startswith("cuda"):
+                torch.cuda.empty_cache()
+            elif device == "mps":
+                torch.mps.empty_cache()
+        source = "scheduled YOLO predict on prepared JPEG frames (no tracker or YOLO mask prompts)"
+    write_json(output / "sam_detector_observations.json", {
+        "source": source, "detector_checkpoint": str(checkpoint),
+        "interval": interval, "prompt_confidence": confidence, "classes": args.classes,
+        "prepared_frame_count": len(paths), "scheduled_frames": list(scheduled),
+        "frames": observations,
+    })
+    return observations
 
 
 def run_yolo(paths, output, clip, args, device, checkpoint):

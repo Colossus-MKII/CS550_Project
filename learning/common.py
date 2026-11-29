@@ -32,8 +32,8 @@ def fit_size(width: int, height: int, max_side: int) -> tuple[int, int]:
     return max(2, int(width * scale) // 2 * 2), max(2, int(height * scale) // 2 * 2)
 
 
-def prepare_clip(source: Path, output: Path, limit: int, max_side: int, start: int):
-    """Keep consecutive frames and native FPS. JPEGs give SAM its official input form."""
+def prepare_clip(source: Path, output: Path, limit: int | None, max_side: int, start: int):
+    """Keep native FPS; a None limit decodes every frame through end of video."""
     capture = cv2.VideoCapture(str(source))
     if not capture.isOpened():
         raise ValueError(f"Cannot open local video: {source}")
@@ -50,7 +50,8 @@ def prepare_clip(source: Path, output: Path, limit: int, max_side: int, start: i
         for _ in range(start):
             if not capture.grab():
                 raise ValueError("--start-frame is beyond the video.")
-        for index in range(limit):
+        index = 0
+        while limit is None or index < limit:
             ok, frame = capture.read()
             if not ok:
                 break
@@ -60,6 +61,7 @@ def prepare_clip(source: Path, output: Path, limit: int, max_side: int, start: i
             if not cv2.imwrite(str(path), frame, [cv2.IMWRITE_JPEG_QUALITY, 95]):
                 raise OSError(f"Cannot write {path}")
             paths.append(path)
+            index += 1
     finally:
         capture.release()
     if not paths:

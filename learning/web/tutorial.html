@@ -36,7 +36,7 @@
   <p class="notice">演示视频无标准标注，不用于准确率评测或模型排名；指标交互区使用合成数据。</p>
   <h2>视频结果对照</h2><p>左上是 YOLO 框，右上是同次预测的 mask；左下增加 ByteTrack 的 ID，右下是 SAM 2.1 的提示传播。四格视频已经同步编码。</p>
   @@COMPARISON@@
-  <details><summary>演示设置与比较限制</summary><p>YOLO / ByteTrack 可以逐帧发现后来进入的目标；本学习版 SAM 只接收第一帧最多若干个提示（默认两个）。目标发现机制不同，不能把四格演示直接当成完整系统的公平比较。播放器按源视频帧率播放，也不代表各模型实际推理一样快。</p></details>
+  <details open><summary>SAM 模式与比较限制</summary><p>@@SAM_MODE_NOTICE@@</p><p>此本地演示不是受控的完整系统基准。按源视频帧率播放，不代表各模型实际推理一样快。</p></details>
   <h3>任务定义</h3><div class="table-wrap"><table><thead><tr><th>任务</th><th>它回答什么</th><th>两只狗的例子</th></tr></thead><tbody><tr><td>分类</td><td>是什么类别？</td><td>dog</td></tr><tr><td>目标检测</td><td>每个目标在哪里？</td><td>两个框、类别与置信度</td></tr><tr><td>实例分割</td><td>每个目标占哪些像素？</td><td>两张独立的 mask</td></tr><tr><td>跟踪</td><td>前后帧中哪个是同一个体？</td><td>狗 A 持续对应 ID 7，狗 B 对应 ID 8</td></tr><tr><td>运动检测</td><td>哪些区域相对背景发生变化？</td><td>可能含阴影，未必知道它是狗</td></tr></tbody></table></div>
   <p>本项目包含静止目标；运动检测不属于实验范围。</p>
 </section>
@@ -90,17 +90,17 @@
   <h2>4. SAM 2.1：提示式视频分割</h2>
   <p>本项目使用预训练的 SAM 2.1 Hiera Tiny。YOLO 检测预定义类别的目标；SAM 根据指定目标的空间提示生成并传播 mask，不直接输出类别名。</p>
   @@VIDEO_SAM@@
-  <h3>第一帧的提示从哪里来？</h3><p>本教程自动模式中，YOLO 提供第一帧目标框，程序为选中的目标分配编号，然后把框交给 SAM。手动模式也可以自行选框。此后向前传播时，没有每帧用 YOLO 重新提示。</p>@@PROMPT@@
+  <h3>提示从哪里来？</h3><p>检测辅助模式由 YOLO 提供框和类别，包装程序匹配已有目标、刷新提示并初始化新检测。首帧提示模式使用 YOLO 首帧框或手动框，之后不再获得检测器辅助。下图在可用时记录首帧提示。</p>@@PROMPT@@
   <p>提示可以是点、框或 mask；这里不是发送“dog”这个文字指令。视频上显示的 <code>dog</code> 标签由程序从初始化来源保存，<strong>不是 SAM 接口自己输出的类别名</strong>。</p>
   <h3>视觉记忆怎样工作？</h3><ol class="steps"><li><strong>读取当前画面。</strong>图像编码器提取空间、形状和纹理等视觉特征。</li><li><strong>参考历史记忆。</strong>记忆注意力将当前特征与提示帧、部分历史帧的目标相关信息联系起来。</li><li><strong>预测当前 mask。</strong>掩码解码器结合当前图像、提示与记忆，输出此刻的目标区域。</li><li><strong>更新记忆。</strong>把预测与视觉特征编码，供后续帧使用。</li></ol>
   <p>传播结合当前画面与历史视觉特征，不是简单平移上一帧 mask。记忆更新改变推理状态，不更新模型权重。</p>
   <div class="code-caption">① 加载配置和预训练权重。</div>@@CODE_SAM_LOAD@@
-  <div class="code-caption">② 建立视频状态，逐个提供第一帧目标，然后向后传播。</div>@@CODE_SAM_PROMPT@@
-  <p><code>obj_id</code> 是我们指定的目标编号；<code>offload_video_to_cpu</code> 和 <code>offload_state_to_cpu</code> 通过把数据放到主存降低显存压力，不意味着完全不用 GPU。本地实现还使用 BF16 推理，并关闭可选 CUDA 小洞清理扩展。</p>
+  <div class="code-caption">② 首帧提示模式示例：初始化目标并传播。检测辅助模式的调度见 <a href="code/sam_auto.py.txt">sam_auto.py</a>。</div>@@CODE_SAM_PROMPT@@
+  <p><code>obj_id</code> 是我们指定的目标编号。视频帧放在 CPU 主存；CUDA 还卸载跟踪状态，MPS 则把状态保留在加速器上。CUDA 推理使用 BF16 autocast，MPS 和 CPU 使用 FP32；上游缓存的记忆特征仍使用 BF16。可选 CUDA 小洞清理扩展已关闭。</p>
   <div class="code-caption">③ 从模型分数生成二值 mask。</div>@@CODE_SAM_MASK@@
   <p><code>logits</code> 不是百分比。以 0 为门槛选前景，对应 sigmoid 概率的 0.5 门槛；不是“只要置信度大于 0% 就选中”。</p>
-  <details open><summary>为什么 ID 一直是 2，也不能证明始终跟对了？</summary><p>SAM 的 ID 2 是目标槽位，由我们初始化。即使预测漂移到了另一只狗或背景，仍然可能输出 ID 2。必须检查该 ID 下的 mask 是否对应正确目标，而不是只看编号有没有变化。</p><p>在讨论过的狗视频中，第 90 帧目标 2 的 mask 为空；到第 106、119 帧又出现，并在最后的样例帧覆盖返回的狗。这是有用观察，但没有标准标注仍不能据此计算身份准确率。</p></details>
-  <details><summary>中途出现新目标怎么办？</summary><p>当前脚本只初始化第一帧目标。SAM 支持追加提示，但自动发现新目标需要额外逻辑。正式方案计划定期运行 YOLO，匹配旧目标、初始化新目标，并管理提示更新和失效轨迹。</p></details>
+  <details open><summary>为什么 ID 一直是 2，也不能证明始终跟对了？</summary><p>SAM 的 ID 2 是目标槽位，由我们初始化。即使预测漂移到了另一只狗或背景，仍然可能输出 ID 2。必须检查该 ID 下的 mask 是否对应正确目标，而不是只看编号有没有变化。</p><p>请用本次逐帧检查器和保存的掩码记录检查消失与恢复。恢复情况取决于提示和运行模式；没有标准标注，仍不能据此计算身份准确率。</p></details>
+  <details><summary>中途出现新目标怎么办？</summary><p>检测辅助模式周期检查新的 YOLO 观测，按同类别框重叠匹配旧目标，为未匹配检测提供提示，并在配置的未匹配时长后终止目标。首帧提示模式不会发现后续目标。两种模式均没有长期外观重识别模块；返回目标可能得到新编号。</p></details>
   <p class="small">数学展开：<a href="math.html#sam">提示编码、注意力与记忆</a>。</p>
   <button class="complete" data-complete="chapter-4" aria-pressed="false">标记已读</button>
 </section>

@@ -1,4 +1,4 @@
-"""Lesson 4: introduce up to two objects, then propagate their masks forward.
+"""Prompted lesson: introduce first-frame objects, then propagate their masks.
 
 This intentionally simple first-frame lesson is NOT the full proposal pipeline:
 there is no periodic discovery, refresh, association or track retirement here.

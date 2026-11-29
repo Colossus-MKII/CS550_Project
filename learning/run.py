@@ -31,7 +31,11 @@ def parser():
     p.add_argument("--check", action="store_true", help="Check local dependencies/GPU/resources without loading models")
     p.add_argument("--video", type=Path, default=ROOT / "data/pilot/videos/01_dog.mp4")
     p.add_argument("--lesson", choices=["all", "yolo", "sam2"], default="all")
-    p.add_argument("--max-frames", type=int, default=60, help="1-180 consecutive frames; keep first pilots short")
+    duration = p.add_mutually_exclusive_group()
+    duration.add_argument("--max-frames", type=int, default=60,
+                          help="Maximum consecutive frames (default: 60)")
+    duration.add_argument("--full-video", action="store_true",
+                          help="Process every remaining frame from --start-frame to the end")
     p.add_argument("--start-frame", type=int, default=0)
     p.add_argument("--max-side", type=int, default=640, help="Resize source frames, 128-1280; SAM encoder remains 1024")
     p.add_argument("--imgsz", type=int, default=640, help="YOLO inference size (multiple of 32)")
@@ -39,7 +43,20 @@ def parser():
                    help="auto prefers CUDA, then Apple Metal (MPS), then CPU")
     p.add_argument("--classes", default="person,dog,cat,horse,car", help="Comma-separated COCO class names, or all")
     p.add_argument("--conf", type=float, default=0.1, help="Low detection threshold preserves ByteTrack's low-score stage")
-    p.add_argument("--max-objects", type=int, default=2, help="1-4 first-frame SAM targets, highest confidence first")
+    p.add_argument("--max-objects", type=int, default=0,
+                   help="SAM target budget; 0 tracks all accepted targets (default)")
+    p.add_argument("--sam-mode", choices=["auto", "prompted"], default="auto",
+                   help="auto discovers/refreshes targets with YOLO; prompted uses first-frame boxes only")
+    p.add_argument("--sam-interval", type=int, default=5,
+                   help="Run SAM detector discovery/refresh every N frames (default: 5)")
+    p.add_argument("--sam-prompt-conf", type=float, default=0.25,
+                   help="Minimum YOLO confidence for automatic SAM prompts (default: 0.25)")
+    p.add_argument("--sam-match-iou", type=float, default=0.3,
+                   help="Same-class box IoU threshold for automatic SAM association")
+    p.add_argument("--sam-retention", type=int, default=30,
+                   help="Retain a SAM target for N frames without a matched detection")
+    p.add_argument("--sam-memory-frames", type=int, default=4,
+                   help="Maximum correction frames attended by automatic SAM (default: 4, minimum: 2)")
     prompt = p.add_mutually_exclusive_group()
     prompt.add_argument("--box", nargs=4, type=float, metavar=("X1", "Y1", "X2", "Y2"), help="Manual box on resized first frame")
     prompt.add_argument("--pick-box", action="store_true", help="Drag a box in an OpenCV window; Enter confirms, Esc cancels")
@@ -111,8 +128,14 @@ def execute(args):
         if missing:
             raise RuntimeError(f"Missing dependencies: {missing}. See learning/README.md for platform-specific setup.")
         return 0
-    if not 1 <= args.max_frames <= 180 or not 1 <= args.max_objects <= 4:
-        raise ValueError("Learning safety limits: --max-frames 1-180, --max-objects 1-4.")
+    if args.max_frames < 1 or args.max_objects < 0:
+        raise ValueError("Use a positive --max-frames value or --full-video, and --max-objects >= 0.")
+    if args.sam_interval < 1 or args.sam_retention < 1:
+        raise ValueError("Use positive --sam-interval and --sam-retention values.")
+    if args.sam_memory_frames < 2:
+        raise ValueError("Use --sam-memory-frames >= 2.")
+    if not 0 < args.sam_prompt_conf <= 1 or not 0 < args.sam_match_iou <= 1:
+        raise ValueError("Use --sam-prompt-conf and --sam-match-iou values in (0, 1].")
     if not 128 <= args.max_side <= 1280 or not 32 <= args.imgsz <= 1280 or args.imgsz % 32:
         raise ValueError("Use max-side 128-1280 and imgsz 32-1280 in multiples of 32.")
     if args.start_frame < 0 or not 0 < args.conf < 1:
@@ -135,7 +158,8 @@ def execute(args):
     print(f"Output: {output}\nDevice: {env['device_name']}", flush=True)
     started = time.perf_counter()
     try:
-        paths, clip = prepare_clip(source, output, args.max_frames, args.max_side, args.start_frame)
+        frame_limit = None if args.full_video else args.max_frames
+        paths, clip = prepare_clip(source, output, frame_limit, args.max_side, args.start_frame)
         summary["clip"] = clip
         with VideoWriter(output / "source.mp4", tuple(clip["size"]), clip["fps"]) as writer:
             for path in paths:
@@ -153,32 +177,52 @@ def execute(args):
             from .yolo_lessons import run_yolo
             prompts, summary["yolo"] = run_yolo(paths, output, clip, args, env["device"], yolo_path)
         if args.lesson in {"sam2", "all"}:
-            box = args.box
-            if args.pick_box:
-                print("Drag a box on the first frame; Enter confirms, Esc cancels.", flush=True)
-                x, y, w, h = cv2.selectROI("SAM prompt: drag box, Enter to confirm", read_frame(paths[0]), showCrosshair=True)
-                cv2.destroyAllWindows()
-                if not w or not h:
-                    raise ValueError("Manual prompt cancelled; no SAM inference was run.")
-                box = [x, y, x + w, y + h]
-            if box is not None:
-                prompts = [{"object_id": 1, "label": "selected object", "box_xyxy": validate_box(box, *clip["size"]),
-                            "frame": 0, "source": "manual learning prompt (NOT automatic evaluation)"}]
-            elif args.lesson == "sam2":
-                from .yolo_lessons import discover_first_frame
-                prompts = discover_first_frame(paths[0], args, env["device"], yolo_path)
-            if not prompts:
-                summary["sam2"] = {"status": "skipped", "reason": "No target in the first frame; use --pick-box or --classes all."}
-                summary["status"] = "partial"
-                print(summary["sam2"]["reason"], flush=True)
+            if args.sam_mode == "auto" and not (args.box or args.pick_box):
+                from .yolo_lessons import collect_sam_observations
+                from .sam_auto import run_sam2_auto
+                observations = collect_sam_observations(paths, output, args, env["device"], yolo_path)
+                print(f"SAM: detector-assisted discovery/refresh every {args.sam_interval} frames", flush=True)
+                summary["sam2"] = {"mode": "detector-assisted", "status": "running",
+                                   "discovery_interval": args.sam_interval, "max_objects": args.max_objects}
+                summary["sam2"] = run_sam2_auto(
+                    paths, output, clip, observations, env["device"], sam_path,
+                    max_objects=args.max_objects, match_iou=args.sam_match_iou,
+                    retention_frames=args.sam_retention, discovery_interval=args.sam_interval,
+                    prompt_conf=args.sam_prompt_conf,
+                    memory_frames=args.sam_memory_frames,
+                )
             else:
-                from .sam2_lesson import run_sam2
-                summary["sam2"] = run_sam2(paths, output, clip, prompts, env["device"], sam_path)
+                box = args.box
+                if args.pick_box:
+                    print("Drag a box on the first frame; Enter confirms, Esc cancels.", flush=True)
+                    x, y, w, h = cv2.selectROI("SAM prompt: drag box, Enter to confirm", read_frame(paths[0]), showCrosshair=True)
+                    cv2.destroyAllWindows()
+                    if not w or not h:
+                        raise ValueError("Manual prompt cancelled; no SAM inference was run.")
+                    box = [x, y, x + w, y + h]
+                if box is not None:
+                    prompts = [{"object_id": 1, "label": "selected object", "box_xyxy": validate_box(box, *clip["size"]),
+                                "frame": 0, "source": "manual learning prompt (NOT automatic evaluation)"}]
+                elif args.lesson == "sam2":
+                    from .yolo_lessons import discover_first_frame
+                    prompts = discover_first_frame(paths[0], args, env["device"], yolo_path)
+                if not prompts:
+                    summary["sam2"] = {"status": "skipped", "mode": "prompted",
+                                       "reason": "No target in the first frame; use --pick-box or --classes all."}
+                    summary["status"] = "partial"
+                    print(summary["sam2"]["reason"], flush=True)
+                else:
+                    from .sam2_lesson import run_sam2
+                    summary["sam2"] = {"mode": "prompted", "status": "running"}
+                    summary["sam2"] = run_sam2(paths, output, clip, prompts, env["device"], sam_path)
+                    summary["sam2"]["mode"] = "prompted"
         make_comparison(output, clip)
         if summary["status"] == "running":
             summary["status"] = "completed"
     except Exception as error:
         summary["status"] = "failed"
+        if summary.get("sam2", {}).get("status") == "running":
+            summary["sam2"]["status"] = "failed"
         summary["error"] = f"{type(error).__name__}: {error}"
         raise
     finally:
@@ -186,6 +230,16 @@ def execute(args):
         write_json(output / "summary.json", summary)
         write_report(output, summary)
         print(f"Report: {output / 'index.html'}", flush=True)
+        if summary["status"] in {"completed", "partial"}:
+            for label, filename in (
+                ("YOLO segmentation video", "02_masks.mp4"),
+                ("YOLO + ByteTrack video", "03_bytetrack.mp4"),
+                ("SAM 2.1 segmentation video", "04_sam2.mp4"),
+                ("Combined comparison video", "comparison.mp4"),
+            ):
+                path = output / filename
+                if path.is_file():
+                    print(f"{label}: {path}", flush=True)
     if args.open:
         import webbrowser
         webbrowser.open((output / "index.html").as_uri())

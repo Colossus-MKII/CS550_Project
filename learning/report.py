@@ -28,7 +28,7 @@ LESSONS = [
     ("01_boxes", "01 · YOLO：在哪里、是什么？", "逐帧预测目标框、类别和置信度。这里隐藏了掩码；用的是同一个 YOLO11s-seg 模型，不是另一个检测模型。", "框包含背景。物体不动也可以被检测；YOLO 不是运动检测器。数字置信度不是分割准确率。"),
     ("02_masks", "02 · YOLO segmentation：哪些像素属于它？", "把同一次 YOLO 预测中的像素掩码显示出来。它可以在每一帧找目标，但这一课没有跨帧身份关联。", "观察边缘是否漏掉腿、尾巴或薄物体。相同类别的颜色相同，不代表是同一个实例。"),
     ("03_bytetrack", "03 · ByteTrack：是不是刚才那个？", "在 YOLO 检测之上关联相邻帧，给目标分配持续的 ID；掩码仍然由 YOLO 产生。ByteTrack 不是另一个分割大模型。", "观察遮挡和交叉后 ID 是否改变或串人。ID 不变也不保证身份正确；消失后再次出现可能成为新 ID。"),
-    ("04_sam2", "04 · SAM 2.1：指定它，然后传播轮廓", "用第一帧的框指定目标；SAM 2.1 Hiera Tiny 利用视频记忆传播目标掩码。自动模式的框和类别来自 YOLO，手动模式只知道你选了一个目标。", "观察分割边界与遮挡后的漂移。此学习版只初始化第一帧：后来进入的对象不会被自动发现。它还不是 proposal 的完整自动系统。")
+    ("04_sam2", "04 · SAM 2.1：提示与掩码传播", "SAM 2.1 Hiera Tiny 利用框提示和视频记忆传播掩码。检测辅助模式周期发现和刷新目标；提示模式只接收首帧框。", "观察当前运行模式、分割边界和遮挡后的恢复。检测辅助模式仍不提供长期外观重识别。")
 ]
 
 
@@ -60,7 +60,7 @@ def make_comparison(output: Path, clip):
 
 
 WEB = Path(__file__).with_name("web")
-SOURCES = ("yolo_lessons.py", "sam2_lesson.py", "common.py", "run.py")
+SOURCES = ("yolo_lessons.py", "sam2_lesson.py", "sam_auto.py", "common.py", "run.py")
 
 EN = {
     "本次未生成此项结果，状态见运行记录。": "No output for this method in this run; see the run record.",
@@ -193,6 +193,30 @@ def _write_report(output: Path, summary, language, proposal):
               f'<figcaption>{t("本次初始化提示；类别标签来自提示来源。")}<a href="sam2_prompts.json">{t("查看坐标与来源")}</a></figcaption></figure>'
               if (output / "sam2_prompt.jpg").is_file() and (output / "sam2_prompts.json").is_file()
               else f'<p class="notice">{t("本次没有可展示的 SAM 初始化提示。")}</p>')
+    sam_stats = summary.get("sam2", {})
+    if sam_stats.get("mode") == "detector-assisted":
+        interval = escape(str(sam_stats.get("discovery_interval", "?")))
+        budget = sam_stats.get("max_objects", 0)
+        budget_text = escape(str(budget)) if budget else ("all accepted targets" if language == "en" else "所有合格检测目标")
+        sam_notice = (
+            f"Detector-assisted mode: YOLO supplies box prompts every {interval} frames to refresh matched targets and initialize newly detected objects. Target budget: {budget_text}. Classes and target management come from the wrapper; matching does not provide long-term appearance re-identification."
+            if language == "en" else
+            f"检测辅助模式：每 {interval} 帧由 YOLO 提供框提示，刷新匹配目标并初始化新目标。目标预算：{budget_text}。类别和目标管理来自包装程序；匹配不提供长期外观重识别。"
+        )
+        if (output / "sam2_events.jsonl").is_file():
+            sam_notice += ' <a href="sam2_events.jsonl">' + ("Prompt and lifecycle events" if language == "en" else "提示与生命周期事件") + '</a>.'
+    elif sam_stats or sam:
+        sam_notice = (
+            "Prompted mode: SAM receives first-frame boxes only, then propagates without fresh detector prompts. Later arrivals and a lost target's return are not automatically initialized."
+            if language == "en" else
+            "首帧提示模式：SAM 只接收首帧框，之后不再获得检测器的新提示。中途新目标和丢失目标的返回不会自动初始化。"
+        )
+    else:
+        sam_notice = (
+            "No SAM result is recorded in this run. Automatic mode uses periodic detector boxes; prompted mode uses first-frame boxes only."
+            if language == "en" else
+            "本次没有 SAM 结果。自动模式周期接收检测框；首帧提示模式只接收首帧框。"
+        )
     values = {"CSS": (WEB / "tutorial.css").read_text(encoding="utf-8") + (WEB / "study.css").read_text(encoding="utf-8") + (WEB / "experiments.css").read_text(encoding="utf-8"),
               "JS": (WEB / "tutorial.js").read_text(encoding="utf-8"), "DATA": _json_script(data),
               "DATASET_AUDIT_SUMMARY": homepage_summary(output, language),
@@ -201,7 +225,8 @@ def _write_report(output: Path, summary, language, proposal):
               "VIDEO_MASKS": _video(output, "02_masks", "第二课 · YOLO 像素掩码", language),
               "VIDEO_TRACK": _video(output, "03_bytetrack", "第三课 · YOLO + ByteTrack", language),
               "VIDEO_SAM": _video(output, "04_sam2", "第四课 · SAM 2.1 提示传播", language),
-              "PROMPT": prompt, "ROWS": rows, "WARNINGS": warnings, "SOURCE_LINKS": source_links,
+              "PROMPT": prompt, "SAM_MODE_NOTICE": sam_notice,
+              "ROWS": rows, "WARNINGS": warnings, "SOURCE_LINKS": source_links,
               "RUN_NAME": escape(output.name), "GENERATED": generated,
               "PROPOSAL_BODY": proposal["html"], "PROPOSAL_PDF": proposal["pdf"],
               "PROPOSAL_SOURCE": proposal["source"], "PROPOSAL_SOURCE_NAME": proposal["source_name"],
@@ -216,13 +241,13 @@ def _write_report(output: Path, summary, language, proposal):
               "SHORT_TEX_BYTES": f'{proposal["short_tex_bytes"]:,}',
               "EXPLORER_HIDDEN": "" if available_frames else "hidden",
               "EXPLORER_MISSING": "" if available_frames else f'<p class="notice">{t("本次没有原始帧可供逐帧检查。")}</p>',
-              "CODE_LOAD": _code("yolo_lessons.py", 30, 35, language),
-              "CODE_PREDICT": _code("yolo_lessons.py", 57, 68, language),
-              "CODE_MASK": _code("yolo_lessons.py", 77, 81, language),
+              "CODE_LOAD": _code("yolo_lessons.py", 140, 152, language),
+              "CODE_PREDICT": _code("yolo_lessons.py", 165, 181, language),
+              "CODE_MASK": _code("yolo_lessons.py", 182, 186, language),
               "CODE_RECORDS": _code("yolo_lessons.py", 9, 19, language),
               "CODE_SAM_LOAD": _code("sam2_lesson.py", 31, 34, language),
-              "CODE_SAM_PROMPT": _code("sam2_lesson.py", 46, 55, language),
-              "CODE_SAM_MASK": _code("sam2_lesson.py", 59, 64, language)}
+              "CODE_SAM_PROMPT": _code("sam2_lesson.py", 56, 64, language),
+              "CODE_SAM_MASK": _code("sam2_lesson.py", 68, 81, language)}
     template = (WEB / ("tutorial.en.html" if language == "en" else "tutorial.html")).read_text(encoding="utf-8")
     html = re.sub(r"@@([A-Z_]+)@@", lambda match: values[match.group(1)], template)
     missing_label = "Not generated for this run" if language == "en" else "本次未生成"

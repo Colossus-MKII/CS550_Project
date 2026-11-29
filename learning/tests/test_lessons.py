@@ -4,6 +4,7 @@ import pytest
 
 from learning.common import VideoWriter, fit_size, label_frame, mask_iou, prepare_clip, validate_box
 from learning.report import write_report
+from learning.run import parser
 from learning.yolo_lessons import select_prompts
 
 
@@ -44,18 +45,42 @@ def test_prompts_only_take_top_scores_and_do_not_mutate():
     assert select_prompts([], 2) == []
 
 
-def test_video_round_trip_and_clip_start(tmp_path):
+@pytest.mark.parametrize("limit,start,expected_grays", (
+    (2, 2, [120, 180]),
+    (None, 0, [0, 60, 120, 180, 240]),
+    (None, 2, [120, 180, 240]),
+))
+def test_video_round_trip_respects_limit_and_start(tmp_path, limit, start, expected_grays):
     source = tmp_path / "tiny.mp4"
     with VideoWriter(source, (80, 60), 12) as writer:
         for gray in [0, 60, 120, 180, 240]:
             writer.write(np.full((60, 80, 3), gray, np.uint8))
     run = tmp_path / "run"
     run.mkdir()
-    paths, clip = prepare_clip(source, run, 2, 640, 2)
-    assert len(paths) == clip["frames"] == 2
+    paths, clip = prepare_clip(source, run, limit, 640, start)
+    assert len(paths) == clip["frames"] == len(expected_grays)
     assert clip["fps"] == 12
     assert clip["size"] == [80, 60]
-    assert cv2.imread(str(paths[0])).mean() == pytest.approx(120, abs=4)
+    assert clip["start_frame"] == start
+    assert [path.name for path in paths] == [f"{index:05d}.jpg" for index in range(len(expected_grays))]
+    for path, expected in zip(paths, expected_grays):
+        assert cv2.imread(str(path)).mean() == pytest.approx(expected, abs=4)
+
+
+def test_cli_keeps_short_default_and_supports_full_video():
+    defaults = parser().parse_args([])
+    assert defaults.max_frames == 60 and not defaults.full_video
+    assert parser().parse_args(["--full-video"]).full_video
+
+
+@pytest.mark.parametrize("arguments", (
+    ["--full-video", "--max-frames", "90"],
+    ["--max-frames", "90", "--full-video"],
+))
+def test_cli_rejects_full_video_with_explicit_frame_limit(arguments):
+    with pytest.raises(SystemExit) as error:
+        parser().parse_args(arguments)
+    assert error.value.code == 2
 
 
 def test_empty_input(tmp_path):

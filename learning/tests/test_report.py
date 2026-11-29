@@ -2,6 +2,8 @@ import json
 import re
 from html.parser import HTMLParser
 
+import pytest
+
 from learning.report import WEB, refresh_report, write_report
 
 
@@ -119,6 +121,19 @@ def test_english_optional_log_warning(tmp_path):
     write_report(tmp_path, {"status": "partial"})
     english = (tmp_path / "handbook.en.html").read_text(encoding="utf-8")
     assert "Could not fully read sam2_records.jsonl" in english
+
+
+@pytest.mark.parametrize("sam_stats,expected", (
+    ({"frames": 3}, "Prompted mode: SAM receives first-frame boxes only"),
+    ({"mode": "detector-assisted", "discovery_interval": 5, "max_objects": 0},
+     "Detector-assisted mode: YOLO supplies box prompts every 5 frames"),
+    ({}, "No SAM result is recorded in this run"),
+))
+def test_report_discloses_actual_sam_mode_including_legacy_runs(tmp_path, sam_stats, expected):
+    write_report(tmp_path, {"status": "completed", "sam2": sam_stats})
+    english = (tmp_path / "handbook.en.html").read_text(encoding="utf-8")
+    assert expected in english
+    assert (tmp_path / "code/sam_auto.py.txt").is_file()
 
 
 def test_project_document_copy_preserves_technical_content(tmp_path):
