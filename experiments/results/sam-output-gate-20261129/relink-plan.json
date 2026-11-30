@@ -1,0 +1,17 @@
+{
+  "study": "Restore a recently retired public tracking ID at unambiguous rediscovery",
+  "registered_local_date": "2026-11-29",
+  "source_run": "proposal-full-mps-20261129-db654e5",
+  "development_example": "In the five-video pilot, native SAM identities 1 and 3 in cat video 2689 follow the same annotated cat before and after a gap. Its old ID had retired; its last nonempty box and the new object's box overlap.",
+  "rule": "At native discovery with a nonempty SAM mask, compare the current mask box to the last nonempty mask box of each recently retired track of the same predicted class. Require both retirement and last output to be at most 15 exported steps ago and box IoU >= 0.5. Reuse a free public ID only for an unambiguous one-to-one pair. Keep native masks, confidence, timing of outputs, associations, SAM state and all other IDs. Never fill the gap.",
+  "max_gap_steps": 15,
+  "min_box_iou": 0.5,
+  "data_order": [
+    "The original five development pilot videos where the example was noticed",
+    "The remaining 115 development videos, without choosing examples by the relink result",
+    "All 40 validation videos"
+  ],
+  "use_held_out_evaluation": false,
+  "metrics": ["HOTA", "IDF1", "FP", "FN", "IDSW"],
+  "interpretation": "Exploratory output identity association. The input at each decision consists only of track events and masks emitted up through the current step. Validation baselines and results of an earlier mask-suppression experiment were already known. Freeze these settings before scoring this association rule, keep unfavorable cases, and do not optimize on validation."
+}

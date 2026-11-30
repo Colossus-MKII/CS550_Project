@@ -1,0 +1,16 @@
+{
+  "study": "SAM output after missed detector refreshes",
+  "registered_local_date": "2026-11-29",
+  "source_run": "proposal-full-mps-20261129-db654e5",
+  "source_protocol": "M4 original 15-step SAM retention",
+  "question": "Can temporarily withholding an unconfirmed mask improve tracking scores without discarding the target identity or its SAM history?",
+  "rule": "Use the native discover/refresh actions assigned to this ID. After two missed scheduled detector updates, hide its public mask until reacquisition by the same ID or native retirement. Apply current-step actions before deciding what to emit. All propagation, association and retirement still run normally.",
+  "detector_interval_steps": 5,
+  "missed_updates": 2,
+  "development_videos": [2686, 2744, 2689, 2718, 2692],
+  "evaluation_set": "All 40 original validation videos in the frozen split manifest",
+  "use_held_out_evaluation": false,
+  "primary_comparisons": ["HOTA", "IDF1"],
+  "error_counts": ["FP", "FN", "IDSW"],
+  "analysis": "Compare original and gated predictions on identical clips with the pinned TrackEval configuration. Report both gains and regressions. The rule and threshold are fixed before computing validation outcomes for the new method. Previous baseline results were already known. This exploratory supplement does not supersede the frozen main run."
+}

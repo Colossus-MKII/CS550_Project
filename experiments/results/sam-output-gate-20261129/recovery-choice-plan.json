@@ -1,0 +1,12 @@
+{
+  "study": "Choose how to use SAM history at a single routed YOLO correction",
+  "registered_local_date": "2026-11-29",
+  "source_run": "proposal-full-mps-20261129-db654e5",
+  "reference_plan": "plan.json",
+  "rule": "At correction step t, read the last native discover or refresh for the routed SAM ID strictly before t. Clear its history and apply the supplied YOLO box if t-last >= 10 exported steps; otherwise apply the same box to the retained history. Both choices preserve the external ID.",
+  "horizon": "30 exported steps after the correction, counting correct visible steps of the fixed original ID",
+  "comparators": ["uncorrected", "always retain with the same YOLO box", "always reset with the same YOLO box"],
+  "populations": ["all eligible development events with a YOLO box", "all eligible validation events with a YOLO box"],
+  "use_held_out_evaluation": false,
+  "interpretation": "Single-intervention paired replay at benchmark-supplied target and time. Prior development event outcomes informed the rule. This does not implement an automatic detector of tracking failure. Keep denominators and trigger counts visible, including zero triggers. Do not tune after validation."
+}
