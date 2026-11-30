@@ -1,0 +1,45 @@
+% All page dimensions, title rules, section fonts and the preprint notice
+% come from the same style file used by the course proposal.
+\usepackage[preprint]{neurips_2026}
+\ifChineseReport
+  \usepackage{xeCJK}
+  \IfFontExistsTF{Times New Roman}
+    {\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+  \IfFontExistsTF{STSongti-SC-Regular}
+    {\setCJKmainfont[BoldFont=STSongti-SC-Bold]{STSongti-SC-Regular}}
+    {\setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{graphicx,booktabs}
+\usepackage{microtype}
+\usepackage{hyperref,url}
+\hypersetup{hidelinks,pdfauthor={Jingdi Wu, Yupu Guo, Christina Ross},
+  pdfsubject={Rutgers CS550 final project report}}
+\setcitestyle{authoryear,round}
+\ifChineseReport
+  \usepackage{etoolbox}
+  \patchcmd{\abstract}{Abstract}{摘要}{}{\PackageError{report}{Unable to localize abstract heading}{}}
+  \renewcommand{\refname}{参考文献}
+  \renewcommand{\figurename}{图}
+  \renewcommand{\tablename}{表}
+\fi
+\newcommand{\Lang}[2]{\ifChineseReport #2\else #1\fi}
+\author{Jingdi Wu\\{\normalfont Rutgers University}
+  \And Yupu Guo\\{\normalfont Rutgers University}
+  \And Christina Ross\\{\normalfont Rutgers University}}
+\input{tables}
+\newcommand{\RecoveryFigure}{%
+  \begin{figure}[htbp]
+    \centering
+    \ifChineseReport
+      \includegraphics[width=.94\linewidth]{figures/heldout-yolo-zh.png}
+    \else
+      \includegraphics[width=.94\linewidth]{figures/heldout-yolo-en.png}
+    \fi
+    \caption{\Lang
+      {Mean mask IoU for the designated target ID after a YOLO-box correction in the 12 held-out events. The horizontal axis gives the offset in original video frames. Each visible target contributes equally at that offset. A missing prediction contributes zero.}
+      {在 12 个留出事件中使用 YOLO 检测框校正后，指定目标身份的平均掩码 IoU。横轴为相对校正时刻的原视频帧偏移量。在每个偏移位置，各可见目标等权，缺失预测记为零。}}
+    \label{fig:recovery}
+  \end{figure}}

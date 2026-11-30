@@ -1,0 +1,69 @@
+% Compile from this directory with Tectonic. See also report_zh.tex.
+\documentclass{article}
+\newif\ifChineseReport
+\ChineseReportfalse
+\input{format}
+\title{Multi-Object Segmentation and Tracking: Historical State and Error Recovery}
+\hypersetup{pdftitle={Multi-Object Segmentation and Tracking: Historical State and Error Recovery}}
+\begin{document}
+\maketitle
+\raggedbottom
+
+\begin{abstract}
+We evaluated how tracking history affects video instance segmentation on 200 YouTube-VIS 2021 videos. On 40 held-out videos, detector-assisted SAM~2.1 achieved 65.3 mask HOTA, compared with 63.2 for YOLO11s-seg with ByteTrack. SAM reduced identity switches from 92 to 11 and misses from 643 to 307, while false positives rose from 541 to 1,682. The systems processed 0.42 and 22.38 frames per second, respectively, on an Apple M4 MacBook. In 12 held-out recovery events, we gave paired branches the same corrective box and either retained or reset the target's history. With YOLO boxes, SAM correctly followed the target on 98.9\% of visible steps after retaining history and 84.4\% after resetting it. Two events accounted for the decline. With reference boxes, the corresponding rates were 98.9\% and 99.2\%.
+\end{abstract}
+
+\section{Research questions and related work}
+A tracker can lose an identity because its detector missed the object, because an association failed, or because its stored state led it away from a returning target. Observing an identity switch alone leaves those explanations unresolved. Our first question was how two complete systems compare in mask quality, identity continuity, and cost. Our second was whether retaining history helps after both branches receive the same observation for the same target. Our third was how long any benefit persists and whether it supports an automatic reset policy.
+
+ByteTrack associates detections with trajectories using motion predictions and high- and low-confidence observations \citep{zhang2021}. SAM~2 propagates prompted masks using visual memory \citep{ravi2024}. This difference makes it possible to study motion state and visual history separately. We used the same fixed YOLO11s-seg detector in both systems \citep{ultralytics2026}. Within each tracker, we changed only how the selected target used its history after a correction.
+
+\section{Data and experimental design}
+\paragraph{Data and splits.}
+We reconstructed the annotated YouTube-VIS 2021 export for person, dog, cat, horse, and car using the SlotCurri preprocessing recipe \citep{moon2026}. The 7,238 decoded RGB frames matched the stored sequence hashes for all 200 videos. We checked 27,679 channel masks against the source annotations. Independent per-mask checksums for the original export were unavailable. With seed 550, we assigned whole videos to development (120), validation (40), and held-out evaluation (40). Each of the 198 screened visual groups remained within one split. We froze the event rules, thresholds, and evaluation windows before opening held-out results.
+
+\paragraph{Automatic systems.}
+A0 ran YOLO11s-seg on every annotated frame. A separate ByteTrack instance associated detections within each class and attached video-wide IDs to their masks. B0 used the same detector every fifth annotated frame. It matched detections to same-class boxes around propagated SAM masks, refreshed matched targets while retaining their history, and opened new tracks for accepted unmatched detections. SAM~2.1 Hiera Tiny propagated the resulting masks between detector calls \citep{meta2026}. Both pipelines ran forward with fixed weights.
+
+\paragraph{Paired corrections.}
+We selected at most one event per video using predeclared scene and eligibility rules. Both systems needed an identifiable, active target and a sufficiently long follow-up. At the correction step we forked each tracker's state into an uncorrected control, a retain branch (H), and a reset branch (R). Each H/R pair received the same box at the same time for the same external ID. ByteTrack either performed its normal Kalman update or reinitialized position and size from the box with zero velocity and default covariance. SAM either added the box to the target's existing visual history or cleared that target's inference state before applying it. We ran separate pairs with an actual YOLO box and with a tight reference box derived from the current annotation. Subsequent frames followed the original detector and refresh schedules.
+
+\paragraph{Scoring.}
+We pooled videos within each class and then averaged the represented classes equally for mask HOTA, detection accuracy (DetA), association accuracy (AssA), and IDF1 \citep{luiten2020,ristani2016,trackeval2020}. IDF1 used mask intersection over union (IoU) of 0.5. We summed error counts across classes and scored standalone detector AP over IoU thresholds 0.50 to 0.95. For recovery, a visible target counted as correctly followed when its designated ID had mask IoU of at least 0.5. Missing output counted as failure. We excluded the correction frame, summarized follow-up at 8, 20, and 30 annotated steps, and gave each eligible video equal weight.
+
+\section{Automatic tracking results}
+SAM's held-out HOTA advantage was 2.1 percentage points (Table~\ref{tab:systems}). Its AssA was higher by 13.9 points, while its DetA was lower by 5.5 points. The two systems had similar IDF1. SAM matched more visible target observations and switched identities less often, but it also emitted many more unmatched masks. On the same split, standalone YOLO achieved 69.9\% box AP and 59.8\% mask AP.
+
+\SystemTable
+
+We examined missed target steps using same-frame detector outputs. For 324 A0 misses, a suitable YOLO mask existed but no tracker output matched the target at mask IoU 0.5. Another 274 lacked an adequate same-class detector box. For B0 the corresponding counts were 119 and 168. These diagnostics distinguish missing detector evidence from failures later in the tracking pipeline. For B0 they use same-frame YOLO evidence even on steps when the automatic system did not call the detector.
+
+\section{Conditional recovery}
+Of the 200 videos, 56 supplied a verified recovery event (35 development, 9 validation, 12 held-out). Among the other 28 held-out videos, 26 were too short for the required window, one lacked an eligible annotated scene, and one lacked a common eligible event. All 12 held-out events supported both box sources. Ten involved people and nine were stable scenes.
+
+With a YOLO correction, resetting SAM history reduced average correct following by 14.4 percentage points over 30 steps. Two events worsened and ten tied (Table~\ref{tab:recovery}). With a reference box, resetting improved one event and left eleven tied. For ByteTrack, the reset branch improved one event, worsened two, and tied nine under each box source. The branch comparison fixes the correction supplied to the target. The two automatic systems also differ in representation, association, and detector frequency.
+
+\RecoveryTable
+
+The SAM effect with YOLO boxes was visible by eight annotated steps. Resetting reduced correct following by 13.5, 15.4, and 14.4 percentage points at the 8-, 20-, and 30-step readouts. With reference boxes, the corresponding differences were 0.0, 0.0, and +0.3 points. Figure~\ref{fig:recovery} shows localization on the original frame axis. With YOLO boxes, all 12 SAM retain branches achieved three successive correct visible observations within the follow-up window, compared with 10 of the 12 reset branches. These data show a persistent loss in a small subset of cases. The experiment did not establish an inference-time trigger for a general reset policy.
+
+\RecoveryFigure
+
+\section{Compute cost and reproducibility}
+We measured three warmed, synchronized passes from image decoding through ID generation, excluding model loading, visualization, scoring, and the standalone AP pass. Over all 7,238 frames, median throughput was 23.96 FPS for A0 and 0.34 FPS for B0. On the held-out split B0 made 296 detector calls to A0's 1,425 and still ran substantially slower (Table~\ref{tab:cost}). Peak sampled Metal allocations on that split were 1.20 GiB for A0 and 29.60 GiB for B0. The allocation counter includes driver caches and can exceed the host's 24 GiB of shared physical memory.
+
+\CostTable
+
+We timed each correction step against its synchronized, uncorrected control, including checks performed inside the step (Table~\ref{tab:overhead}). For either box source, the median difference across the 12 held-out events was negative for the SAM reset step. The end-to-end measurements in Table~\ref{tab:cost} cover the entire automatic pipeline.
+
+\OverheadTable
+
+Inference used Apple MPS and FP32 computation, with CPU ByteTrack association and SAM's upstream BF16 memory-feature cache. We verified Hiera pooling layout and CPU/GPU transfer ordering against CPU reference outputs and independent MPS runs. The full-study implementation maintained up to 34 active track IDs simultaneously in development video 2975. Across both systems, the three measured passes reproduced every predicted mask, box, score, and ID on all 200 videos.
+
+\section{Conclusion}
+On this hardware and held-out split, detector-assisted SAM preserved identities more reliably, at a substantial cost in speed and false positives. The paired results show why the correction source matters. Keeping SAM history helped in two events when the correction came from YOLO. With reference boxes, retaining and resetting produced nearly identical aggregate results. The limited number and scene composition of the held-out events constrain how far these findings generalize.
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
