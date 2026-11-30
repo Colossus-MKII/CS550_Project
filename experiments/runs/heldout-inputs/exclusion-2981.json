@@ -1,0 +1,12 @@
+{
+  "excluded_video_id": 2981,
+  "reason": "B0 exceeded the pre-existing 32-target SAM budget (sam_baseline.py); same rule as selection_baselines.py",
+  "evidence_run": "runs/heldout-eval-kill-20261116-b (status failed, RuntimeError: Pilot target budget exceeded)",
+  "scores_seen_before_exclusion": false,
+  "applies_to": [
+    "A0",
+    "B0"
+  ],
+  "original_selection_sha256": "c5794c2f25ab6d260fe36b5e39cefe3491e36743a87b1d2709c7c316c1356ce9",
+  "date": "2026-11-16"
+}

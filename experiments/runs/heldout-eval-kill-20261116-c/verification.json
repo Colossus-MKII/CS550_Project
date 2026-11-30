@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "source_snapshots": 40,
+  "verified_input_files": 4817,
+  "RGB_steps": 1389,
+  "A0_masks_and_IDs": "exact replay",
+  "metrics": "all per-video/class/threshold results match",
+  "B0_detector_calls_used": 288,
+  "visualized_frames": 0,
+  "videos": 39
+}
