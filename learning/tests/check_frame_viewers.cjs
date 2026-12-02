@@ -53,7 +53,7 @@ const baselineFixture = {
   id: 2744, frames: 5, A0: diagnostics, B0: diagnostics,
   events: Array.from({length: 5}, () => ({detector_called: false, actions: []})),
 };
-get('pilot-data').textContent = JSON.stringify({language, prefix: 'saved/', videos: [baselineFixture, {...baselineFixture,id:2692}]});
+get('pilot-data').textContent = JSON.stringify({language, prefix: 'saved/', videos: [baselineFixture, {...baselineFixture,id:2692,asset_prefix:'additional/'}]});
 get('lesson-data').textContent = JSON.stringify({language, run: 'fixture', fps: 30,
   totalFrames: 150, frames: [0, 1, 2, 3, 4],
   yolo: [0, 1, 2, 3, 4].map(frame => ({frame, detections: [{class_name: 'dog', confidence: 0.8, mask_pixels: frame + 1}]})), sam: [],
@@ -172,6 +172,9 @@ function shown(frame) {
     reviewLink.fire('click', {button:0,preventDefault(){}}); await ready(); shown(3);
     assert.equal(baselineMedia.paused, true, 'A review shortcut pauses active playback');
     get('video-select').value = '2692'; get('video-select').fire('change');
+    await ready();
+    assert.equal(baselineMedia.getAttribute('src'),'additional/2692/comparison.mp4','Mixed-source clips load their own saved video');
+    assert.equal(get('baseline-frame-source').href,'additional/2692/visuals/00000.jpg');
     get(nextId).fire('click');
     const oldSampleImage = images.at(-1);
     get('video-select').value = '2744'; get('video-select').fire('change');

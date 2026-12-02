@@ -2,6 +2,7 @@
 from hashlib import sha256
 from html.parser import HTMLParser
 import json
+import re
 from pathlib import Path
 import shutil
 from urllib.parse import urlsplit
@@ -74,6 +75,9 @@ def test_saved_baseline_call_map_links_resolve_to_frozen_definition_lines(tmp_pa
         assert "snapshot-entry" in diagram and "snapshot-call-sequence" in diagram
         assert "model.predict()" in diagram and "predictor.propagate_in_video()" in diagram
         assert "tracker.update()" in diagram and "metric.eval_sequence()" in diagram
+        external = dict(re.findall(r'class="snapshot-call-node snapshot-external" href="([^"]+)"><code>([^<]+)\(\)</code>', diagram))
+        assert set(external.values()) == {'model.predict','tracker.update','predictor.init_state',
+            'predictor.propagate_in_video','predictor.add_new_points_or_box','predictor.propagate_in_video_preflight','metric.eval_sequence'}
         main = diagram.split('class="snapshot-call-sequence"', 1)[1].split('<h3>', 1)[0]
         assert 'report.py' not in main and 'recovery.py' not in main and 'verify.py' not in main
         for href in Links(diagram).links:
@@ -85,6 +89,10 @@ def test_saved_baseline_call_map_links_resolve_to_frozen_definition_lines(tmp_pa
             assert not target.fragment or target.fragment in Links(page.read_text(encoding="utf-8")).ids, href
             if target.fragment:
                 name = page.name.removesuffix('.html').removesuffix('.en')
-                assert int(target.fragment[1:]) in catalog[name]["definitions"].values(), href
+                line = int(target.fragment[1:])
+                if href in external:
+                    assert external[href]+'(' in catalog[name]["text"].splitlines()[line-1], href
+                else:
+                    assert line in catalog[name]["definitions"].values(), href
         assert all(f'baseline-code/{name}' in diagram for name in catalog)
     assert before == {p.name: p.read_bytes() for p in destination.iterdir() if p.is_file()}

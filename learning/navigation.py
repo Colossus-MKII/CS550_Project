@@ -265,7 +265,7 @@ PROJECT_OUTLINES = {
         ("范围与来源", "Scope & sources", ("scope", "sources")),
     ],
     "program": [
-        ("程序与调用", "Program & calls", ("start", "map", "steps", "calls")),
+        ("程序与调用", "Program & calls", ("start", "calls", "parameters", "map", "steps")),
         ("证据与恢复", "Evidence & recovery", ("evidence", "recovery", "criteria")),
         ("运行与准备", "Running & preparation", ("support", "next")),
     ],
@@ -281,14 +281,21 @@ PROJECT_OUTLINES = {
 
 
 CURRENT_OUTLINES = {
-    "index": [("项目与范围", "Project & scope", ("start", "experiment-route", "scope")), ("当前结果与流程", "Current results & pipelines", ("evidence-summary", "recovery-results", "pipeline")), ("资料与测量", "Documents & measurements", ("proposal", "next"))],
     "development": [("范围与基线", "Scope & baselines", ("start", "scope", "baseline")), ("视频与事件", "Clips & events", ("baseline-videos", "findings", "events")), ("方法与查证", "Method & verification", ("protocol", "limits", "records"))],
     "recovery": [("范围与对照", "Scope & controls", ("start", "design", "findings")), ("当前事件", "Current events", ("events",)), ("边界与查证", "Limits & verification", ("limits", "records"))],
-    "runs": [("范围与运行", "Scope & runs", ("start", "process", "baseline", "hr-run")), ("查证与测量", "Verification & measurements", ("records", "pending"))],
+    "runs": [("范围与运行", "Scope & runs", ("start", "parameters", "process", "baseline", "hr-run")), ("查证与测量", "Verification & measurements", ("records", "pending"))],
 }
 CURRENT_OUTLINES["validation"] = CURRENT_OUTLINES["development"]
 CURRENT_OUTLINES["evaluation"] = CURRENT_OUTLINES["development"]
+CURRENT_OUTLINES['yupu'] = [('问题与方法','Question and method',('start','pipeline','scope')),('结果与解释','Results and interpretation',('evidence-summary','recovery-results','next')),('逐段查证与资料','Clip evidence and sources',('experiment-route','review','proposal'))]
+CURRENT_OUTLINES['index'] = [('研究设计','Study design',('start','review','method','scope')),('实验证据与结论','Evidence and conclusions',('experiment-route','findings','sources'))]
+CURRENT_OUTLINES['jingdi'] = [('过程与结果','Process & results',('start','process','baseline','recovery')),('解释与策略','Findings & policies',('findings','strategies','figure')),('代码与来源','Code & sources',('code','sources'))]
+CURRENT_OUTLINES['christina'] = [('过程与评估','Process & evaluation',('start','process','baseline')),('统计与结论','Statistics & findings',('statistics','findings')),('代码与来源','Code & sources',('code','sources'))]
+CURRENT_OUTLINES['conclusions'] = [('结果对照','Evidence comparison',('start','evidence','history')),('原则与适用范围','Principles & scope',('principles','limits')),('导出与来源','Export & sources',('download',))]
 CURRENT_OUTLINES['costs']=[('AP 与 PR 曲线','AP & PR curves',('start','ap')),('正式计时','Formal timing',('system-cost','correction-cost')),('来源与核验','Sources & verification',('sources',))]
+CURRENT_OUTLINES['replication'] = [('事件选择','Event selection',('start','eligibility')),('结果与配对','Results and pairs',('results','events','paired')),('来源','Sources',('records',))]
+CURRENT_OUTLINES['replication-baselines'] = [('样本去向','Sample selection',('start','coverage')),('视频与评分','Clips and scores',('viewer','scores','follow-up'))]
+CURRENT_OUTLINES['documents'] = [('研究与数据','Study and data',('start','approved-design','downloads')),('方案与证据范围','Proposal and evidence limits',('proposal','team-assets'))]
 for _retired in ("recovery-long", "recovery-cohort", "recovery-natural"):
     CURRENT_OUTLINES[_retired] = [("当前入口", "Current entry points", ("start", "current"))]
 
@@ -350,35 +357,136 @@ def fold_course_navigation(text, language, current="handbook", aligned=False):
     )
 
 
+def team_navigation(language, current, output):
+    """Keep the shared study outline stable, with evidence filed under its owner."""
+    from .current_release import SUPPLEMENT
+    from .replication_site import INDEX as replication_index
+
+    en = language == 'en'
+    suffix = '.en' if en else ''
+    has_replication = (output / replication_index).is_file()
+    has_costs = (output / 'current-results' / SUPPLEMENT / 'website-data.json').is_file()
+    default_target = {'results': 'results#viewer', 'program': 'program#calls',
+                      'recovery': 'recovery#events'}.get(current, current)
+
+    def route(target, zh, english, css='', section_link=False):
+        page, _, anchor = target.partition('#')
+        url = f'{page}{suffix}.html' + (f'#{anchor}' if anchor else '')
+        attrs = f' class="{css}"' if css else ''
+        if not section_link:
+            attrs += f' data-route-page="{page}"'
+            if anchor:
+                attrs += f' data-route-section="{anchor}"'
+        if target == default_target:
+            attrs += ' aria-current="page"'
+        return f'<a href="{url}"{attrs}>{escape(english if en else zh)}</a>'
+
+    split_pages = [
+        ('development', '开发集', 'Development'),
+        ('validation', '验证集', 'Validation'),
+        ('evaluation', '保留集复分析', 'Held-out reanalysis'),
+    ]
+    if has_replication:
+        split_pages.extend([
+            ('replication', '事件筛选与配对', 'Event selection and pairing'),
+            ('replication-baselines', '新增开发视频选样', 'Additional clip selection'),
+        ])
+    sources = [
+        ('dataset', '原始视频与 GT', 'Video and ground truth'),
+        ('runs', '运行记录与下载', 'Run records and downloads'),
+        ('documents', '方案与资料', 'Proposal and documents'),
+    ]
+    def subfolder(zh, english, items):
+        opened = ' open' if any(current == target.partition('#')[0] for target, *_ in items) else ''
+        return (f'<details class="member-folder"{opened}><summary>{english if en else zh}</summary>'
+                + ''.join(route(*item) for item in items) + '</details>')
+
+    def member(slug, zh, english, items, folders=()):
+        overview = route(slug, zh, english, 'member-home')
+        body = ''.join(route(*item, section_link=item[0].startswith(slug+'#')) for item in items)
+        body += ''.join(subfolder(*folder) for folder in folders)
+        targets = [target for target, *_ in items]
+        targets.extend(target for _, _, group in folders for target, *_ in group)
+        descendant = default_target in targets
+        here = current == slug or descendant
+        label = f'{slug.title()} study resources' if en else f'{slug.title()} 的实验资料'
+        return (f'<div class="member-entry{" is-current" if here else ""}" data-member="{slug}">{overview}'
+                f'<details class="member-resources" name="member-resources"{" open" if descendant else ""}>'
+                f'<summary aria-label="{label}" title="{label}"></summary><div class="member-links">{body}</div></details></div>')
+
+    yupu = [('experiments', '实验方法与纠正规则', 'Method and correction protocol'),
+            ('results#viewer', '六格视频、曲线与结论', 'Six-panel video, curves and findings'),
+            ('recovery#events', '逐事件比较 N/H/R', 'Compare N/H/R by event')]
+    if has_costs:
+        yupu.append(('costs', '检测精度与运行成本', 'Detection accuracy and cost'))
+    members = [
+        member('christina', 'Christina · 统计复核', 'Christina · Statistical checks', [
+            ('christina#baseline', '39 段留出评估', '39-clip held-out evaluation'),
+            ('christina#statistics', '配对统计与不确定性', 'Paired statistics and uncertainty'),
+            ('christina#code', '配对统计源码', 'Paired statistics code'),
+            ('christina#sources', '评分与复算来源', 'Scores and analysis sources')]),
+        member('jingdi', 'Jingdi · 跟踪与策略', 'Jingdi · Tracking policies', [
+            ('jingdi#baseline', '完整系统评分', 'Full-system scores'),
+            ('jingdi#recovery', '保留与重置结果', 'Retain/reset results'),
+            ('jingdi#figure', '纠正曲线', 'Correction curves'),
+            ('jingdi#strategies', '三项策略诊断', 'Three policy diagnostics'),
+            ('jingdi#code', '跟踪与策略源码', 'Tracking and policy code'),
+            ('jingdi#sources', '原始报告', 'Original reports')]),
+        member('yupu', 'Yupu · 跟踪与纠正', 'Yupu · Tracking and correction', yupu,
+               [('按数据集查结果', 'Results by dataset', split_pages),
+                ('数据、运行记录与资料', 'Data, run records and documents', sources)]),
+    ]
+    return (route('index', '研究问题与实验设计', 'Research question and design', 'study-destination')
+            + route('program#calls', '代码入口 · 调用图与源码', 'Code · Call map and source', 'study-destination')
+            + route('program#parameters', '实验参数设置', 'Experiment parameters', 'study-destination')
+            + '<div class="member-studies"><strong>' + ('Member studies' if en else '三组实验记录')
+            + '</strong>' + ''.join(members) + '</div>'
+            + route('conclusions', '结果对照与综合结论', 'Comparative results and conclusions', 'study-destination'))
+
+
+WORKSPACE_ICONS = {
+    "project": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+    "learning": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 5v15M12 5C9 3 5 3 2.5 4v14c3-1 6.5-1 9.5 2 3-3 6.5-3 9.5-2V4C19 3 15 3 12 5Z"/></svg>',
+    "presentation": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 4h20M4 4v13h16V4M12 17v4m-4 1 4-3 4 3"/></svg>',
+}
+
+
+def workspace_switcher(language, workspace, presentation):
+    en = language == "en"
+    suffix = ".en" if en else ""
+    switcher = (
+        '<nav id="workspace-switcher" class="workspace-switcher" aria-label="'
+        + ("Switch workspace" if en else "切换区域")
+        + '">'
+    )
+    areas = [
+        ("project", "index", "项目", "Project"),
+        ("learning", "handbook", "教学", "Learn"),
+    ]
+    if presentation:
+        areas.append(("presentation", "presentation", "演示", "Presentation"))
+    for area, slug, zh, english in areas:
+        # This is a location switch, so direct links also work offline without JS.
+        active = ' aria-current="true"' if area == workspace else ""
+        switcher += (
+            f'<a href="{slug}{suffix}.html" data-workspace="{area}"{active}>'
+            + WORKSPACE_ICONS[area]
+            + f"<span>{english if en else zh}</span></a>"
+        )
+    return switcher + "</nav>"
+
+
 def decorate_page(text, language, current, output=None):
     current_release = bool(output and (Path(output) / "current-results/manifest.json").is_file())
+    from .team_site import INDEX as TEAM_INDEX
+    team_release = current_release and (Path(output) / TEAM_INDEX).is_file()
     if 'id="project-navigation"' in text:
         return text
     en = language == "en"
     suffix = ".en" if en else ""
     learning = current in {"handbook", "math", "research"}
     workspace = "learning" if learning else "project"
-    icons = {
-        "project": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
-        "learning": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 5v15M12 5C9 3 5 3 2.5 4v14c3-1 6.5-1 9.5 2 3-3 6.5-3 9.5-2V4C19 3 15 3 12 5Z"/></svg>',
-    }
-    switcher = (
-        '<nav id="workspace-switcher" class="workspace-switcher" aria-label="'
-        + ("Switch workspace" if en else "切换项目与教学区域")
-        + '">'
-    )
-    for area, slug, zh, english in (
-        ("project", "index", "项目", "Project"),
-        ("learning", "handbook", "教学", "Learn"),
-    ):
-        # This is a location switch, so direct links also work offline without JS.
-        active = ' aria-current="true"' if area == workspace else ""
-        switcher += (
-            f'<a href="{slug}{suffix}.html" data-workspace="{area}"{active}>'
-            + icons[area]
-            + f"<span>{english if en else zh}</span></a>"
-        )
-    switcher += "</nav>"
+    switcher = workspace_switcher(language, workspace, team_release)
     text = text.replace(
         '<div class="top-actions">', switcher + '<div class="top-actions">', 1
     )
@@ -408,14 +516,26 @@ def decorate_page(text, language, current, output=None):
             target = journey.stage_href(journey.BY_PAGE[slug], language) if slug != "index" and not active else journey.href(slug, language)
             return f'<a href="{target}" data-route-page="{slug}"{active}>{escape(journey.label(slug, language))}</a>'
 
-        if current_release:
+        if team_release:
+            destinations = team_navigation(language, current, Path(output))
+        elif current_release:
             current_groups = [
-                (("项目与程序", "Project & program"), (("index", "实验总览", "Overview"), ("documents", "方案与资料", "Design & documents"), ("dataset", "数据与 GT", "Data & GT"), ("program", "程序调用关系", "Program calls"))),
-                (("当前 30 步结果", "Current 30-step results"), (("results", "5 段起步基线", "Five-clip baselines"), ("development", "开发 43 段与 25 坐标", "Development: 43 clips, 25 coordinates"), ("recovery", "开发 N/H/R", "Development N/H/R"), ("validation", "验证 40 段与 N/H/R", "Validation: 40 clips & N/H/R"), ("evaluation", "保留 40 段复分析", "Evaluation: 40-clip reanalysis"))),
+                (("项目与程序", "Project & program"), (("index", "实验总览", "Overview"), ("results#viewer", "六格视频、曲线与结论", "Six-panel video, curves & findings"), ("program#calls", "程序调用关系", "Program calls"), ("program#parameters", "实验参数设置", "Experiment parameters"), ("dataset", "数据与 GT", "Data & GT"), ("documents", "方案与资料", "Design & documents"))),
+                (("实验结果", "Experiment results"), (("development", "开发集基线与纠正事件", "Development baselines & events"), ("validation", "验证集基线与纠正事件", "Validation baselines & events"), ("evaluation", "保留集复分析", "Evaluation reanalysis"), ("recovery", "全部事件：保留与重置", "All events: retain & reset"))),
                 (("方法与查证", "Method & verification"), (("experiments", "纠正与保留／重置流程", "Correction and retain/reset protocol"), ("costs", "AP 与性能成本", "AP & performance cost"), ("runs", "验收与数据下载", "Verification & downloads"))),
             ]
+            from .replication_site import INDEX
+            if (Path(output) / INDEX).is_file():
+                title, entries = current_groups[1]
+                current_groups[1] = (title, (*entries,
+                    ("replication", "事件资格与跨模型对照", "Eligibility & cross-model comparison")))
+            def destination(target, zh, english):
+                page, separator, anchor = target.partition('#')
+                selected = current == page and (not separator or anchor != 'parameters')
+                section = f' data-route-section="{anchor}"' if separator else ''
+                return f'<a href="{page}{suffix}.html' + ('#'+anchor if separator else '') + f'" data-route-page="{page}"' + section + (' aria-current="page"' if selected else '') + f'>{escape(english if en else zh)}</a>'
             destinations = render_navigation_groups([
-                (english if en else zh, "".join(f'<a href="{slug}{suffix}.html" data-route-page="{slug}"' + (' aria-current="page"' if current == slug else '') + f'>{escape(e if en else z)}</a>' for slug, z, e in entries))
+                (english if en else zh, "".join(destination(slug,z,e) for slug,z,e in entries))
                 for (zh, english), entries in current_groups
             ], language, prefix="project-group", current_page=True)
         else:
@@ -441,7 +561,7 @@ def decorate_page(text, language, current, output=None):
         )
     )
     html = (
-        f'<div class="workspace-context">{icons[workspace]}<div><strong>{title}</strong>'
+        f'<div class="workspace-context">{WORKSPACE_ICONS[workspace]}<div><strong>{title}</strong>'
         + f"<p>{description}</p></div></div>"
         '<nav id="project-navigation" class="project-navigation" aria-label="'
         + title
@@ -506,7 +626,8 @@ def decorate_page(text, language, current, output=None):
             "</section>", contextual_links(language, current) + "</section>", 1
         )
         if not learning:
-            text = fold_course_navigation(text, language, current, aligned=current_release)
+            outline = 'yupu' if current_release and not team_release and current == 'index' else current
+            text = fold_course_navigation(text, language, outline, aligned=current_release)
     text = text.replace(
         "</body>",
         "<script>"

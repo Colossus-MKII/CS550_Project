@@ -2,12 +2,16 @@
   'use strict';
   const nav = document.getElementById('course-nav');
   const sidebar = document.getElementById('sidebar');
-  if (!nav || !sidebar) return;
+  const project = document.getElementById('project-navigation');
+  if (!nav || !sidebar || !project) return;
   const groups = [...nav.querySelectorAll('.course-group')];
   const locate = document.getElementById('locate-current-section');
   let previous = null;
   let frame = 0;
   let forceNext = false;
+  const page = location.pathname.split('/').at(-1).replace(/(?:\.en)?\.html$/, '');
+  const sectionRoutes = [...project.querySelectorAll('a[data-route-section]')]
+    .filter(link => link.dataset.routePage === page);
 
   function reveal(link) {
     if (!sidebar.getClientRects().length) return;
@@ -25,6 +29,14 @@
   function sync(force) {
     const active = nav.querySelector('a[aria-current="location"]');
     if (!active) return;
+    if (sectionRoutes.length) {
+      const selected = sectionRoutes.find(link => link.hash === active.hash)
+        || sectionRoutes[0];
+      sectionRoutes.forEach(link => {
+        if (link === selected) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+    }
     const group = active.closest('.course-group');
     groups.forEach(item => item.classList.toggle('is-current', item === group));
     if (active === previous && !force) return;
@@ -59,6 +71,14 @@
   window.addEventListener('hashchange', () => schedule(true));
   window.addEventListener('resize', () => schedule(true));
   window.addEventListener('load', () => schedule(true), { once: true });
+  project.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (link && link.pathname === location.pathname && link.search === location.search &&
+        !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      sidebar.classList.remove('is-open');
+      document.getElementById('menu-toggle')?.setAttribute('aria-expanded', 'false');
+    }
+  });
   if (locate) {
     locate.hidden = false;
     locate.addEventListener('click', () => schedule(true));

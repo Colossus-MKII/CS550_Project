@@ -1,0 +1,22 @@
+.identity-layer {position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.identity-box,.identity-tag {position:absolute;box-sizing:border-box;--id-stroke:#a4ffd9}
+.identity-a0 {--id-stroke:#8ec8ff}
+.identity-b0 {--id-stroke:#ffd38a}
+.identity-box {border:2px solid var(--id-stroke);box-shadow:0 0 0 1px #0a1118,inset 0 0 0 1px #0a1118}
+.identity-tag {color:#fff;background:#101820;border:1px solid var(--id-stroke);border-left:4px solid var(--id-stroke);border-radius:4px;padding:2px 6px;font:700 clamp(15px,1.05vw,22px)/1.18 system-ui,sans-serif;white-space:nowrap}
+.baseline-id-tools {display:flex;align-items:center;gap:5px 12px;flex-wrap:wrap;margin:0 0 8px;font-size:13px}
+.baseline-id-tools label {font-weight:650}
+.baseline-id-tools select {min-width:7em;max-width:100%;font-size:14px}
+#baseline-id-fullscreen {margin-inline-start:auto;font-size:13px}
+.baseline-id-player:is(:fullscreen,[popover]) {display:flex;flex-direction:column;background:var(--bg);color:var(--fg);padding:10px;overflow:auto}
+.baseline-id-player[popover] {position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0}
+.baseline-id-player:is(:fullscreen,[popover]) .baseline-stage {flex:1;min-height:120px;aspect-ratio:auto}
+.baseline-id-player:is(:fullscreen,[popover]) .baseline-frame-controls {flex:none}
+#baseline-id-readout {color:var(--fg);font-variant-numeric:tabular-nums}
+.baseline-loading {z-index:1}
+.baseline-workbench[aria-busy=true][data-mode=playback] .identity-layer,
+.baseline-workbench:has(#baseline-media-status:not(:empty)) .identity-layer {visibility:hidden}
+.baseline-workbench #diagnostic-table .identity-pick {border:0;background:transparent;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;padding:2px}
+.baseline-workbench #diagnostic-table tr:has(.identity-pick[aria-pressed=true]) {background:var(--soft)}
+.baseline-workbench #diagnostic-table .identity-pick[aria-pressed=true] {color:var(--accent);font-weight:700}
+.opening-picture {position:relative}

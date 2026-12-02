@@ -64,11 +64,11 @@ def resolve_events(config, videos, ground_truth, cache, source):
     if config.get("role") == "aligned_lifecycle_reanalysis" or videos.get(
         "expire_before_association"
     ):
-        from .aligned_events import SOURCES, event_configs, qualify
+        from .aligned_events import EVENT_SOURCES, event_configs, qualify
 
         if (
             not videos.get("expire_before_association")
-            or config.get("cohort") not in SOURCES
+            or config.get("cohort") not in EVENT_SOURCES
             or config not in event_configs(config["cohort"])
         ):
             raise ValueError(

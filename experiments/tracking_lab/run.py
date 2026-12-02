@@ -104,10 +104,22 @@ def execute(args):
     config = json.loads(args.config.read_text(encoding="utf-8"))
     if config["seed"] != 550:
         raise ValueError("This reviewed pilot fixes seed 550")
+    selection = json.loads(args.selection.read_text(encoding="utf-8"))
     if config.get("expire_before_association") and not args.yolo_cache_run:
-        raise ValueError(
-            "Aligned baselines require the original run for input and cache provenance"
-        )
+        from .aligned_events import REPLICATION, REPLICATION_ROOT
+
+        if selection.get("purpose") != REPLICATION:
+            raise ValueError("Aligned reruns require the original run for input and cache provenance")
+        plan_path = REPLICATION_ROOT / "plan21.json"
+        plan = json.loads(plan_path.read_text(encoding="utf-8"))
+        if not (
+            selection["plan_sha256"] == digest(plan_path)
+            and plan["configuration_sha256"] == digest(args.config)
+            and selection["dataset_split"] == plan["dataset_split"] == "development"
+            and len(selection["video_ids"]) == 1
+            and selection["video_ids"][0] in plan["video_ids"]
+        ):
+            raise ValueError("Fresh aligned observations require a frozen replication video")
     configure_runtime()
     env = environment(args.device, config["seed"])
     check_aligned_device(config, env)
@@ -119,7 +131,6 @@ def execute(args):
     sam_path, sam_sha = checked_weight(
         "sam2.1_hiera_tiny.pt", args.weights_dir, args.weight_manifest
     )
-    selection = json.loads(args.selection.read_text(encoding="utf-8"))
     dataset_split = selection.get("dataset_split", "development")
     if dataset_split not in {"development", "validation", "evaluation"}:
         raise ValueError("Unknown dataset split")
@@ -234,6 +245,10 @@ def execute(args):
                 save_predictions(
                     folder / "YOLO", observations, (video.height, video.width)
                 )
+                if config.get("expire_before_association"):
+                    stats["files_sha256"] = {
+                        p.name: digest(p) for p in sorted((folder / "YOLO").iterdir()) if p.is_file()
+                    }
             all_detections[video.video_id] = observations
             # 3. ByteTrack has no GPU model or pixel decoder of its own.
             a, trace = run_bytetrack(observations, (video.height, video.width), config)

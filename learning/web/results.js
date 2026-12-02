@@ -12,8 +12,8 @@
   let token = 0, pending = null, callback = null, shownVideo = null, rendering = false;
   const cache = new Map();
   const reasons = {matched:t('已匹配','Matched'), matched_id_changed:t('匹配 ID 发生变化','Matched ID changed'), good_yolo_mask_but_no_matching_output:t('YOLO mask 足够好，但无匹配跟踪输出','Good YOLO mask, no matching track output'), yolo_box_ok_mask_or_propagation_poor:t('YOLO 框足够好，检查 mask／传播','Good YOLO box; inspect mask/propagation'), no_adequate_same_class_yolo_box:t('无足够准确的同类 YOLO 框','No adequate same-class YOLO box')};
-  const framePath = (v, f) => `${data.prefix}${v.id}/visuals/${String(f).padStart(5,'0')}.jpg`;
-  const videoPath = v => `${data.prefix}${v.id}/comparison.mp4`;
+  const framePath = (v, f) => `${v.asset_prefix ?? data.prefix}${v.id}/visuals/${String(f).padStart(5,'0')}.jpg`;
+  const videoPath = v => `${v.asset_prefix ?? data.prefix}${v.id}/comparison.mp4`;
   function imageFor(path) {
     if (cache.has(path)) return cache.get(path);
     const image = new Image(); image.src = path;
@@ -36,7 +36,11 @@
     const curve = document.querySelector(`svg[data-curve-video="${v.id}"]`); if (!curve) return;
     const x = 48 + 570 * f / Math.max(1,v.frames - 1), line = curve.querySelector('.baseline-curve-cursor');
     line.setAttribute('x1',String(x)); line.setAttribute('x2',String(x));
-    for (const method of ['A0','B0']) { const p = curve.querySelector(`[data-curve-method="${method}"]`); p.setAttribute('cx',String(x)); p.setAttribute('cy',String(178 - 150*v[method][f].mean_best_mask_iou)); }
+    for (const method of ['A0','B0']) {
+      const p = curve.querySelector(`[data-curve-method="${method}"]`), value=v[method][f].mean_best_mask_iou;
+      p.style.visibility=Number.isFinite(value)?'visible':'hidden';
+      p.setAttribute('cx',String(x));if(Number.isFinite(value))p.setAttribute('cy',String(178-150*value));
+    }
     curve.dataset.frame = String(f);
   }
   function present(v,f,image=null) {
@@ -61,6 +65,13 @@
       for (const target of row.targets||[]) {
         const tr=document.createElement('tr');
         for (const value of [method,`${target.gt_id} / ${target.category}`,target.matched_prediction_id??t('未匹配','Unmatched'),target.best_mask_iou.toFixed(3),reasons[target.reason]||target.reason]) { const td=document.createElement('td');td.textContent=value;tr.append(td); }
+        if (el('baseline-id-target') && el('baseline-id-boxes')) {
+          const button=document.createElement('button');
+          button.type='button';button.className='identity-pick';button.dataset.pickGt=String(target.gt_id);
+          button.textContent=tr.children[1].textContent;
+          button.title=t('在画面中高亮该目标','Highlight this target in the picture');
+          tr.children[1].replaceChildren(button);
+        }
         const detail=document.createElement('small');detail.textContent=`YOLO box/mask IoU: ${target.yolo_box_iou.toFixed(3)} / ${target.yolo_mask_iou.toFixed(3)}`;tr.children[4].append(detail);rows.append(tr);
       }
     }
@@ -70,7 +81,7 @@
     el('frame-status').textContent=`${t('视频','Video')} ${v.id} · ${t('导出帧','exported frame')} ${f} · A0: FP ${v.A0[f]?.FP??'—'}, FN ${v.A0[f]?.FN??'—'} · B0: FP ${v.B0[f]?.FP??'—'}, FN ${v.B0[f]?.FN??'—'}`;
     curveCursor(v,f);bench.dataset.video=String(v.id);bench.dataset.frame=String(f);bench.dataset.mode=mode;media.dataset.video=String(v.id);media.dataset.frame=String(f);
     bench.setAttribute('aria-busy','false');el('baseline-loading').hidden=true;el('baseline-media-status').textContent='';shownVideo=v.id;
-    if (typeof CustomEvent==='function') bench.dispatchEvent(new CustomEvent('cs550-frame-ready',{bubbles:true}));
+    if (typeof CustomEvent==='function') bench.dispatchEvent(new CustomEvent('cs550-frame-ready',{bubbles:true, detail:{video:v, frame:f}}));
   }
   function cancelSeek() { if (pending) { pending.resolve(false);pending=null; } }
   function finishSeek() {

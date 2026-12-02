@@ -1,0 +1,56 @@
+.error-chart {
+  width:100%;
+  min-width:0;
+  table-layout:fixed;
+  font-size:15px;
+  font-variant-numeric:tabular-nums;
+  margin:.6em 0;
+}
+.talk table.error-chart {font-size:clamp(17px,min(1.9vw,2.85vh),29px)}
+.error-chart caption {text-align:left;color:var(--muted);padding-bottom:.65em}
+:is(.study-page,.talk) .error-chart :is(th,td) {padding:.16em .6em .16em 0;border:0;background:transparent}
+:is(.study-page,.talk) .error-chart thead th {font-weight:500;padding-bottom:.35em;border-bottom:1px solid var(--line)}
+.error-chart thead th:first-child {width:18%}
+.error-chart thead th:nth-child(2) {width:14%}
+.error-chart.single-metric thead th:first-child {width:6.5em}
+.error-chart.single-metric thead th:last-child {width:auto}
+.error-chart tbody {border-bottom:1px solid var(--line)}
+.error-chart tbody tr:first-child > :is(th,td) {padding-top:.4em}
+.error-chart tbody tr:last-child > :is(th,td) {padding-bottom:.4em}
+.error-chart th[scope=rowgroup] {vertical-align:middle;font-weight:650}
+.error-chart th[scope=row] {font-size:.9em;font-weight:500;white-space:nowrap}
+:is(.study-page,.talk) .error-chart tr>:last-child {padding-inline-end:4rem}
+.error-axis {position:relative;height:1.5em}
+.error-axis span {position:absolute;transform:translateX(-50%);bottom:0;white-space:nowrap}
+.error-track {
+  display:flex;
+  align-items:center;
+  gap:.4em;
+  min-height:1.45em;
+  background:linear-gradient(to right,var(--line) 1px,transparent 1px) left / var(--tick-gap) 100% repeat-x;
+}
+.error-bar {flex:none;height:.7em;border-radius:0 2px 2px 0;background:var(--blue)}
+.error-bar.B0 {background:var(--warm)}
+.error-track strong {font-size:1em;font-weight:650;line-height:1;white-space:nowrap}
+.study-page table.error-chart {table-layout:fixed;margin:1.2rem 0 1.6rem}
+.study-page .error-chart caption,.study-page .matched-table caption {text-align:left;color:var(--fg);font-weight:600}
+.cost-charts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:0 2rem;align-items:end}
+.table-wrap .matched-table:has(.lead-track) {table-layout:fixed;min-width:0}
+.matched-table:has(.lead-track) thead th:nth-last-child(-n+2) {width:31%}
+.lead-track {display:block;height:.5rem;margin:.5rem 0 .2rem;background:var(--soft)}
+.lead-track i {display:block;height:100%;background:var(--accent)}
+@media print {
+  .error-chart,.matched-table {break-inside:avoid}
+  .error-bar,.lead-track {print-color-adjust:exact}
+}
+@media (max-width:600px) {
+  .talk table.error-chart {font-size:16px}
+  .error-chart thead th:first-child {width:22%}
+  .error-chart thead th:nth-child(2) {width:23%}
+  :is(.study-page,.talk) .error-chart tr>:last-child {padding-inline-end:2.8rem}
+  .error-axis {font-size:11px}
+  .study-page .error-chart :is(th,td) {font-size:13px}
+  .study-page .error-chart thead th:nth-child(2):last-child {width:auto}
+  .study-page .error-chart .error-axis span:nth-child(even):not(:last-child) {visibility:hidden}
+  .matched-table:has(.lead-track) :is(th,td) {font-size:13px;padding:8px 4px;line-height:1.4;overflow-wrap:anywhere}
+}

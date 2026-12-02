@@ -23,10 +23,13 @@ SOURCES = {
     "evaluation": ROOT / "manifests/evaluation-hr-20261122-v1.json",
 }
 
+REPLICATION = "development_replication_20261130"
+REPLICATION_ROOT = ROOT / "runs/hr-replication-20261130-3080"
+EVENT_SOURCES = {**SOURCES, REPLICATION: REPLICATION_ROOT / "frozen-events.json"}
 
 def event_configs(cohort):
     """One paired run per original coordinate, in the historical file order."""
-    source = SOURCES[cohort]
+    source = EVENT_SOURCES[cohort]
     base = json.loads(SOURCES["rider_cat"].read_text(encoding="utf-8"))
     events = json.loads(source.read_text(encoding="utf-8"))["events"]
     for event in events:
@@ -93,7 +96,7 @@ def qualify(row, cohort, gt, cache):
         accepted = labels["B0"] == "persistent_failure"
     else:
         accepted = "persistent_failure" in labels.values()
-        if cohort in {"validation", "evaluation"}:
+        if cohort in {"validation", "evaluation", REPLICATION}:
             accepted = accepted or all(v == "maintenance" for v in labels.values())
     if not accepted:
         reasons.append("new prefix does not qualify for this cohort")

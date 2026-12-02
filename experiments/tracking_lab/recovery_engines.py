@@ -204,8 +204,9 @@ class ByteEngine:
 
 
 class SamEngine:
-    def __init__(self, predictor, video, config):
+    def __init__(self, predictor, video, config, target_budget=32):
         self.predictor, self.video, self.config = predictor, video, config
+        self.target_budget = target_budget
         self.state, self.loader = init_png_state(predictor, video)
         self.targets = {}
         self.next_id = 1
@@ -337,7 +338,7 @@ class SamEngine:
                     for target in self.targets.values()
                 ):
                     continue
-                if len(self.targets) >= 32:
+                if len(self.targets) >= self.target_budget:
                     raise RuntimeError("Target budget exceeded")
                 key = self.next_id
                 self.next_id += 1

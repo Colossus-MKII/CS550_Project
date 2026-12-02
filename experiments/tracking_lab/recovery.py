@@ -23,6 +23,17 @@ from .recovery_events import resolve_events
 from .recovery_metrics import evaluate_recovery
 
 
+def target_budget_for_event(baseline, video_id):
+    exception = baseline.get("resource_continuation", {})
+    if (video_id == 2782 and exception.get("video") == video_id
+            and exception.get("approved_capacity") == 64
+            and exception.get("method") == "B0"
+            and baseline["selection"].get("purpose") == "development_replication_20261130"):
+        assert baseline["videos"][str(video_id)]["B0"]["target_budget"] == 64
+        return 64
+    return 32
+
+
 def assert_same_predictions(expected, actual):
     """Replay guard: adapter prefix must equal the previously verified baseline."""
     import numpy as np
@@ -120,6 +131,8 @@ def execute(args):
         "branches": [],
         "limitations": [
             (
+                "Prospective replication on additional development video groups with aligned retention."
+                if config.get("cohort") == "development_replication_20261130" else
                 "Paired reanalysis of previously inspected data under aligned retention."
                 if base_config.get("expire_before_association") else {
                     "validation": "Validation-set paired recovery; report separately from development and held-out evidence.",
@@ -169,7 +182,8 @@ def execute(args):
             for video in videos:
                 key = str(video.video_id)
                 clean, log, stats = run_sam(
-                    predictor, video, cache[key]["YOLO"], base_config
+                    predictor, video, cache[key]["YOLO"], base_config,
+                    target_budget=target_budget_for_event(previous, video.video_id),
                 )
                 changed = []
                 for frame, (old, new) in enumerate(zip(cache[key]["B0"], clean)):
@@ -217,7 +231,7 @@ def execute(args):
                 a = ByteEngine(
                     base_config, config.get("byte_association_diagnostics", False)
                 )
-                b = SamEngine(predictor, video, base_config)
+                b = SamEngine(predictor, video, base_config, target_budget_for_event(previous, video.video_id))
                 prefixes, traces = {"A0": [], "B0": []}, {"A0": [], "B0": []}
                 # 2. Run the shared, uncorrected prefix ONCE; replay against A0/B0.
                 for frame in range(t):

@@ -36,6 +36,29 @@ def test_curve_points_retain_saved_values_without_scoring_again():
     assert len(svg.findall('circle')) == 2
 
 
+def test_undefined_iou_splits_the_curve_without_fabricating_zero_or_interpolation():
+    video=clip()
+    video['A0'][1]['mean_best_mask_iou']=None
+    svg=ET.fromstring(localization_curve(video,'saved/','en'))
+    paths=[p for p in svg.findall('polyline') if 'baseline-line-A0' in p.attrib['class']]
+    assert [p.attrib['points'] for p in paths]==['48.000,148.000','618.000,88.000']
+    assert svg.attrib['data-curve-video']=='2686'
+    assert all('333.000' not in p.attrib['points'] for p in paths)
+
+
+def test_mixed_source_viewer_keeps_each_clips_own_media_directory():
+    a = {**clip(), 'asset_prefix': 'additional/'}
+    b = {**clip(), 'id': 2744}
+    text = unified_viewer({'prefix': 'original/', 'viewer': {'videos': [a,b]}}, 'en', review_frame_links, '')
+    tags = Tags(text).tags
+    media = next(attrs for tag,attrs in tags if tag == 'video')
+    assert media['src'] == 'additional/2686/comparison.mp4'
+    assert media['poster'] == 'additional/2686/visuals/00000.jpg'
+    links = {attrs['href'] for _,attrs in tags if 'href' in attrs}
+    assert {'additional/2686/comparison.mp4', 'original/2744/comparison.mp4'} <= links
+    assert 'original/2686/comparison.mp4' not in links
+
+
 @pytest.mark.parametrize('language', ['zh','en'])
 def test_single_master_media_and_controls_serve_every_clip(language):
     a = clip()

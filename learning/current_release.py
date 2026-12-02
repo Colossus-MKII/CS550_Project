@@ -71,6 +71,27 @@ def current_csv(source, destination):
         writer.writerows({k: r[k] for k in keys} for r in data)
 
 
+def load_condition(run, event, condition, copy):
+    """Read one saved condition into the bilingual H/R viewer."""
+    stem = f"{event['name']}-{condition}"
+    baseline = read(run / "visuals" / (stem + "-baseline.json"))
+    checkpoints = read(run / "visuals" / (stem + "-checkpoints.json"))
+    condition_data = {"checkpoints": checkpoints["checkpoints"], "curves": {}, "baseline": baseline,
+                      "first_actual_target_prompt_offset": checkpoints.get("first_actual_target_prompt_offset"),
+                      "first_different_target_prompt_offset": checkpoints.get("first_different_target_prompt_offset")}
+    for name in (stem + "-baseline.json", stem + "-checkpoints.json", stem + "-curves.png", stem + "-four-groups.mp4"):
+        condition_data["video" if name.endswith(".mp4") else "curve" if name.endswith(".png") else name.split(stem)[-1]] = copy(run / "visuals" / name, f"hr/{run.name}/visuals/{name}")
+    for method in ("A", "B"):
+        condition_data["curves"][method + "-N"] = baseline[method]["curve"]
+    for r in rows(run / "frame-curves.csv"):
+        if r["condition"] == condition:
+            condition_data["curves"].setdefault(r["group"], []).append({"frame": int(r["frame"]), "offset": int(r["offset"]), "visible": r["visible"] == "True", "mask_iou": float(r["mask_iou"]) if r["mask_iou"] else None, "correct": r["correct"] == "True", "output_present": r["output_present"] == "True"})
+    for group in ("A-N", "A-H", "A-R", "B-N", "B-H", "B-R"):
+        if len(condition_data["curves"][group]) != 30:
+            raise ValueError("Expected one saved 30-step trajectory per group")
+    return condition_data
+
+
 def import_release(source, output):
     source, output = Path(source).resolve(), Path(output).resolve()
     if source.name != RELEASE:
@@ -80,6 +101,7 @@ def import_release(source, output):
     if final["status"] != "passed" or gt["status"] != "passed":
         raise ValueError("Current release and original-GT checks must pass")
     plan = read(source / "baseline-plan.json")
+    canonical = read(source/'baseline/dev5/summary.json')
     target = output / PREFIX
     target.mkdir(parents=True, exist_ok=True)
     files, sources, videos, batches, events, repeats = {}, {}, [], [], [], []
@@ -111,6 +133,8 @@ def import_release(source, output):
         summary, verification = read(baseline / "summary.json"), read(baseline / "verification.json")
         if summary["status"] != "completed" or verification["status"] != "passed":
             raise ValueError(f"Unverified baseline: {job['label']}")
+        if any(summary[k]!=canonical[k] for k in ('configuration','weights','source_files')):
+            raise ValueError('Mixed baseline configuration/weights/source: '+job['label'])
         viewer, metrics = read(baseline / "viewer-data.json"), read(baseline / "metrics.json")
         if {int(v["id"]) for v in viewer["videos"]} != set(job["ids"]):
             raise ValueError("Baseline plan/viewer mismatch")
@@ -149,6 +173,11 @@ def import_release(source, output):
             event = entry["event"]
             if summary["status"] != "completed" or verification["status"] != "passed" or summary["events"][0]["name"] != event["name"]:
                 raise ValueError("Event order/branch acceptance mismatch")
+            if summary['baseline_configuration']!=canonical['configuration'] or summary['weights']!=canonical['weights'] or summary['source_sha256']!=canonical['source_files']:
+                raise ValueError('Mixed H/R configuration/weights/source: '+run.name)
+            h=summary['configuration']
+            if any(h[k]!=v for k,v in {'window':30,'report_windows':[8,20,30],'mask_iou_threshold':.5,'streak_required':3,'correction_box_min_score':.25,'correction_box_min_iou':.3,'sam_skip_next_refresh':False}.items()):
+                raise ValueError('Unexpected current H/R settings: '+run.name)
             record = {"stage": stage, "job": run.name, "event": public(event), "conditions": {}}
             for name in ("summary.json", "verification.json", "events.json", "config.json", "baseline-verification.json"):
                 metadata(run / name, f"hr/{run.name}/{name}")
@@ -158,23 +187,7 @@ def import_release(source, output):
             for condition, allowed in event["condition_eligibility"].items():
                 if not allowed:
                     continue
-                stem = f"{event['name']}-{condition}"
-                baseline = read(run / "visuals" / (stem + "-baseline.json"))
-                checkpoints = read(run / "visuals" / (stem + "-checkpoints.json"))
-                condition_data = {"checkpoints": checkpoints["checkpoints"], "curves": {}, "baseline": baseline,
-                                  "first_actual_target_prompt_offset": checkpoints.get("first_actual_target_prompt_offset"),
-                                  "first_different_target_prompt_offset": checkpoints.get("first_different_target_prompt_offset")}
-                for name in (stem + "-baseline.json", stem + "-checkpoints.json", stem + "-curves.png", stem + "-four-groups.mp4"):
-                    condition_data["video" if name.endswith(".mp4") else "curve" if name.endswith(".png") else name.split(stem)[-1]] = copy(run / "visuals" / name, f"hr/{run.name}/visuals/{name}")
-                for method in ("A", "B"):
-                    condition_data["curves"][method + "-N"] = baseline[method]["curve"]
-                for r in rows(run / "frame-curves.csv"):
-                    if r["condition"] == condition:
-                        condition_data["curves"].setdefault(r["group"], []).append({"frame": int(r["frame"]), "offset": int(r["offset"]), "visible": r["visible"] == "True", "mask_iou": float(r["mask_iou"]) if r["mask_iou"] else None, "correct": r["correct"] == "True", "output_present": r["output_present"] == "True"})
-                for group in ("A-N", "A-H", "A-R", "B-N", "B-H", "B-R"):
-                    if len(condition_data["curves"][group]) != 30:
-                        raise ValueError("Expected one saved 30-step trajectory per group")
-                record["conditions"][condition] = condition_data
+                record["conditions"][condition] = load_condition(run, event, condition, copy)
             events.append(record)
         repeat = source / "repeat" / f"{stage}-01" / "repeat-verification.json"
         data = read(repeat)
@@ -260,6 +273,10 @@ def main():
     supplement=args.source.parent/SUPPLEMENT
     if supplement.is_dir():
         import_supplement(supplement,args.output)
+    from .replication_site import import_replication, REPLICATION
+    replication = args.source.parent / REPLICATION
+    if not args.render_only and replication.is_dir():
+        import_replication(replication, args.output)
     from .current_site import write_site
     write_site(args.output)
     print(f"Rendered current local release: {args.output}")

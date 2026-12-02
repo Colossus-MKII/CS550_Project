@@ -11,3 +11,49 @@
 @media(max-width:480px){.baseline-toolbar{padding:12px;gap:8px}.baseline-toolbar select{width:100%;min-width:0}.baseline-toolbar .small{font-size:11px}.baseline-view-modes button{flex:1}.baseline-stage{height:clamp(300px,53dvh,500px)}.baseline-frame-actions{gap:8px}.baseline-frame-actions a{margin-left:0}.baseline-case .review-frame-links{grid-template-columns:minmax(0,1fr)}.baseline-frame-metrics{padding:8px}.baseline-frame-metrics>span{font-size:11px}.baseline-frame-metrics dd{font-size:17px}.baseline-frame-metrics dt{font-size:10px}}
 
 .baseline-frame-metrics dt,.baseline-frame-metrics dd{margin:0;padding:0}.baseline-frame-metrics dt{font-weight:400;min-height:2.8em}.baseline-frame-metrics dd{font:600 19px/1.5 Consolas,monospace}.baseline-frame-metrics dl{padding:0}.baseline-frame-metrics>small{display:block;font-size:11px;line-height:1.7;color:var(--muted)}
+.baseline-clip-findings{margin:16px 0;padding:14px;border:1px solid var(--line);border-left:2px solid var(--accent);border-radius:6px;background:var(--surface)}.baseline-clip-findings h4{margin:0 0 8px;font-size:15px}.baseline-clip-findings p{font-size:12px;line-height:1.7;margin:8px 0}.baseline-clip-findings .table-wrap{margin:10px 0}.baseline-clip-findings table{width:100%;min-width:300px}.baseline-clip-findings th,.baseline-clip-findings td{font-size:11px;padding:6px 4px;white-space:nowrap}
+
+/* Give project comparison pages room for evidence while keeping prose readable. */
+@media screen and (min-width:1280px) {
+  .study-page[data-workspace=project] .layout:has(.baseline-workbench) {
+    max-width:168rem;
+    grid-template-columns:clamp(14rem,11vw,17rem) minmax(0,1fr);
+    gap:clamp(1.5rem,2vw,3.5rem);
+    padding-inline:clamp(1.5rem,2.25vw,4rem);
+  }
+  .study-page[data-workspace=project] main:has(.baseline-workbench) {max-width:none}
+  [data-workspace=project] main:has(.baseline-workbench) > .chapter:not(:has(.baseline-workbench,.release-hr-layout)) {max-width:76rem}
+  [data-workspace=project] main:has(.baseline-workbench) > .chapter:has(.release-hr-layout) {max-width:100rem}
+  [data-workspace=project] main:has(.baseline-workbench) > .chapter > p {max-width:80ch}
+}
+
+@media screen {
+  [data-workspace=project] .baseline-workbench {
+    container:baseline-viewer / inline-size;
+    /* 1136 × 1056 is the most common saved six-panel frame. Reserve the same
+       space for both modes; other native aspect ratios fit inside it. */
+    --six-panel-ratio:calc(1136 / 1056);
+    --media-width-limit:calc(max(18rem, 100dvh - 19rem) * var(--six-panel-ratio));
+  }
+  [data-workspace=project] .baseline-stage {height:auto;aspect-ratio:var(--six-panel-ratio)}
+  [data-workspace=project] .baseline-inspection-layout {grid-template-columns:minmax(0,1fr)}
+  [data-workspace=project] .baseline-media-column {position:static}
+  @container baseline-viewer (min-width:54rem) {
+    [data-workspace=project] .baseline-inspection-layout {
+      grid-template-columns:minmax(0,min(56%,var(--media-width-limit))) minmax(0,1fr);
+    }
+    [data-workspace=project] .baseline-media-column {position:sticky;top:96px}
+  }
+  @container baseline-viewer (min-width:100rem) {
+    [data-workspace=project] .baseline-inspection-layout {
+      grid-template-columns:minmax(0,min(46%,var(--media-width-limit))) minmax(0,1.2fr) minmax(0,1fr);
+      gap:clamp(1.25rem,1.2cqw,2rem);
+    }
+    .baseline-evidence-column {display:contents}
+    .baseline-frame-diagnostics {min-width:0}
+    .baseline-frame-diagnostics > h3 {margin-top:0}
+    .baseline-curve-note, .baseline-clip-findings p, .baseline-frame-diagnostics > p {font-size:13px}
+    .baseline-frame-metrics dt, .baseline-frame-metrics > small {font-size:12px}
+    .baseline-clip-findings :is(th,td), .baseline-workbench #diagnostic-table :is(th,td) {font-size:12px}
+  }
+}
